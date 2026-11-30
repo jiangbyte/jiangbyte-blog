@@ -180,8 +180,9 @@ const titleMorph = postTitleMorphName(slug);
     <div class={cn('mt-1 flex flex-col space-y-1.5 p-0', getStaggerPadding(1), 'md:pl-0 md:pr-0')}>
       <div class="flex items-center gap-2">
         <a href={href} class="min-w-0 flex-1 outline-none">
+          {/* 只用 truncate：勿叠 line-clamp / w-fit，移动端否则不出现省略号 */}
           <h2
-            class="text-primary hover:text-blue line-clamp-1 w-fit max-w-full truncate text-xl font-bold transition-colors duration-300"
+            class="text-primary hover:text-blue block min-w-0 max-w-full truncate text-xl font-bold transition-colors duration-300"
             transition:name={titleMorph}
             transition:animate="initial"
             data-morph={titleMorph}
