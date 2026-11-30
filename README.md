@@ -2,7 +2,7 @@
 
 # jiangbyte-blog
 
-**摸鱼猫泡泡**
+**狐栈记**
 
 Astro + [astro-koharu](https://github.com/cosZone/astro-koharu) fork · 记录工具与工程实践
 

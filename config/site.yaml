@@ -11,7 +11,7 @@
 # Site Basic Information
 # =============================================================================
 site:
-  title: 摸鱼猫泡泡
+  title: 狐栈记
   # alternate = 首页封面第二行 / SEO 副名；页头 Logo 用 title
   alternate: Charlie's Blog
   subtitle: 记录工具与工程实践
@@ -27,7 +27,7 @@ site:
   # 无 link 时，用文件名 slug 转拼音/英文作为文章 URL
   enableSlugTransliteration: true
   keywords:
-    - 摸鱼猫泡泡
+    - 狐栈记
     - Charlie
     - Charlie's Blog
     - 工具

@@ -71,11 +71,11 @@ Hi，我是 **Charlie**。
 - 2022 年 9 月-2026 年 6 月，就读计算机科学与技术本科
 - 2024 年 8 月-2025 年 9 月，主导校内编程实训平台
 - 2025 年 7 月-2025 年 11 月，参与省 / 州级平台研发实习
-- 2026 年 3 月-至今，AI 全栈研发；业余维护「摸鱼猫泡泡」
+- 2026 年 3 月-至今，AI 全栈研发；业余维护「狐栈记」
 
 ### 联系
 
-- 微信：`jiang_byte`（备注「摸鱼猫泡泡」）
+- 微信：`jiang_byte`（备注「狐栈记」）
 - 邮箱：[jiangbytebiz@163.com](mailto:jiangbytebiz@163.com)
 - GitHub：[jiangbyte](https://github.com/jiangbyte)
 - Gitee：[jiangbyte](https://gitee.com/jiangbyte)

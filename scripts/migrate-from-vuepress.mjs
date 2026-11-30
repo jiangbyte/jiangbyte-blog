@@ -306,7 +306,7 @@ function writeAboutPage() {
 layout: ../layouts/PageLayout.astro
 title: "关于"
 coverTitle: "关于"
-description: "关于 Charlie 与摸鱼猫泡泡"
+description: "关于 Charlie 与狐栈记"
 comments: false
 ---
 
@@ -387,7 +387,7 @@ function writeTimelinePage() {
     {
       date: '2026-10-28',
       title: '站点起步',
-      description: '摸鱼猫泡泡仓库初始化：VuePress + Theme Hope，双许可落地。',
+      description: '狐栈记仓库初始化：VuePress + Theme Hope，双许可落地。',
     },
   ];
 
@@ -397,7 +397,7 @@ function writeTimelinePage() {
 layout: ../layouts/PageLayout.astro
 title: "站点时间线"
 coverTitle: "站点时间线"
-description: "摸鱼猫泡泡建站与栏目演进的时间线。"
+description: "狐栈记建站与栏目演进的时间线。"
 comments: false
 ---
 
