@@ -38,45 +38,21 @@ flowchart TB
 
 ### 管理端
 
-<table>
-  <tr>
-    <td width="50%"><img src="./assets/light-gozero/login.png" alt="登录页" /></td>
-    <td width="50%"><img src="./assets/light-gozero/home.png" alt="首页" /></td>
-  </tr>
-  <tr>
-    <td align="center">登录页</td>
-    <td align="center">首页</td>
-  </tr>
-  <tr>
-    <td width="50%"><img src="./assets/light-gozero/user.png" alt="用户管理" /></td>
-    <td width="50%"><img src="./assets/light-gozero/role.png" alt="角色管理" /></td>
-  </tr>
-  <tr>
-    <td align="center">用户管理</td>
-    <td align="center">角色管理</td>
-  </tr>
-  <tr>
-    <td width="50%"><img src="./assets/light-gozero/oper-log.png" alt="操作日志" /></td>
-    <td width="50%"></td>
-  </tr>
-  <tr>
-    <td align="center">操作日志</td>
-    <td></td>
-  </tr>
-</table>
+![登录页](./assets/light-gozero/login.png)
+
+![首页](./assets/light-gozero/home.png)
+
+![用户管理](./assets/light-gozero/user.png)
+
+![角色管理](./assets/light-gozero/role.png)
+
+![操作日志](./assets/light-gozero/oper-log.png)
 
 ### 门户端
 
-<table>
-  <tr>
-    <td width="50%"><img src="./assets/light-gozero/portal-home.png" alt="门户首页" /></td>
-    <td width="50%"><img src="./assets/light-gozero/portal-profile.png" alt="个人中心" /></td>
-  </tr>
-  <tr>
-    <td align="center">门户首页</td>
-    <td align="center">个人中心</td>
-  </tr>
-</table>
+![门户首页](./assets/light-gozero/portal-home.png)
+
+![个人中心](./assets/light-gozero/portal-profile.png)
 
 ## 特性
 

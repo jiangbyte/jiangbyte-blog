@@ -30,24 +30,13 @@ flowchart LR
 
 ## 界面预览
 
-<table>
-  <tr>
-    <td width="50%"><img src="./assets/agent-deck/home.png" alt="首页" /></td>
-    <td width="50%"><img src="./assets/agent-deck/monitor.png" alt="监控" /></td>
-  </tr>
-  <tr>
-    <td align="center">首页</td>
-    <td align="center">监控</td>
-  </tr>
-  <tr>
-    <td width="50%"><img src="./assets/agent-deck/process.png" alt="进程管理" /></td>
-    <td width="50%"><img src="./assets/agent-deck/disk.png" alt="磁盘管理" /></td>
-  </tr>
-  <tr>
-    <td align="center">进程管理</td>
-    <td align="center">磁盘管理</td>
-  </tr>
-</table>
+![首页](./assets/agent-deck/home.png)
+
+![监控](./assets/agent-deck/monitor.png)
+
+![进程管理](./assets/agent-deck/process.png)
+
+![磁盘管理](./assets/agent-deck/disk.png)
 
 ## 特性
 
