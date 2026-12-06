@@ -26,6 +26,11 @@ if [[ ! -d "$DIST_DIR" ]]; then
   exit 1
 fi
 
+# Astro emits sitemap-index.xml; Bing/common tools often expect /sitemap.xml.
+if [[ -f "$DIST_DIR/sitemap-index.xml" && ! -f "$DIST_DIR/sitemap.xml" ]]; then
+  cp "$DIST_DIR/sitemap-index.xml" "$DIST_DIR/sitemap.xml"
+fi
+
 # 探测 SSH 别名是否可用（失败时给出配置提示，避免直接卡在密码交互）
 if ! ssh -o BatchMode=yes -o ConnectTimeout=8 "$SSH_HOST" "true" 2>/dev/null; then
   cat >&2 <<EOF
@@ -46,4 +51,42 @@ fi
 
 echo "==> rsync ${DIST_DIR}/ -> ${SSH_HOST}:${REMOTE_DIR}/"
 rsync -avz --delete "${DIST_DIR}/" "${SSH_HOST}:${REMOTE_DIR}/"
+
+# Notify Bing (and IndexNow partners) of fresh URLs after deploy.
+INDEXNOW_KEY_FILE="${ROOT_DIR}/config/indexnow.key"
+if [[ -f "$INDEXNOW_KEY_FILE" ]]; then
+  INDEXNOW_KEY="$(tr -d '[:space:]' <"$INDEXNOW_KEY_FILE")"
+  if [[ -n "$INDEXNOW_KEY" ]]; then
+    echo "==> IndexNow ping (Bing)"
+    python3 - "$INDEXNOW_KEY" <<'PY' || true
+import json, sys, urllib.request
+key = sys.argv[1]
+urls = [
+    'https://jiangbyte.cn/',
+    'https://jiangbyte.cn/posts/',
+    'https://jiangbyte.cn/about/',
+    'https://jiangbyte.cn/archives/',
+    'https://jiangbyte.cn/sitemap-index.xml',
+]
+body = json.dumps({
+    'host': 'jiangbyte.cn',
+    'key': key,
+    'keyLocation': f'https://jiangbyte.cn/{key}.txt',
+    'urlList': urls,
+}).encode()
+req = urllib.request.Request(
+    'https://www.bing.com/indexnow',
+    data=body,
+    headers={'Content-Type': 'application/json; charset=utf-8'},
+    method='POST',
+)
+try:
+    with urllib.request.urlopen(req, timeout=20) as resp:
+        print(f'IndexNow HTTP {resp.status}')
+except Exception as exc:
+    print(f'IndexNow skipped: {exc}', file=sys.stderr)
+PY
+  fi
+fi
+
 echo "==> done"
