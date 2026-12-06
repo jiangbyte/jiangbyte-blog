@@ -33,6 +33,12 @@ site:
     - 工具
     - 工程实践
     - 嵌入式
+    - 运维
+    - Docker
+    - Nginx
+    - Debian
+    - 软考
+    - 源码阅读
   icp:
     text: "黔ICP备2026018565号-1"
     link: "https://beian.miit.gov.cn/"

@@ -2,7 +2,7 @@
 layout: ../layouts/PageLayout.astro
 title: "关于"
 coverTitle: "关于"
-description: "关于狐栈记"
+description: "狐栈记是 Charlie 的个人技术博客：介绍站点栏目、姊妹站（项目文档 / 简历）与代码托管，并说明本站基于 astro-koharu Soft Ice 主题 fork。"
 comments: false
 ---
 

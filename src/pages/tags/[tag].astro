@@ -18,7 +18,7 @@ const { tag, locale } = Astro.props;
 const allPosts = await getSortedPosts(locale);
 const posts = allPosts.filter((post) => post.data.tags?.some((tg) => normalizeTag(tg) === tag));
 ---
-<Layout articleTools={false} locale={locale} title={`${t(locale, 'tag.postsWithTag', { name: tag })} | ${siteConfig.title}`} description={t(locale, 'tag.postsWithTag', { name: tag })}>
+<Layout articleTools={false} locale={locale} title={`${t(locale, 'tag.seoPostsWithTag', { name: tag })} | ${siteConfig.title}`} description={t(locale, 'tag.seoPostsWithTag', { name: tag })}>
   <TwoColumnLayout showPostFooter={false}>
     <Cover compact slot="cover" title={t(locale, 'tag.postsWithTag', { name: tag })} />
     <HomeSider slot="sider" />

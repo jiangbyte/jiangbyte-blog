@@ -65,6 +65,9 @@ export const uiStrings = {
   'post.totalPosts': '共 {count} 篇文章',
   'post.stickyPosts': '置顶文章',
   'post.postList': '文章列表',
+  'post.seoListTitle': '全部文章 · 工具与工程实践笔记',
+  'post.seoListDescription':
+    '浏览狐栈记全部文章列表：工具链、Debian/Docker/Nginx 运维、嵌入式开发、软考备考、源码阅读与日常工程实践笔记。',
   'post.featuredCategories': '精选分类',
   'post.yearPosts': '{count} 篇文章',
   'post.readingTime': '{time} 分钟阅读',
@@ -93,17 +96,28 @@ export const uiStrings = {
   // ── Categories & Tags ───────────────────────────────────────
   'category.allCategories': '所有分类',
   'category.postsInCategory': '{name} 分类下的文章',
+  'category.seoPostsInCategory': '「{name}」分类文章 · 狐栈记技术笔记合集',
   'category.totalCategories': '共 {count} 个分类',
   'category.categoryLabel': '分类',
+  'category.seoTitle': '全部分类 · 按目录浏览技术笔记',
+  'category.seoDescription':
+    '按分类浏览狐栈记文章目录：工具链、Debian/Docker/Nginx 运维、嵌入式开发、软考备考、源码阅读与日常工程实践笔记均可从这里进入。',
   'tag.allTags': '所有标签',
   'tag.postsWithTag': '标签「{name}」下的文章',
   'tag.totalTags': '共 {count} 个标签',
   'tag.all': '全部',
   'tag.postCount': '{count} 篇文章',
+  'tag.seoTitle': '全部标签 · 按主题浏览技术笔记',
+  'tag.seoDescription':
+    '狐栈记全部文章标签索引：按主题快速定位工具、运维、嵌入式、软考与工程实践相关笔记，适合检索与连续阅读。',
+  'tag.seoPostsWithTag': '标签「{name}」相关文章合集：汇总狐栈记中与该主题有关的工具、运维与工程实践笔记。',
 
   // ── Archives ────────────────────────────────────────────────
   'archives.title': '归档',
   'archives.totalPosts': '共 {count} 篇',
+  'archives.seoTitle': '文章归档 · 按时间浏览全部笔记',
+  'archives.seoDescription':
+    '按年份与日期浏览狐栈记全部文章，覆盖工具链、运维部署、嵌入式开发、软考备考、源码阅读与工程实践记录。',
 
   // ── Search ──────────────────────────────────────────────────
   'search.placeholder': '请输入关键词搜索',
@@ -124,6 +138,8 @@ export const uiStrings = {
 
   // ── Friends ─────────────────────────────────────────────────
   'friends.title': '友情链接',
+  'friends.seoTitle': '友情链接 · 交换友链与博客邻居',
+  'friends.seoDescription': '狐栈记友情链接页：浏览已交换友链的博客邻居，按分组查看站点简介，并依照页面说明提交友链申请。',
   'friends.countUnit': '位朋友',
   'friends.emptyTitle': '还没有友链',
   'friends.emptyDesc': '欢迎留下你的小站，成为第一位朋友。',

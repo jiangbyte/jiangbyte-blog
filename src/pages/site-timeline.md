@@ -2,7 +2,7 @@
 layout: ../layouts/PageLayout.astro
 title: "站点时间线"
 coverTitle: "站点时间线"
-description: "狐栈记建站与栏目演进的时间线。"
+description: "狐栈记建站与栏目演进时间线：记录主题迁移、功能上线与站点结构变化的关键节点。"
 comments: false
 ---
 

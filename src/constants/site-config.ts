@@ -45,9 +45,11 @@ export const policeConfig: { text: string; link?: string; icon?: string } | unde
 
 const { title, alternate, subtitle } = siteConfig;
 
+/** Site-wide SEO title/description. Keep `site.description` as the home bio tagline. */
 export const seoConfig = {
-  title: `${alternate ? `${alternate} = ` : ''}${title}${subtitle ? ` = ${subtitle}` : ''}`,
-  description: siteConfig.description,
+  title: `${alternate ? `${alternate} · ` : ''}${title}${subtitle ? ` · ${subtitle}` : ''}`,
+  description:
+    '狐栈记是 Charlie 的个人技术博客，记录工具链、Debian/Docker/Nginx 运维、嵌入式开发、软考与源码阅读等工程实践，并链到开源项目与简历站。',
   keywords: siteConfig?.keywords?.join(',') ?? '',
   url: siteConfig.site,
 };

@@ -13,8 +13,8 @@ interface Props {
 
 // Root pages render the default locale; `[lang]/` mirrors pass their locale in explicitly.
 const { locale = defaultLocale } = Astro.props;
-const title = `${t(locale, 'friends.title')} | ${siteConfig.title}`;
-const description = t(locale, 'friends.title');
+const title = `${t(locale, 'friends.seoTitle')} | ${siteConfig.title}`;
+const description = t(locale, 'friends.seoDescription');
 ---
 
 <Layout locale={locale} title={title} description={description}>

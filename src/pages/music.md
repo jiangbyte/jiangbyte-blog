@@ -1,7 +1,7 @@
 ---
 layout: ../layouts/PageLayout.astro
 title: "歌单"
-description: "我喜欢的音乐"
+description: "狐栈记歌单页：嵌入网易云 / QQ 音乐等在线歌单，收录日常常听曲目。"
 ---
 
 这里可以放你喜欢的音乐歌单。

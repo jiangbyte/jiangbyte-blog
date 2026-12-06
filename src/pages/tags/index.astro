@@ -22,7 +22,7 @@ const stats = [
   ...(tags.length ? [{ value: tags[0].tag, label: t(locale, 'index.mostUsed'), labelFirst: true }] : []),
 ];
 ---
-<Layout articleTools={false} locale={locale} title={`${t(locale, 'tag.allTags')} | ${siteConfig.title}`} description={t(locale, 'tag.allTags')}>
+<Layout articleTools={false} locale={locale} title={`${t(locale, 'tag.seoTitle')} | ${siteConfig.title}`} description={t(locale, 'tag.seoDescription')}>
   <TwoColumnLayout showPostFooter={false}>
     <Cover compact slot="cover" title={t(locale, 'tag.allTags')} />
     <HomeSider slot="sider" />

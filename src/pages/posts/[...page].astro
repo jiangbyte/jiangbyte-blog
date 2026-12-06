@@ -3,7 +3,7 @@ import HomeSider from '@components/layout/HomeSider.astro';
 import PostList from '@components/post/PostList.astro';
 import Cover from '@components/ui/cover/Cover.astro';
 import { CONTENT_PADDING } from '@constants/layout';
-import { seoConfig } from '@constants/site-config';
+import { siteConfig } from '@constants/site-config';
 import Layout from '@layouts/Layout.astro';
 import TwoColumnLayout from '@layouts/TwoColumnLayout.astro';
 import { toPostCardDataList } from '@lib/content/transforms';
@@ -24,7 +24,7 @@ const { page, locale } = Astro.props;
 const postCardData = toPostCardDataList(page.data, locale);
 ---
 
-<Layout locale={locale} title={seoConfig.title}>
+<Layout locale={locale} title={`${t(locale, 'post.seoListTitle')} | ${siteConfig.title}`} description={t(locale, 'post.seoListDescription')}>
   <TwoColumnLayout>
     <Cover slot="cover" />
     <HomeSider slot="sider" />

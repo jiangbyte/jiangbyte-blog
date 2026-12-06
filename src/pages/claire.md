@@ -2,7 +2,7 @@
 layout: ../layouts/PageLayout.astro
 title: "Claire"
 coverTitle: "Claire"
-description: "Claire 的设计图与设定稿。"
+description: "Claire 是狐栈记站点吉祥物：本页汇总角色设计图、设定稿与相关视觉素材。"
 comments: false
 ---
 
