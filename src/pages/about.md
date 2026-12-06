@@ -20,9 +20,8 @@ comments: false
 
 | 站点 | 说明 |
 |------|------|
-| [项目集](https://products.jiangbyte.cn) | 开源与个人产品文档门户 |
+| [项目](https://products.jiangbyte.cn) | 开源与个人产品文档门户 |
 | [简历](https://resume.jiangbyte.cn) | 个人经历与技术栈（人的关于） |
-| [起始页](https://start.jiangbyte.cn) | 书签导航 |
 
 ### 关于作者
 

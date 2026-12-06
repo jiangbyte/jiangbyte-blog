@@ -506,17 +506,13 @@ navigation:
     nameKey: nav.home
     path: /
     icon: ri:home-heart-fill
-  - name: 项目集
+  - name: 项目
     path: https://products.jiangbyte.cn
     icon: ri:apps-2-line
     localeIndependent: true
   - name: 简历
     path: https://resume.jiangbyte.cn
     icon: ri:file-user-line
-    localeIndependent: true
-  - name: 起始页
-    path: https://start.jiangbyte.cn
-    icon: ri:compass-3-line
     localeIndependent: true
   - name: 软考
     path: /soft-exam
