@@ -2,6 +2,7 @@ import fa6Regular from '@iconify-json/fa6-regular/icons.json';
 import fa6Solid from '@iconify-json/fa6-solid/icons.json';
 import gg from '@iconify-json/gg/icons.json';
 import ri from '@iconify-json/ri/icons.json';
+import simpleIcons from '@iconify-json/simple-icons/icons.json';
 import type { ResolvedColophonConfig } from '@lib/config/colophon';
 import type { BUNDLED_ICON_SETS } from '@lib/config/icon-sets';
 import type { EditorColophonGroup, EditorColophonIcon } from './colophon';
@@ -18,6 +19,7 @@ const iconSets: Record<(typeof BUNDLED_ICON_SETS)[number], IconSet> = {
   'fa6-regular': fa6Regular,
   'fa6-solid': fa6Solid,
   ri,
+  'simple-icons': simpleIcons,
 };
 
 /** Resolve `set:name` (following plain aliases) so the editor renders mark icons without network access. */

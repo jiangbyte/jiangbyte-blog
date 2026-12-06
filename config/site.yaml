@@ -129,6 +129,10 @@ social:
     url: https://github.com/jiangbyte
     icon: ri:github-fill
     color: '#191717'
+  gitee:
+    url: https://gitee.com/jiangbyte
+    icon: simple-icons:gitee
+    color: '#c71d23'
   rss:
     url: /rss.xml
     icon: ri:rss-line

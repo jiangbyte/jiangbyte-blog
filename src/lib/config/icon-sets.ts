@@ -5,7 +5,7 @@
  * (e.g. colophon marks) are validated against this list. Adding a set requires
  * installing `@iconify-json/<set>` as well.
  */
-export const BUNDLED_ICON_SETS = ['gg', 'fa6-regular', 'fa6-solid', 'ri'] as const;
+export const BUNDLED_ICON_SETS = ['gg', 'fa6-regular', 'fa6-solid', 'ri', 'simple-icons'] as const;
 
 /** Whether `name` looks like `set:icon` with a set that astro-icon can render. */
 export function isBundledIcon(name: string): boolean {
