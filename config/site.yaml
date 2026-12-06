@@ -94,29 +94,9 @@ featuredCategories:
     description: 高级架构师笔记
 
 # =============================================================================
-# Featured Series
+# Featured Series（软考 / 源码走普通分类页，不再单独分期）
 # =============================================================================
-featuredSeries:
-  - slug: soft-exam
-    categoryName: 软考
-    label: 软考
-    fullName: 软考 · 高级架构师
-    description: |
-      系统架构设计师相关笔记与章节整理。
-    cover: /img/cover/10.webp
-    enabled: true
-    icon: ri:book-read-line
-    highlightOnHome: false
-  - slug: source-reading
-    categoryName: 源码阅读
-    label: 源码
-    fullName: 源码阅读
-    description: |
-      JDK 等源码阅读笔记。
-    cover: /img/cover/12.webp
-    enabled: true
-    icon: ri:code-s-slash-line
-    highlightOnHome: false
+featuredSeries: []
 
 # =============================================================================
 # Social Links
@@ -525,10 +505,10 @@ navigation:
     icon: ri:file-user-line
     localeIndependent: true
   - name: 软考
-    path: /soft-exam
+    path: /categories/soft-exam
     icon: ri:book-read-line
   - name: 源码
-    path: /source-reading
+    path: /categories/source-reading
     icon: ri:code-s-slash-line
   - name: 文章
     nameKey: nav.posts
