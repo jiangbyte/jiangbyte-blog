@@ -26,11 +26,6 @@ if [[ ! -d "$DIST_DIR" ]]; then
   exit 1
 fi
 
-# Astro emits sitemap-index.xml; Bing/common tools often expect /sitemap.xml.
-if [[ -f "$DIST_DIR/sitemap-index.xml" && ! -f "$DIST_DIR/sitemap.xml" ]]; then
-  cp "$DIST_DIR/sitemap-index.xml" "$DIST_DIR/sitemap.xml"
-fi
-
 # 探测 SSH 别名是否可用（失败时给出配置提示，避免直接卡在密码交互）
 if ! ssh -o BatchMode=yes -o ConnectTimeout=8 "$SSH_HOST" "true" 2>/dev/null; then
   cat >&2 <<EOF
