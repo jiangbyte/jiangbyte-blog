@@ -59,7 +59,6 @@ categoryMap:
   实践: practice
   嵌入式: embedded
   LeetCode: leetcode
-  项目: project
   源码阅读: source-reading
   数据库: database
   软考: soft-exam
@@ -83,10 +82,6 @@ featuredCategories:
     label: 运维
     image: /img/cover/8.webp
     description: Debian、Docker、Nginx 与部署
-  - link: project
-    label: 项目集
-    image: /img/cover/1.webp
-    description: 开源与个人项目介绍
   - link: soft-exam
     label: 软考
     image: /img/cover/10.webp
@@ -96,16 +91,6 @@ featuredCategories:
 # Featured Series
 # =============================================================================
 featuredSeries:
-  - slug: projects
-    categoryName: 项目
-    label: 项目集
-    fullName: 项目集
-    description: |
-      开源与个人项目介绍：定位、能力与技术栈。
-    cover: /img/cover/1.webp
-    enabled: true
-    icon: ri:apps-2-line
-    highlightOnHome: false
   - slug: soft-exam
     categoryName: 软考
     label: 软考
@@ -522,8 +507,9 @@ navigation:
     path: /
     icon: ri:home-heart-fill
   - name: 项目集
-    path: /projects
+    path: https://products.jiangbyte.cn
     icon: ri:apps-2-line
+    localeIndependent: true
   - name: 简历
     path: https://resume.jiangbyte.cn
     icon: ri:file-user-line
