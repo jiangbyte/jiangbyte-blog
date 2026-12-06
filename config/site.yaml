@@ -504,12 +504,6 @@ navigation:
     path: https://resume.jiangbyte.cn
     icon: ri:file-user-line
     localeIndependent: true
-  - name: 软考
-    path: /categories/soft-exam
-    icon: ri:book-read-line
-  - name: 源码
-    path: /categories/source-reading
-    icon: ri:code-s-slash-line
   - name: 文章
     nameKey: nav.posts
     icon: ri:quill-pen-ai-fill
