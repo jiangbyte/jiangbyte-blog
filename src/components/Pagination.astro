@@ -1,4 +1,6 @@
 ---
+import IconPark from './IconPark.astro';
+
 interface Props {
   currentPage: number;
   totalPages: number;
@@ -23,6 +25,25 @@ if (totalPages <= 7) {
     items.push(page);
   });
 }
+const mobileItems: Array<number | 'ellipsis'> = [];
+
+if (totalPages <= 5) {
+  mobileItems.push(...Array.from({ length: totalPages }, (_, index) => index + 1));
+} else if (currentPage <= 3) {
+  mobileItems.push(1, 2, 3, 4, 'ellipsis', totalPages);
+} else if (currentPage >= totalPages - 2) {
+  mobileItems.push(1, 'ellipsis', totalPages - 3, totalPages - 2, totalPages - 1, totalPages);
+} else {
+  mobileItems.push(
+    1,
+    'ellipsis',
+    currentPage - 1,
+    currentPage,
+    currentPage + 1,
+    'ellipsis',
+    totalPages,
+  );
+}
 const pageHref = (page: number) => (page === 1 ? basePath : `${basePath}page/${page}/`);
 ---
 
@@ -35,21 +56,52 @@ const pageHref = (page: number) => (page === 1 ? basePath : `${basePath}page/${p
   <div class="post-pagination__controls">
     {
       currentPage > 1 ? (
-        <a class="post-pagination__direction" href={pageHref(currentPage - 1)}>
-          <span aria-hidden="true">←</span>
-          <span data-i18n="pagination.previous">上一页</span>
+        <a
+          class="post-pagination__direction"
+          href={pageHref(currentPage - 1)}
+          aria-label="上一页"
+          data-i18n-aria-label="pagination.previous"
+        >
+          <IconPark name="left" />
         </a>
       ) : (
-        <span class="post-pagination__direction is-disabled" aria-disabled="true">
-          <span aria-hidden="true">←</span>
-          <span data-i18n="pagination.previous">上一页</span>
+        <span
+          class="post-pagination__direction is-disabled"
+          aria-disabled="true"
+          aria-label="上一页"
+          data-i18n-aria-label="pagination.previous"
+        >
+          <IconPark name="left" />
         </span>
       )
     }
 
-    <ol>
+    <ol class="post-pagination__pages post-pagination__pages--desktop">
       {
         items.map((item) =>
+          item === 'ellipsis' ? (
+            <li class="post-pagination__ellipsis" aria-hidden="true">
+              …
+            </li>
+          ) : (
+            <li>
+              <a
+                href={pageHref(item)}
+                aria-current={item === currentPage ? 'page' : undefined}
+                aria-label={`第 ${item} 页`}
+                data-i18n-aria-label="pagination.page"
+                data-i18n-values={JSON.stringify({ page: item })}
+              >
+                {item}
+              </a>
+            </li>
+          ),
+        )
+      }
+    </ol>
+    <ol class="post-pagination__pages post-pagination__pages--mobile">
+      {
+        mobileItems.map((item) =>
           item === 'ellipsis' ? (
             <li class="post-pagination__ellipsis" aria-hidden="true">
               …
@@ -73,14 +125,22 @@ const pageHref = (page: number) => (page === 1 ? basePath : `${basePath}page/${p
 
     {
       currentPage < totalPages ? (
-        <a class="post-pagination__direction" href={pageHref(currentPage + 1)}>
-          <span data-i18n="pagination.next">下一页</span>
-          <span aria-hidden="true">→</span>
+        <a
+          class="post-pagination__direction"
+          href={pageHref(currentPage + 1)}
+          aria-label="下一页"
+          data-i18n-aria-label="pagination.next"
+        >
+          <IconPark name="right" />
         </a>
       ) : (
-        <span class="post-pagination__direction is-disabled" aria-disabled="true">
-          <span data-i18n="pagination.next">下一页</span>
-          <span aria-hidden="true">→</span>
+        <span
+          class="post-pagination__direction is-disabled"
+          aria-disabled="true"
+          aria-label="下一页"
+          data-i18n-aria-label="pagination.next"
+        >
+          <IconPark name="right" />
         </span>
       )
     }
