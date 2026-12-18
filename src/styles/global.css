@@ -518,9 +518,9 @@ a {
 
 .language-switch button {
   display: grid;
-  min-width: 34px;
+  width: 32px;
   height: 26px;
-  padding: 6px 8px 0;
+  padding: 0;
   place-items: center;
   border: 0;
   border-radius: 999px;
@@ -533,6 +533,11 @@ a {
   transition:
     color 150ms ease,
     background 150ms ease;
+}
+
+.language-switch button .iconpark-icon {
+  width: 16px;
+  height: 16px;
 }
 
 .language-switch button:hover {

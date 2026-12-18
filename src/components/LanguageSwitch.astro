@@ -1,3 +1,7 @@
+---
+import IconPark from './IconPark.astro';
+---
+
 <div
   class="language-switch"
   role="group"
@@ -5,9 +9,9 @@
   aria-label="界面语言"
 >
   <button type="button" data-ui-locale="zh-CN" aria-pressed="true" aria-label="切换为中文界面">
-    中
+    <IconPark name="translate" />
   </button>
   <button type="button" data-ui-locale="en" aria-pressed="false" aria-label="Switch to English UI">
-    EN
+    <IconPark name="english" />
   </button>
 </div>
