@@ -1,8 +1,12 @@
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/noto-sans-sc';
+@import '@fontsource-variable/noto-serif-sc';
+@import '@fontsource-variable/jetbrains-mono';
 @import 'tailwindcss';
 
 @theme {
-  --font-sans: Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
-  --font-serif: 'Noto Serif SC', 'Songti SC', STSong, serif;
+  --font-sans: 'Inter Variable', 'Noto Sans SC Variable', sans-serif;
+  --font-serif: 'Noto Serif SC Variable', serif;
   --color-accent: #c9232d;
 }
 
@@ -18,9 +22,9 @@
   --red: #c9232d;
   --red-dark: #9f1820;
   --red-soft: #fff1f1;
-  --sans: Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
-  --serif: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', SimSun, STSong, serif;
-  --mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  --sans: 'Inter Variable', 'Noto Sans SC Variable', sans-serif;
+  --serif: 'Noto Serif SC Variable', serif;
+  --mono: 'JetBrains Mono Variable', 'Noto Sans SC Variable', monospace;
   color-scheme: light;
   font-synthesis: none;
 }
