@@ -2579,12 +2579,10 @@ a.post-pagination__direction:hover {
   display: block;
   max-width: 790px;
   margin: 15px 0 21px;
-  overflow: hidden;
   color: #62686e;
   font-size: 1rem;
   line-height: 1.8;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  text-wrap: pretty;
 }
 
 .article-author {
