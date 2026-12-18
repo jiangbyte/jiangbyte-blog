@@ -1380,6 +1380,8 @@ a {
 }
 
 .tag-list a {
+  max-width: 100%;
+  overflow: hidden;
   padding: 3px 7px;
   border: 1px solid var(--line);
   border-radius: 3px;
@@ -1387,6 +1389,8 @@ a {
   font-size: 0.75rem;
   line-height: 1.2;
   text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .tag-list a:hover {
@@ -2164,14 +2168,20 @@ a.post-pagination__direction:hover {
 
 .timeline-entries {
   display: grid;
+  min-width: 0;
   gap: 0;
 }
 
 .timeline-entry {
   display: grid;
+  min-width: 0;
   padding: 0 0 20px;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 18px;
+}
+
+.timeline-entry > div:first-child {
+  min-width: 0;
 }
 
 .timeline-entry + .timeline-entry {
@@ -2184,10 +2194,15 @@ a.post-pagination__direction:hover {
 }
 
 .timeline-entry__category {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
   color: var(--red);
   font-size: 0.78rem;
   font-weight: 700;
   text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .timeline-entry h3 {
@@ -2408,7 +2423,10 @@ a.post-pagination__direction:hover {
 
 .taxonomy-card h2 {
   margin: 0;
+  overflow: hidden;
   font-size: 1.05rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .taxonomy-card p {
@@ -2446,6 +2464,7 @@ a.post-pagination__direction:hover {
 
 .tag-index a {
   display: inline-flex;
+  max-width: 100%;
   padding: 9px 12px;
   align-items: center;
   gap: 10px;
@@ -2454,6 +2473,13 @@ a.post-pagination__direction:hover {
   color: var(--ink);
   font-size: 0.86rem;
   text-decoration: none;
+}
+
+.tag-index a > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .tag-index a:hover {
@@ -4076,8 +4102,47 @@ body.toc-open .back-to-top {
     padding-inline: 0;
   }
 
+  .archive-page,
+  .archive-timeline-page,
+  .about-page,
+  .taxonomy-page {
+    padding-inline: 0;
+  }
+
   .home-page .feature-carousel,
-  .home-page .feed-section {
+  .home-page .feed-section,
+  .archive-page .feed-section {
+    border-right: 0;
+    border-left: 0;
+    border-radius: 0;
+  }
+
+  .archive-intro,
+  .archive-timeline-hero,
+  .taxonomy-hero {
+    border-radius: 0;
+  }
+
+  .about-page .about-paper {
+    border-right: 0;
+    border-left: 0;
+    border-radius: 0;
+  }
+
+  .archive-timeline-page .archive-heatmap,
+  .archive-timeline-page .archive-timeline,
+  .taxonomy-page .tag-index {
+    border-right: 0;
+    border-left: 0;
+    border-radius: 0;
+  }
+
+  .taxonomy-grid {
+    margin-top: 0;
+    gap: 0;
+  }
+
+  .taxonomy-card {
     border-right: 0;
     border-left: 0;
     border-radius: 0;
@@ -4241,7 +4306,7 @@ body.toc-open .back-to-top {
   }
 
   .timeline-entry {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 10px;
   }
 
