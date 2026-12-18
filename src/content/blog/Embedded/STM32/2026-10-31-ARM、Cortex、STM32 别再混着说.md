@@ -1,17 +1,15 @@
 ---
 title: ARM、Cortex、STM32 别再混着说
-date: '2026-10-31'
 description: STM32 入门最容易把 ARM、Cortex、型号、SWD、USART 和时钟混成一团。这篇按“芯片是什么、怎么连、怎么烧、为什么跑不准”把几条主线拆开。
+category: STM32
+carousel: true
+pinned: true
 tags:
-  - "ARM"
-  - "Cortex-M"
-  - "SWD"
-  - "USART"
-  - "时钟树"
-categories:
-  - - "嵌入式"
-    - "STM32"
-
+- ARM
+- Cortex-M
+- SWD
+- USART
+- 时钟树
 ---
 ## 先把几个词拆开
 

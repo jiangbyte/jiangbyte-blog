@@ -1,16 +1,12 @@
 ---
 title: Debian 装 Docker，别被 docker.io 骗了
-date: '2026-10-01'
 description: Debian 装 Docker，别混用发行版的 docker.io。先接官方 CE 源，再处理用户组、镜像加速、数据目录和 UFW 管不住映射端口的边界。
+category: Docker
 tags:
-  - "Debian"
-  - "Docker CE"
-  - "APT"
-  - "UFW"
-categories:
-  - - "运维"
-    - "Docker"
-
+- Debian
+- Docker CE
+- APT
+- UFW
 ---
 ## 先说前提：源、代号、权限
 

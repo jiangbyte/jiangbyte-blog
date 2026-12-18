@@ -1,0 +1,62 @@
+---
+import ArchivePage from '@/components/ArchivePage.astro';
+import {
+  getPublishedPosts,
+  getPublishedPostsWithDates,
+  paginatePosts,
+  type Post,
+} from '@/lib/posts';
+import { categoryPath, getCategories } from '@/lib/taxonomy';
+
+export async function getStaticPaths() {
+  const allPosts = await getPublishedPosts();
+  const datedPosts = await getPublishedPostsWithDates();
+  const categories = await getCategories();
+
+  return categories.flatMap((category) => {
+    const categoryPosts = allPosts.filter((post) => post.data.category === category.name);
+    const recentPosts = datedPosts
+      .filter(({ post }) => post.data.category === category.name)
+      .slice(0, 10)
+      .map(({ post }) => post);
+    const { pages, totalPages } = paginatePosts(categoryPosts);
+
+    return pages.map(({ currentPage, posts }) => ({
+      params: {
+        path: currentPage === 1 ? category.name : `${category.name}/page/${currentPage}`,
+      },
+      props: {
+        posts,
+        recentPosts,
+        totalPosts: categoryPosts.length,
+        currentPage,
+        totalPages,
+        activeCategory: category.name,
+        heading: category.name,
+        description: `所有 category 字段为“${category.name}”的 Markdown 文章。`,
+        basePath: categoryPath(category.name),
+      },
+    }));
+  });
+}
+
+interface Props {
+  posts: Post[];
+  recentPosts: Post[];
+  totalPosts: number;
+  currentPage: number;
+  totalPages: number;
+  activeCategory: string;
+  heading: string;
+  description: string;
+  basePath: string;
+}
+
+const props = Astro.props;
+---
+
+<ArchivePage
+  {...props}
+  descriptionKey="archivePage.categoryDescription"
+  descriptionValues={{ category: props.heading }}
+/>

@@ -1,0 +1,15 @@
+---
+import ArchiveTimeline from '@/components/ArchiveTimeline.astro';
+import { getPublishedPostsWithDates, paginateItems } from '@/lib/posts';
+
+const allEntries = await getPublishedPostsWithDates();
+const { pages, totalPages } = paginateItems(allEntries);
+const entries = pages[0]?.items ?? [];
+---
+
+<ArchiveTimeline
+  entries={entries}
+  allEntries={allEntries}
+  currentPage={1}
+  totalPages={totalPages}
+/>

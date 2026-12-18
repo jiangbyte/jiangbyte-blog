@@ -1,26 +1,69 @@
-/**
- * Slug transliteration utility
- *
- * Converts non-ASCII slugs (Chinese, Japanese, etc.) to romanized form
- * using the `transliteration` library. Gated by `enableSlugTransliteration`.
- */
+import { pinyin } from 'pinyin-pro';
 
-import { siteConfig } from '@lib/config/site';
-import { slugify } from 'transliteration';
+export const POST_SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-/**
- * Transliterate a slug containing non-ASCII characters to ASCII.
- * Preserves path separators (/) and common URL-safe characters.
- * Returns the slug unchanged when `enableSlugTransliteration` is off.
- *
- * @example
- * // with enableSlugTransliteration = true:
- * transliterateSlug('测试')                // 'ce-shi'
- * transliterateSlug('おはようございます')  // 'ohayougozaimasu'
- * transliterateSlug('React学习笔记')       // 'react-xue-xi-bi-ji'
- * transliterateSlug('tools/getting-started') // 'tools/getting-started'
- */
-export function transliterateSlug(slug: string): string {
-  if (!siteConfig.enableSlugTransliteration) return slug;
-  return slugify(slug, { allowedChars: 'a-zA-Z0-9-_.~/', separator: '-' });
+interface SlugSource {
+  id: string;
+  data: {
+    slug?: string;
+  };
+}
+
+export function slugifyFilename(value: string): string {
+  const transliterated = pinyin(value.normalize('NFKC'), {
+    toneType: 'none',
+    type: 'array',
+    nonZh: 'consecutive',
+  })
+    .join(' ')
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+
+  return transliterated
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .replace(/-{2,}/g, '-');
+}
+
+export function validatePostSlug(slug: string, source: string): string {
+  if (!POST_SLUG_PATTERN.test(slug)) {
+    throw new Error(
+      `文章“${source}”的 slug“${slug}”不合法。slug 只能包含小写字母、数字和单个连字符。`,
+    );
+  }
+  return slug;
+}
+
+export function getPostSlug(post: SlugSource): string {
+  if (post.data.slug !== undefined) {
+    return validatePostSlug(post.data.slug, post.id);
+  }
+
+  const filename =
+    post.id
+      .split('/')
+      .at(-1)
+      ?.replace(/\.(?:md|mdx)$/i, '') ?? '';
+  const slug = slugifyFilename(filename);
+
+  if (!slug) {
+    throw new Error(
+      `无法从文章文件名“${post.id}”生成拼音 URL。请在 frontmatter 中设置合法的 slug。`,
+    );
+  }
+  return slug;
+}
+
+export function assertUniquePostSlugs(posts: SlugSource[]): void {
+  const seen = new Map<string, string>();
+
+  posts.forEach((post) => {
+    const slug = getPostSlug(post);
+    const previous = seen.get(slug);
+    if (previous) {
+      throw new Error(`文章 URL 冲突：“${slug}”同时来自“${previous}”和“${post.id}”。`);
+    }
+    seen.set(slug, post.id);
+  });
 }

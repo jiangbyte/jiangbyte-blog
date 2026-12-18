@@ -1,0 +1,647 @@
+---
+import ReadingProgress from '@/components/ReadingProgress';
+import IconPark from '@/components/IconPark.astro';
+import { site } from '@/config/site';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getPublishedPosts, readingTime, type Post } from '@/lib/posts';
+import { getPostDescription } from '@/lib/description';
+import { getPostSlug } from '@/lib/slug';
+import { categoryPath, tagPath } from '@/lib/taxonomy';
+import { render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+
+  return posts.map((post) => ({
+    params: { slug: getPostSlug(post) },
+    props: { post },
+  }));
+}
+
+interface Props {
+  post: Post;
+}
+
+const { post } = Astro.props;
+const { Content, headings } = await render(post);
+const category = post.data.category;
+const description = getPostDescription(post);
+const toc = headings.filter(
+  ({ depth, slug }) => (depth === 2 || depth === 3) && slug !== 'footnote-label',
+);
+const tocGroups: Array<{
+  heading: (typeof toc)[number];
+  children: Array<(typeof toc)[number]>;
+}> = [];
+
+toc.forEach((heading) => {
+  if (heading.depth === 2) {
+    tocGroups.push({ heading, children: [] });
+  } else {
+    tocGroups.at(-1)?.children.push(heading);
+  }
+});
+---
+
+<BaseLayout title={post.data.title} description={description}>
+  <ReadingProgress client:load />
+  <button
+    class="article-toc-toggle"
+    type="button"
+    aria-controls="article-toc"
+    aria-expanded="false"
+    data-toc-toggle
+  >
+    <IconPark name="list" />
+    <span data-i18n="article.tocOpen">目录</span>
+  </button>
+  <button
+    class="article-toc-backdrop"
+    type="button"
+    aria-label="关闭目录"
+    data-i18n-aria-label="article.tocClose"
+    data-toc-close></button>
+  <div class="page-container article-page">
+    <div class="article-page__grid">
+      <article class="article-paper" data-article>
+        <header class="article-header">
+          <nav
+            class="breadcrumb"
+            aria-label="面包屑导航"
+            data-i18n-aria-label="article.breadcrumbAria"
+          >
+            <a href="/" data-i18n="article.breadcrumbHome">首页</a>
+            <span aria-hidden="true">/</span>
+            <a href={categoryPath(category)}>{category}</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">{category}</span>
+          </nav>
+
+          <div class="article-header__tags">
+            {
+              post.data.pinned && (
+                <span class="article-state is-pinned" data-i18n="badge.pinned">
+                  置顶
+                </span>
+              )
+            }
+            {
+              post.data.featured && (
+                <span class="article-state is-featured" data-i18n="badge.featured">
+                  本期推荐
+                </span>
+              )
+            }
+            <a class="article-category" href={categoryPath(category)}>{category}</a>
+            {post.data.tags.map((tag) => <a href={tagPath(tag)}>{tag}</a>)}
+          </div>
+
+          <h1>{post.data.title}</h1>
+          <p class="article-header__description">{description}</p>
+
+          <div class="article-author">
+            <span class="article-author__avatar" aria-hidden="true">
+              {
+                site.author.avatarImage ? (
+                  <img src={site.author.avatarImage} alt="" />
+                ) : (
+                  site.author.avatarText
+                )
+              }
+            </span>
+            <div>
+              <strong>{site.author.name}</strong>
+              <p>
+                <span
+                  data-i18n="article.readingTime"
+                  data-i18n-values={JSON.stringify({ minutes: readingTime(post.body) })}
+                >
+                  {readingTime(post.body)} 分钟阅读
+                </span>
+                <span aria-hidden="true">·</span>
+                <span
+                  data-i18n="article.categoryPrefix"
+                  data-i18n-values={JSON.stringify({ category })}
+                >
+                  分类：{category}
+                </span>
+              </p>
+            </div>
+          </div>
+        </header>
+
+        {
+          post.data.cover && (
+            <figure class="article-cover">
+              <img src={post.data.cover} alt={post.data.coverAlt ?? ''} />
+            </figure>
+          )
+        }
+
+        <div class:list={['article-layout', { 'has-cover': post.data.cover }]}>
+          <div class="markdown-body">
+            <Content />
+          </div>
+          {
+            site.contentLicense.enabled && (
+              <footer class="article-copyright">
+                <span class="article-copyright__mark" aria-hidden="true">
+                  ©
+                </span>
+                <div>
+                  <strong>
+                    <span class="article-copyright__zh">{site.contentLicense.label}</span>
+                    <span class="article-copyright__en">{site.contentLicense.labelEn}</span>
+                  </strong>
+                  <p>
+                    <span class="article-copyright__zh">{site.contentLicense.text}</span>
+                    <span class="article-copyright__en">{site.contentLicense.textEn}</span>
+                    <a href={site.contentLicense.url} target="_blank" rel="noopener noreferrer">
+                      {site.contentLicense.name}
+                    </a>
+                  </p>
+                </div>
+              </footer>
+            )
+          }
+        </div>
+      </article>
+
+      <template data-copy-icon="idle"><IconPark name="copy" /></template>
+      <template data-copy-icon="success"><IconPark name="check-one" /></template>
+      <template data-copy-icon="error"><IconPark name="close" /></template>
+      <template data-code-toggle-icon="expand"><IconPark name="down" /></template>
+      <template data-code-toggle-icon="collapse"><IconPark name="up" /></template>
+
+      <aside
+        id="article-toc"
+        class="article-toc"
+        aria-label="本文目录"
+        data-i18n-aria-label="article.tocAria"
+      >
+        <div class="article-toc__header">
+          <button
+            class="article-toc__close"
+            type="button"
+            aria-label="关闭目录"
+            data-i18n-aria-label="article.tocClose"
+            data-toc-close
+          >
+            <IconPark name="close" />
+          </button>
+          <div class="article-toc__heading">
+            <div>
+              <p data-i18n="article.tocTitle">本文目录</p>
+              <small>CONTENTS</small>
+            </div>
+          </div>
+        </div>
+        <nav>
+          <ol class="article-toc__list">
+            {
+              tocGroups.map((group) => (
+                <li
+                  class:list={['article-toc__item', { 'has-children': group.children.length > 0 }]}
+                >
+                  <div class="article-toc__row">
+                    <a href={`#${group.heading.slug}`} data-toc-target={group.heading.slug}>
+                      {group.heading.text}
+                    </a>
+                    {group.children.length > 0 && (
+                      <button
+                        class="article-toc__branch-toggle"
+                        type="button"
+                        aria-label={`收起“${group.heading.text}”的子目录`}
+                        data-i18n-aria-label="article.tocCollapse"
+                        data-i18n-values={JSON.stringify({ title: group.heading.text })}
+                        aria-expanded="true"
+                        data-toc-branch-toggle={group.heading.slug}
+                      >
+                        <i aria-hidden="true" />
+                      </button>
+                    )}
+                  </div>
+                  {group.children.length > 0 && (
+                    <ul class="article-toc__children" data-toc-children={group.heading.slug}>
+                      {group.children.map((heading) => (
+                        <li>
+                          <a href={`#${heading.slug}`} data-toc-target={heading.slug}>
+                            {heading.text}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </li>
+              ))
+            }
+          </ol>
+        </nav>
+      </aside>
+    </div>
+  </div>
+  <button
+    class="back-to-top"
+    type="button"
+    aria-label="回到顶部"
+    data-i18n-aria-label="common.backToTop"
+    data-back-to-top
+  >
+    <IconPark name="up" />
+  </button>
+</BaseLayout>
+
+<script>
+  import { onUiLocaleChange, tCurrent } from '@/i18n/client';
+
+  const tocToggle = document.querySelector<HTMLButtonElement>('[data-toc-toggle]');
+  const tocDrawer = document.querySelector<HTMLElement>('#article-toc');
+  const tocCloses = [...document.querySelectorAll<HTMLButtonElement>('[data-toc-close]')];
+  const tocLinks = [...document.querySelectorAll<HTMLAnchorElement>('[data-toc-target]')];
+  const tocBranchToggles = [
+    ...document.querySelectorAll<HTMLButtonElement>('[data-toc-branch-toggle]'),
+  ];
+  const tocChildLists = new Map(
+    [...document.querySelectorAll<HTMLElement>('[data-toc-children]')].map((list) => [
+      list.dataset.tocChildren ?? '',
+      list,
+    ]),
+  );
+  const tocTargets = tocLinks
+    .map((link) => {
+      const id = link.dataset.tocTarget;
+      return id ? { id, element: document.getElementById(id) } : null;
+    })
+    .filter(
+      (target): target is { id: string; element: HTMLElement } =>
+        target?.element instanceof HTMLElement,
+    );
+  const backToTop = document.querySelector<HTMLButtonElement>('[data-back-to-top]');
+  const tocBranchStorageKey = 'light-blog:toc-branch-collapsed';
+
+  const setTocBranchCollapsed = (id: string, collapsed: boolean, persist = true) => {
+    const children = tocChildLists.get(id);
+    const toggle = tocBranchToggles.find((button) => button.dataset.tocBranchToggle === id);
+    if (!children || !toggle) return;
+
+    children.hidden = collapsed;
+    toggle.setAttribute('aria-expanded', String(!collapsed));
+    const title =
+      toggle.closest('.article-toc__row')?.querySelector<HTMLAnchorElement>('a')?.textContent ?? '';
+    toggle.setAttribute(
+      'aria-label',
+      tCurrent(collapsed ? 'article.tocExpand' : 'article.tocCollapse', { title }),
+    );
+    toggle.closest('.article-toc__item')?.classList.toggle('is-branch-collapsed', collapsed);
+
+    if (persist) {
+      try {
+        const state = JSON.parse(
+          window.localStorage.getItem(tocBranchStorageKey) ?? '{}',
+        ) as Record<string, boolean>;
+        state[id] = collapsed;
+        window.localStorage.setItem(tocBranchStorageKey, JSON.stringify(state));
+      } catch {
+        // Keep the current in-memory state when storage is unavailable.
+      }
+    }
+  };
+
+  let collapsedBranches: Record<string, boolean> = {};
+  try {
+    collapsedBranches = JSON.parse(
+      window.localStorage.getItem(tocBranchStorageKey) ?? '{}',
+    ) as Record<string, boolean>;
+  } catch {
+    collapsedBranches = {};
+  }
+
+  tocBranchToggles.forEach((toggle) => {
+    const id = toggle.dataset.tocBranchToggle ?? '';
+    setTocBranchCollapsed(id, collapsedBranches[id] === true, false);
+    toggle.addEventListener('click', () => {
+      setTocBranchCollapsed(id, !tocChildLists.get(id)?.hidden);
+    });
+  });
+
+  const copyText = async (text: string) => {
+    if (navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {
+        // Fall through to the selection-based fallback.
+      }
+    }
+
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.setAttribute('readonly', '');
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.append(textarea);
+    textarea.select();
+    const legacyCopy = Reflect.get(document, 'execCommand');
+    const copied = typeof legacyCopy === 'function' ? legacyCopy.call(document, 'copy') : false;
+    textarea.remove();
+    return copied;
+  };
+
+  type CopyButtonState = 'idle' | 'success' | 'error';
+  const copyIcons = new Map<CopyButtonState, Element>();
+
+  document.querySelectorAll<HTMLTemplateElement>('template[data-copy-icon]').forEach((template) => {
+    const state = template.dataset.copyIcon;
+    const icon = template.content.firstElementChild;
+    if (icon && (state === 'idle' || state === 'success' || state === 'error')) {
+      copyIcons.set(state, icon);
+    }
+  });
+
+  const setCopyButtonState = (button: HTMLButtonElement, state: CopyButtonState) => {
+    const icon = copyIcons.get(state)?.cloneNode(true);
+    const label = tCurrent(
+      state === 'success'
+        ? 'article.copied'
+        : state === 'error'
+          ? 'article.copyFailed'
+          : 'article.copyCode',
+    );
+
+    if (icon) button.replaceChildren(icon);
+    button.dataset.copyState = state;
+    button.classList.toggle('is-copied', state === 'success');
+    button.setAttribute('aria-label', label);
+    button.title = label;
+  };
+
+  type CodeToggleState = 'expand' | 'collapse';
+  const codeToggleIcons = new Map<CodeToggleState, Element>();
+
+  document
+    .querySelectorAll<HTMLTemplateElement>('template[data-code-toggle-icon]')
+    .forEach((template) => {
+      const state = template.dataset.codeToggleIcon;
+      const icon = template.content.firstElementChild;
+      if (icon && (state === 'expand' || state === 'collapse')) {
+        codeToggleIcons.set(state, icon);
+      }
+    });
+
+  const setCodeToggleState = (
+    wrapper: HTMLElement,
+    button: HTMLButtonElement,
+    expanded: boolean,
+  ) => {
+    const state: CodeToggleState = expanded ? 'collapse' : 'expand';
+    const label = tCurrent(state === 'collapse' ? 'article.codeCollapse' : 'article.codeExpand');
+    const text = document.createElement('span');
+    const icon = codeToggleIcons.get(state)?.cloneNode(true);
+    text.textContent = label;
+
+    if (icon) button.replaceChildren(text, icon);
+    wrapper.classList.toggle('is-collapsed', !expanded);
+    button.setAttribute('aria-expanded', String(expanded));
+    button.setAttribute('aria-label', label);
+    button.title = label;
+  };
+
+  const CODE_COLLAPSE_THRESHOLD = 420;
+  const CODE_COLLAPSED_HEIGHT = 320;
+
+  const renderMermaidDiagrams = async () => {
+    const codeBlocks = [
+      ...document.querySelectorAll<HTMLElement>('.markdown-body pre[data-language="mermaid"]'),
+    ];
+    if (codeBlocks.length === 0) return;
+
+    const { default: mermaid } = await import('mermaid');
+    mermaid.initialize({
+      startOnLoad: false,
+      securityLevel: 'strict',
+      suppressErrorRendering: true,
+      theme: 'base',
+      fontFamily: 'Inter, "Noto Sans SC", "PingFang SC", sans-serif',
+      themeVariables: {
+        background: '#ffffff',
+        primaryColor: '#fff4f4',
+        primaryTextColor: '#292d32',
+        primaryBorderColor: '#df4852',
+        lineColor: '#7d858c',
+        secondaryColor: '#f3f5f6',
+        secondaryBorderColor: '#cbd0d4',
+        tertiaryColor: '#ffffff',
+        tertiaryBorderColor: '#dfe2e4',
+      },
+      flowchart: {
+        useMaxWidth: false,
+      },
+      sequence: {
+        useMaxWidth: false,
+      },
+    });
+
+    for (const [index, codeBlock] of codeBlocks.entries()) {
+      const source = codeBlock.textContent?.trim();
+      if (!source) continue;
+
+      const diagram = document.createElement('figure');
+      const renderId = `mermaid-diagram-${Date.now()}-${index}`;
+      diagram.className = 'mermaid-diagram';
+      diagram.setAttribute('aria-label', 'Mermaid 图表');
+      diagram.tabIndex = 0;
+
+      try {
+        const result = await mermaid.render(renderId, source);
+        diagram.innerHTML = result.svg;
+        result.bindFunctions?.(diagram);
+        codeBlock.replaceWith(diagram);
+      } catch (error) {
+        codeBlock.classList.add('is-mermaid-error');
+        document.getElementById(renderId)?.remove();
+        console.error('Mermaid diagram failed to render.', error);
+      }
+    }
+  };
+
+  void renderMermaidDiagrams();
+
+  let copyToastTimer = 0;
+  const showCopyToast = (message: string, error = false) => {
+    let toast = document.querySelector<HTMLElement>('.copy-toast');
+
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.className = 'copy-toast';
+      toast.setAttribute('role', 'status');
+      toast.setAttribute('aria-live', 'polite');
+      document.body.append(toast);
+    }
+
+    toast.textContent = message;
+    toast.classList.toggle('is-error', error);
+    toast.classList.add('is-visible');
+    window.clearTimeout(copyToastTimer);
+    copyToastTimer = window.setTimeout(() => {
+      toast.classList.remove('is-visible');
+    }, 2200);
+  };
+
+  document.querySelectorAll<HTMLElement>('.markdown-body pre').forEach((pre) => {
+    if (pre.closest('.code-block')) return;
+    if (pre.dataset.language === 'mermaid') return;
+
+    const wrapper = document.createElement('div');
+    wrapper.className = 'code-block';
+
+    const toolbar = document.createElement('div');
+    toolbar.className = 'code-toolbar';
+
+    const label = document.createElement('span');
+    label.textContent = pre.dataset.title || pre.dataset.language?.toUpperCase() || 'CODE';
+
+    const button = document.createElement('button');
+    button.className = 'code-copy';
+    button.type = 'button';
+    setCopyButtonState(button, 'idle');
+
+    button.addEventListener('click', async () => {
+      const code = pre.querySelector('code')?.textContent ?? pre.textContent ?? '';
+      const copied = await copyText(code);
+      setCopyButtonState(button, copied ? 'success' : 'error');
+      showCopyToast(
+        tCurrent(copied ? 'article.copySuccessToast' : 'article.copyFailureToast'),
+        !copied,
+      );
+      window.setTimeout(() => {
+        setCopyButtonState(button, 'idle');
+      }, 1600);
+    });
+
+    toolbar.append(label, button);
+    pre.parentNode?.insertBefore(wrapper, pre);
+    wrapper.append(toolbar, pre);
+
+    if (pre.scrollHeight > CODE_COLLAPSE_THRESHOLD) {
+      const toggle = document.createElement('button');
+      toggle.className = 'code-toggle';
+      toggle.type = 'button';
+
+      wrapper.classList.add('has-toggle');
+      wrapper.style.setProperty('--code-collapsed-height', `${CODE_COLLAPSED_HEIGHT}px`);
+      setCodeToggleState(wrapper, toggle, false);
+      toggle.addEventListener('click', () => {
+        const expanded = wrapper.classList.contains('is-collapsed');
+        setCodeToggleState(wrapper, toggle, expanded);
+      });
+      wrapper.append(toggle);
+    }
+  });
+
+  const setTocOpen = (open: boolean) => {
+    document.body.classList.toggle('toc-open', open);
+    tocDrawer?.classList.toggle('is-open', open);
+    tocToggle?.setAttribute('aria-expanded', String(open));
+  };
+
+  tocToggle?.addEventListener('click', () => {
+    setTocOpen(!document.body.classList.contains('toc-open'));
+    if (document.body.classList.contains('toc-open')) {
+      tocDrawer?.querySelector<HTMLButtonElement>('.article-toc__close')?.focus();
+    }
+  });
+
+  tocCloses.forEach((button) => {
+    button.addEventListener('click', () => {
+      setTocOpen(false);
+      tocToggle?.focus();
+    });
+  });
+
+  tocDrawer?.querySelectorAll<HTMLAnchorElement>('a').forEach((link) => {
+    link.addEventListener('click', () => setTocOpen(false));
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && document.body.classList.contains('toc-open')) {
+      setTocOpen(false);
+      tocToggle?.focus();
+    }
+  });
+
+  window.matchMedia('(min-width: 851px)').addEventListener('change', (event) => {
+    if (event.matches) setTocOpen(false);
+  });
+
+  let scrollFrame = 0;
+  const updatePageControls = () => {
+    scrollFrame = 0;
+    const scrollTop = window.scrollY;
+    backToTop?.classList.toggle('is-visible', scrollTop > 360);
+
+    let activeId = '';
+    for (const target of tocTargets) {
+      if (target.element.getBoundingClientRect().top <= 132) {
+        activeId = target.id;
+      } else {
+        break;
+      }
+    }
+
+    const activeLink = tocLinks.find((link) => link.dataset.tocTarget === activeId);
+    const activeParent = activeLink?.closest<HTMLElement>('[data-toc-children]');
+    if (activeParent?.hidden && activeParent.dataset.tocChildren) {
+      setTocBranchCollapsed(activeParent.dataset.tocChildren, false);
+    }
+
+    tocLinks.forEach((link) => {
+      const active = link.dataset.tocTarget === activeId;
+      link.classList.toggle('is-active', active);
+      if (active) {
+        link.setAttribute('aria-current', 'location');
+      } else {
+        link.removeAttribute('aria-current');
+      }
+    });
+  };
+
+  const schedulePageControls = () => {
+    if (!scrollFrame) {
+      scrollFrame = window.requestAnimationFrame(updatePageControls);
+    }
+  };
+
+  backToTop?.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  window.addEventListener('scroll', schedulePageControls, { passive: true });
+  window.addEventListener('resize', schedulePageControls);
+  onUiLocaleChange(() => {
+    tocBranchToggles.forEach((toggle) => {
+      const id = toggle.dataset.tocBranchToggle ?? '';
+      setTocBranchCollapsed(id, tocChildLists.get(id)?.hidden === true, false);
+    });
+
+    document.querySelectorAll<HTMLButtonElement>('.code-copy').forEach((button) => {
+      const state = button.dataset.copyState;
+      setCopyButtonState(button, state === 'success' || state === 'error' ? state : 'idle');
+    });
+
+    document.querySelectorAll<HTMLButtonElement>('.code-toggle').forEach((button) => {
+      const wrapper = button.closest<HTMLElement>('.code-block');
+      if (wrapper) {
+        setCodeToggleState(wrapper, button, !wrapper.classList.contains('is-collapsed'));
+      }
+    });
+
+    const toast = document.querySelector<HTMLElement>('.copy-toast.is-visible');
+    if (toast) {
+      toast.textContent = tCurrent(
+        toast.classList.contains('is-error')
+          ? 'article.copyFailureToast'
+          : 'article.copySuccessToast',
+      );
+    }
+  });
+  updatePageControls();
+</script>

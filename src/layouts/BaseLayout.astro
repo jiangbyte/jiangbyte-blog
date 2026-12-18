@@ -1,0 +1,618 @@
+---
+import 'katex/dist/katex.min.css';
+import '../styles/global.css';
+import HeaderMenu from '@/components/HeaderMenu.astro';
+import IconPark from '@/components/IconPark.astro';
+import LanguageSwitch from '@/components/LanguageSwitch.astro';
+import { site } from '@/config/site';
+import { enMessages, type MessageKey, type MessageParams } from '@/i18n/messages';
+import { translate, type UiLocale } from '@/i18n/translate';
+import { getPublishedPosts, postPath } from '@/lib/posts';
+import { getPostDescription } from '@/lib/description';
+import { categoryPath, tagPath } from '@/lib/taxonomy';
+
+interface Props {
+  title: string;
+  description: string;
+  titleKey?: MessageKey;
+  titleValues?: MessageParams;
+}
+
+const { title, description, titleKey, titleValues } = Astro.props;
+const displayTitle = titleKey ? translate(site.locale as UiLocale, titleKey, titleValues) : title;
+const pageTitle = displayTitle === site.name ? displayTitle : `${displayTitle} · ${site.name}`;
+const pathname = Astro.url.pathname;
+const posts = await getPublishedPosts();
+const searchIndex = [
+  ...posts.map((post) => ({
+    type: 'article',
+    label: post.data.title,
+    meta: post.data.category,
+    href: postPath(post),
+    keywords: [getPostDescription(post), post.data.category, ...post.data.tags].join(' '),
+  })),
+  ...[...new Set(posts.map((post) => post.data.category))].map((category) => ({
+    type: 'category',
+    label: category,
+    meta: '',
+    href: categoryPath(category),
+    keywords: category,
+  })),
+  ...[...new Set(posts.flatMap((post) => post.data.tags))].map((tag) => ({
+    type: 'tag',
+    label: `#${tag}`,
+    meta: '',
+    href: tagPath(tag),
+    keywords: tag,
+  })),
+];
+const searchIndexJson = JSON.stringify(searchIndex).replace(/</g, '\\u003c');
+const externalMenu = site.menu.filter((item) => item.href && /^https?:\/\//.test(item.href));
+const englishMessagesJson = JSON.stringify(enMessages).replace(/</g, '\\u003c');
+---
+
+<!doctype html>
+<html lang={site.locale}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" type="image/svg+xml" href={site.logo.favicon} />
+    <script is:inline>
+      try {
+        if (window.localStorage.getItem('light-blog:ui-locale') === 'en') {
+          document.documentElement.dataset.localePending = 'en';
+        }
+      } catch {
+        // Keep the default Chinese UI when storage is unavailable.
+      }
+    </script>
+    <title
+      data-i18n-title-key={titleKey}
+      data-i18n-title-values={titleValues ? JSON.stringify(titleValues) : undefined}
+      data-i18n-title-site={titleKey ? site.name : undefined}
+    >
+      {pageTitle}
+    </title>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content" data-i18n="common.skipToContent"> 跳到主要内容 </a>
+
+    <div class="site-frame">
+      <aside id="mobile-sidebar" class="left-sidebar">
+        <button
+          class="mobile-drawer-close"
+          type="button"
+          aria-label="关闭导航"
+          data-i18n-aria-label="common.closeNavigation"
+          data-mobile-nav-close
+        >
+          <IconPark name="close" />
+        </button>
+
+        <a class="wordmark" href="/" aria-label={`${site.name}博客首页`}>
+          <span class="wordmark__mark" aria-hidden="true">
+            {site.logo.image ? <img src={site.logo.image} alt="" /> : site.logo.text}
+          </span>
+          <span class="wordmark__copy">
+            <strong>{site.name}</strong>
+            <small>{site.englishName}</small>
+          </span>
+        </a>
+
+        <nav class="side-nav" aria-label="主导航" data-i18n-aria-label="nav.primary">
+          <a href="/" aria-current={pathname === '/' ? 'page' : undefined}>
+            <IconPark name="home" class="side-nav__icon" />
+            <span data-i18n="nav.home">首页</span>
+          </a>
+          <a href="/archive/" aria-current={pathname.startsWith('/archive/') ? 'page' : undefined}>
+            <IconPark name="inbox" class="side-nav__icon" />
+            <span data-i18n="nav.archive">归档</span>
+          </a>
+          <a
+            href="/categories/"
+            aria-current={pathname.startsWith('/category/') || pathname.startsWith('/categories/')
+              ? 'page'
+              : undefined}
+          >
+            <IconPark name="category-management" class="side-nav__icon" />
+            <span data-i18n="nav.categories">分类</span>
+          </a>
+          <a
+            href="/tags/"
+            aria-current={pathname.startsWith('/tag/') || pathname.startsWith('/tags/')
+              ? 'page'
+              : undefined}
+          >
+            <IconPark name="tag-one" class="side-nav__icon" />
+            <span data-i18n="nav.tags">标签</span>
+          </a>
+          <a href="/about/" aria-current={pathname === '/about/' ? 'page' : undefined}>
+            <IconPark name="user" class="side-nav__icon" />
+            <span data-i18n="nav.about">关于</span>
+          </a>
+        </nav>
+
+        <div class="sidebar-social">
+          <HeaderMenu class="header-menu--drawer" items={externalMenu} />
+        </div>
+
+        <div class="drawer-language-switch">
+          <LanguageSwitch />
+        </div>
+      </aside>
+      <button
+        class="mobile-nav-backdrop"
+        type="button"
+        aria-label="关闭导航"
+        data-i18n-aria-label="common.closeNavigation"
+        data-mobile-nav-close></button>
+
+      <div class="site-column">
+        <header class="top-header">
+          <div class="top-header__inner">
+            <button
+              class="mobile-menu-toggle"
+              type="button"
+              aria-label="打开导航"
+              data-i18n-aria-label="common.openNavigation"
+              aria-controls="mobile-sidebar"
+              aria-expanded="false"
+              data-mobile-menu-toggle
+            >
+              <IconPark name="hamburger-button" />
+            </button>
+
+            <a class="mobile-brand" href="/" aria-label={`${site.name}博客首页`}>
+              <span>{site.logo.image ? <img src={site.logo.image} alt="" /> : site.logo.text}</span>
+              {site.name}
+            </a>
+
+            <div class="search-area">
+              <div class="mobile-search-head">
+                <strong data-i18n="search.title">搜索</strong>
+                <button
+                  type="button"
+                  aria-label="关闭搜索"
+                  data-i18n-aria-label="common.closeSearch"
+                  data-mobile-search-close
+                >
+                  <IconPark name="close" />
+                </button>
+              </div>
+              <form class="search-box" action="/" method="get" role="search" data-site-search>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7"></circle>
+                  <path d="m16 16 5 5"></path>
+                </svg>
+                <label class="sr-only" for="site-search" data-i18n="search.label"> 搜索文章 </label>
+                <input
+                  id="site-search"
+                  name="q"
+                  type="search"
+                  placeholder="搜索文章、标签……"
+                  data-i18n-placeholder="search.placeholder"
+                  autocomplete="off"
+                  role="combobox"
+                  aria-autocomplete="list"
+                  aria-controls="site-search-suggestions"
+                  aria-expanded="false"
+                  data-search-input
+                />
+                <button
+                  class="search-clear"
+                  type="button"
+                  aria-label="清空搜索"
+                  data-i18n-aria-label="search.clear"
+                >
+                  <IconPark name="close" />
+                </button>
+                <button class="search-submit" type="submit" data-i18n="search.submit">
+                  搜索
+                </button>
+              </form>
+              <div class="search-suggestions" data-search-suggestions hidden>
+                <ul id="site-search-suggestions" role="listbox"></ul>
+                <p data-search-no-results data-i18n="search.noResults" hidden>没有找到匹配内容</p>
+              </div>
+              <script type="application/json" data-search-index set:html={searchIndexJson} />
+            </div>
+
+            <button
+              class="mobile-search-toggle"
+              type="button"
+              aria-label="打开搜索"
+              data-i18n-aria-label="common.openSearch"
+              aria-expanded="false"
+              data-mobile-search-toggle
+            >
+              <IconPark name="search" />
+            </button>
+
+            <HeaderMenu />
+            <LanguageSwitch />
+          </div>
+        </header>
+
+        <main id="main-content">
+          <slot />
+        </main>
+
+        <footer class="site-footer">
+          <div class="site-footer__inner">
+            <p>{site.footer.copyright}</p>
+            {
+              (site.footer.icp.number || site.footer.police.number) && (
+                <nav aria-label="站点备案信息" data-i18n-aria-label="footer.legalAria">
+                  {site.footer.icp.number && (
+                    <a
+                      href={site.footer.icp.href || undefined}
+                      target={site.footer.icp.href ? '_blank' : undefined}
+                      rel={site.footer.icp.href ? 'noopener noreferrer' : undefined}
+                    >
+                      {site.footer.icp.number}
+                    </a>
+                  )}
+                  {site.footer.police.number && (
+                    <a
+                      href={site.footer.police.href || undefined}
+                      target={site.footer.police.href ? '_blank' : undefined}
+                      rel={site.footer.police.href ? 'noopener noreferrer' : undefined}
+                    >
+                      {site.footer.police.icon && (
+                        <img src={site.footer.police.icon} alt="" width="14" height="14" />
+                      )}
+                      {site.footer.police.number}
+                    </a>
+                  )}
+                </nav>
+              )
+            }
+          </div>
+        </footer>
+      </div>
+    </div>
+
+    <script is:inline define:vars={{ englishMessagesJson }}>
+      (() => {
+        try {
+          if (window.localStorage.getItem('light-blog:ui-locale') !== 'en') return;
+
+          const messages = JSON.parse(englishMessagesJson);
+          const parseValues = (element, attribute) => {
+            const read = (name) => {
+              const value = element.getAttribute(name);
+              if (!value) return {};
+              try {
+                return JSON.parse(value);
+              } catch {
+                return {};
+              }
+            };
+            return { ...read(attribute), ...read(`${attribute}-en`) };
+          };
+          const translate = (key, params = {}) =>
+            (messages[key] ?? key).replace(/\{(\w+)\}/g, (match, name) =>
+              name in params ? String(params[name]) : match,
+            );
+
+          document.documentElement.lang = 'en';
+          document.documentElement.dataset.uiLocale = 'en';
+          document.querySelectorAll('[data-i18n]').forEach((element) => {
+            element.textContent = translate(
+              element.dataset.i18n,
+              parseValues(element, 'data-i18n-values'),
+            );
+          });
+          document.querySelectorAll('[data-i18n-placeholder]').forEach((element) => {
+            element.setAttribute('placeholder', translate(element.dataset.i18nPlaceholder));
+          });
+          document.querySelectorAll('[data-i18n-aria-label]').forEach((element) => {
+            element.setAttribute(
+              'aria-label',
+              translate(element.dataset.i18nAriaLabel, parseValues(element, 'data-i18n-values')),
+            );
+          });
+          document.querySelectorAll('[data-i18n-title]').forEach((element) => {
+            element.setAttribute(
+              'title',
+              translate(element.dataset.i18nTitle, parseValues(element, 'data-i18n-values')),
+            );
+          });
+          document.querySelectorAll('[data-ui-locale]').forEach((button) => {
+            const active = button.dataset.uiLocale === 'en';
+            button.setAttribute('aria-pressed', String(active));
+            button.setAttribute('aria-label', translate(active ? 'locale.en' : 'locale.zh'));
+          });
+
+          const title = document.querySelector('title[data-i18n-title-key]');
+          if (title) {
+            const translated = translate(
+              title.dataset.i18nTitleKey,
+              parseValues(title, 'data-i18n-title-values'),
+            );
+            const siteName = title.dataset.i18nTitleSite;
+            document.title =
+              siteName && translated !== siteName ? `${translated} · ${siteName}` : translated;
+          }
+        } catch {
+          // Keep the Chinese fallback when storage or messages are unavailable.
+        } finally {
+          document.documentElement.removeAttribute('data-locale-pending');
+        }
+      })();
+    </script>
+
+    <script>
+      import { applyUiTranslations, onUiLocaleChange, setUiLocale, tCurrent } from '@/i18n/client';
+      import type { UiLocale } from '@/i18n/translate';
+
+      interface SearchSuggestion {
+        type: 'article' | 'category' | 'tag';
+        label: string;
+        meta: string;
+        href: string;
+        keywords: string;
+      }
+
+      const searchArea = document.querySelector<HTMLElement>('.search-area');
+      const searchForm = document.querySelector<HTMLFormElement>('[data-site-search]');
+      const searchInput = document.querySelector<HTMLInputElement>('[data-search-input]');
+      const searchClear = document.querySelector<HTMLButtonElement>('.search-clear');
+      const suggestions = document.querySelector<HTMLElement>('[data-search-suggestions]');
+      const suggestionList = document.querySelector<HTMLUListElement>('#site-search-suggestions');
+      const noResults = document.querySelector<HTMLElement>('[data-search-no-results]');
+      const indexElement = document.querySelector<HTMLScriptElement>('[data-search-index]');
+      const mobileSidebar = document.querySelector<HTMLElement>('#mobile-sidebar');
+      const mobileMenuToggle = document.querySelector<HTMLButtonElement>(
+        '[data-mobile-menu-toggle]',
+      );
+      const mobileNavCloses = [
+        ...document.querySelectorAll<HTMLButtonElement>('[data-mobile-nav-close]'),
+      ];
+      const mobileSearchToggle = document.querySelector<HTMLButtonElement>(
+        '[data-mobile-search-toggle]',
+      );
+      const mobileSearchClose = document.querySelector<HTMLButtonElement>(
+        '[data-mobile-search-close]',
+      );
+      const localeButtons = [...document.querySelectorAll<HTMLButtonElement>('[data-ui-locale]')];
+      const searchItems =
+        indexElement?.textContent && indexElement.textContent.trim()
+          ? (JSON.parse(indexElement.textContent) as SearchSuggestion[])
+          : [];
+      let matches: SearchSuggestion[] = [];
+      let activeIndex = -1;
+
+      const closeSuggestions = () => {
+        if (!searchInput || !suggestions) return;
+        suggestions.hidden = true;
+        searchInput.setAttribute('aria-expanded', 'false');
+        searchInput.removeAttribute('aria-activedescendant');
+        activeIndex = -1;
+      };
+
+      const setMobileNavigation = (open: boolean) => {
+        document.body.classList.toggle('nav-open', open);
+        mobileSidebar?.classList.toggle('is-open', open);
+        mobileMenuToggle?.setAttribute('aria-expanded', String(open));
+
+        if (open) {
+          setMobileSearch(false);
+          mobileSidebar?.querySelector<HTMLButtonElement>('[data-mobile-nav-close]')?.focus();
+        }
+      };
+
+      const setMobileSearch = (open: boolean) => {
+        document.body.classList.toggle('search-open', open);
+        mobileSearchToggle?.setAttribute('aria-expanded', String(open));
+
+        if (open) {
+          setMobileNavigation(false);
+          window.requestAnimationFrame(() => searchInput?.focus());
+        } else {
+          closeSuggestions();
+        }
+      };
+
+      const setActiveSuggestion = (index: number) => {
+        if (!searchInput || !suggestionList || matches.length === 0) return;
+        activeIndex = (index + matches.length) % matches.length;
+        const options = [...suggestionList.querySelectorAll<HTMLElement>('li')];
+        options.forEach((option, optionIndex) => {
+          option.classList.toggle('is-active', optionIndex === activeIndex);
+        });
+        searchInput.setAttribute('aria-activedescendant', `search-option-${activeIndex}`);
+        options[activeIndex]?.scrollIntoView({ block: 'nearest' });
+      };
+
+      const updateSuggestions = () => {
+        if (!searchInput || !suggestions || !suggestionList || !noResults) return;
+        const query = searchInput.value.trim().toLocaleLowerCase('zh-CN');
+
+        if (!query) {
+          closeSuggestions();
+          return;
+        }
+
+        const typeOrder = new Map([
+          ['article', 0],
+          ['category', 1],
+          ['tag', 2],
+        ]);
+        matches = searchItems
+          .map((item) => {
+            const label = item.label.toLocaleLowerCase('zh-CN');
+            const keywords = `${item.label} ${item.meta} ${item.keywords}`.toLocaleLowerCase(
+              'zh-CN',
+            );
+            const score = label.startsWith(query)
+              ? 0
+              : label.includes(query)
+                ? 1
+                : keywords.includes(query)
+                  ? 2
+                  : -1;
+            return { item, score };
+          })
+          .filter(({ score }) => score >= 0)
+          .sort(
+            (left, right) =>
+              left.score - right.score ||
+              (typeOrder.get(left.item.type) ?? 9) - (typeOrder.get(right.item.type) ?? 9),
+          )
+          .slice(0, 8)
+          .map(({ item }) => item);
+
+        suggestionList.replaceChildren();
+        matches.forEach((item, index) => {
+          const listItem = document.createElement('li');
+          listItem.id = `search-option-${index}`;
+          listItem.setAttribute('role', 'option');
+
+          const link = document.createElement('a');
+          link.href = item.href;
+
+          const type = document.createElement('span');
+          type.className = 'search-suggestions__type';
+          type.textContent = tCurrent(`search.${item.type}`);
+
+          const label = document.createElement('span');
+          label.className = 'search-suggestions__label';
+          label.textContent = item.label;
+
+          const meta = document.createElement('span');
+          meta.className = 'search-suggestions__meta';
+          meta.textContent =
+            item.type === 'article'
+              ? item.meta
+              : tCurrent(item.type === 'category' ? 'search.metaCategory' : 'search.metaTag');
+
+          link.append(type, label, meta);
+          listItem.append(link);
+          suggestionList.append(listItem);
+        });
+
+        noResults.hidden = matches.length > 0;
+        suggestions.hidden = false;
+        searchInput.setAttribute('aria-expanded', 'true');
+        searchInput.removeAttribute('aria-activedescendant');
+        activeIndex = -1;
+      };
+
+      searchInput?.addEventListener('input', updateSuggestions);
+      searchInput?.addEventListener('focus', () => {
+        if (searchInput.value.trim()) updateSuggestions();
+      });
+
+      searchClear?.addEventListener('click', () => {
+        if (!searchInput) return;
+        searchInput.value = '';
+        searchInput.dispatchEvent(new Event('input', { bubbles: true }));
+        searchInput.focus();
+
+        if (
+          window.location.pathname === '/' &&
+          new URLSearchParams(window.location.search).has('q')
+        ) {
+          const url = new URL(window.location.href);
+          url.searchParams.delete('q');
+          url.searchParams.delete('page');
+          window.history.replaceState({}, '', url);
+          window.dispatchEvent(new PopStateEvent('popstate'));
+        }
+      });
+
+      searchInput?.addEventListener('keydown', (event) => {
+        if (suggestions?.hidden) return;
+
+        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+          event.preventDefault();
+          setActiveSuggestion(activeIndex + (event.key === 'ArrowDown' ? 1 : -1));
+        } else if (event.key === 'Escape') {
+          event.preventDefault();
+          closeSuggestions();
+        } else if (event.key === 'Enter' && activeIndex >= 0) {
+          const target = suggestionList?.querySelectorAll<HTMLAnchorElement>('a')[activeIndex];
+          if (target) {
+            event.preventDefault();
+            window.location.href = target.href;
+          }
+        }
+      });
+
+      mobileMenuToggle?.addEventListener('click', () => {
+        setMobileNavigation(!document.body.classList.contains('nav-open'));
+      });
+
+      mobileNavCloses.forEach((button) => {
+        button.addEventListener('click', () => {
+          setMobileNavigation(false);
+          mobileMenuToggle?.focus();
+        });
+      });
+
+      mobileSidebar?.querySelectorAll<HTMLAnchorElement>('a').forEach((link) => {
+        link.addEventListener('click', () => setMobileNavigation(false));
+      });
+
+      mobileSearchToggle?.addEventListener('click', () => {
+        setMobileSearch(!document.body.classList.contains('search-open'));
+      });
+
+      mobileSearchClose?.addEventListener('click', () => {
+        setMobileSearch(false);
+        mobileSearchToggle?.focus();
+      });
+
+      searchForm?.addEventListener('submit', () => {
+        closeSuggestions();
+        setMobileSearch(false);
+      });
+
+      document.addEventListener('pointerdown', (event) => {
+        if (searchArea && event.target instanceof Node && !searchArea.contains(event.target)) {
+          closeSuggestions();
+        }
+      });
+
+      document.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape') return;
+
+        if (document.body.classList.contains('search-open')) {
+          setMobileSearch(false);
+          mobileSearchToggle?.focus();
+        } else if (document.body.classList.contains('nav-open')) {
+          setMobileNavigation(false);
+          mobileMenuToggle?.focus();
+        }
+      });
+
+      window.matchMedia('(min-width: 851px)').addEventListener('change', (event) => {
+        if (event.matches) {
+          setMobileNavigation(false);
+          setMobileSearch(false);
+        }
+      });
+
+      localeButtons.forEach((button) => {
+        button.addEventListener('click', () => {
+          const locale = button.dataset.uiLocale;
+          if (locale === 'zh-CN' || locale === 'en') {
+            setUiLocale(locale as UiLocale);
+          }
+        });
+      });
+
+      onUiLocaleChange(() => {
+        if (suggestions && !suggestions.hidden && searchInput?.value.trim()) {
+          updateSuggestions();
+        }
+      });
+
+      applyUiTranslations();
+    </script>
+  </body>
+</html>

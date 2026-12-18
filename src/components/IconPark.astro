@@ -1,0 +1,40 @@
+---
+import iconPark from '@iconify-json/icon-park-outline/icons.json';
+
+interface Props {
+  name: string;
+  class?: string;
+}
+
+interface IconRecord {
+  body: string;
+  width?: number;
+  height?: number;
+}
+
+const iconSet = iconPark as {
+  width?: number;
+  height?: number;
+  icons: Record<string, IconRecord>;
+};
+const { name, class: className } = Astro.props;
+const icon = iconSet.icons[name];
+
+if (!icon) {
+  throw new Error(
+    `IconPark 图标“${name}”不存在。请使用 @iconify-json/icon-park-outline 中的图标名称。`,
+  );
+}
+
+const width = icon.width ?? iconSet.width ?? 48;
+const height = icon.height ?? iconSet.height ?? 48;
+---
+
+<svg
+  class:list={['iconpark-icon', className]}
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox={`0 0 ${width} ${height}`}
+  aria-hidden="true"
+  focusable="false"
+  set:html={icon.body}
+/>

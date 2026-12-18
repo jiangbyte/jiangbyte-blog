@@ -1,16 +1,12 @@
 ---
 title: Ubuntu 装 Redis 很快，暴露风险也很快
-date: '2026-10-01'
 description: Ubuntu 的 APT 源里直接有 Redis，安装不难，难的是版本选择和上线前的安全配置。这篇先跑通最短路径，再补源码编译、密码、危险命令和访问边界。
+category: Redis
 tags:
-  - "Ubuntu"
-  - "APT"
-  - "安全加固"
-  - "持久化"
-categories:
-  - - "数据库"
-    - "Redis"
-
+- Ubuntu
+- APT
+- 安全加固
+- 持久化
 ---
 ### APT 是最短路径，也最容易放松警惕
 

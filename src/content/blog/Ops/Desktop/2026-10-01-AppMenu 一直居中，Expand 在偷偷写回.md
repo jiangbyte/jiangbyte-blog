@@ -1,16 +1,12 @@
 ---
 title: AppMenu 一直居中，Expand 在偷偷写回
-date: '2026-10-01'
 description: XFCE 的 AppMenu 标题居中，不是插件坏了，而是 Expand 被默认写回。只改 GUI 不够，要同时压住面板层和嵌套属性两处配置。
+category: 桌面环境
 tags:
-  - "XFCE"
-  - "AppMenu"
-  - "Xfconf"
-  - "桌面配置"
-categories:
-  - - "运维"
-    - "桌面环境"
-
+- XFCE
+- AppMenu
+- Xfconf
+- 桌面配置
 ---
 ## 先说问题：关掉 Expand，重启又回来
 

@@ -1,27 +1,35 @@
 ---
-import CategoryList from '@components/category/CategoryList.astro';
-import HomeSider from '@components/layout/HomeSider.astro';
-import Cover from '@components/ui/cover/Cover.astro';
-import { siteConfig } from '@constants/site-config';
-import { Layout, TwoColumnLayout } from '@layouts/index';
-import { getCategoryLinks, getCategoryList, getSortedPosts } from '@lib/content';
-import { defaultLocale, t } from '@/i18n';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { categoryPath, getCategories } from '@/lib/taxonomy';
 
-interface Props {
-  locale?: string;
-}
-
-// Root pages render the default locale; `[lang]/` mirrors pass their locale in explicitly.
-const { locale = defaultLocale } = Astro.props;
-const { categories } = await getCategoryList(locale);
-const links = getCategoryLinks(categories, '');
-const posts = await getSortedPosts(locale);
+const categories = await getCategories();
 ---
 
-<Layout articleTools={false} locale={locale} title={`${t(locale, 'category.seoTitle')} | ${siteConfig.title}`} description={t(locale, 'category.seoDescription')}>
-  <TwoColumnLayout showPostFooter={false}>
-    <Cover compact slot="cover" title={t(locale, 'category.allCategories')} />
-    <HomeSider slot="sider" />
-    <CategoryList categories={categories} posts={posts} totalCount={links.length} locale={locale} />
-  </TwoColumnLayout>
-</Layout>
+<BaseLayout title="分类" titleKey="categories.pageTitle" description="按主题浏览轻页中的全部文章。">
+  <div class="page-container taxonomy-page">
+    <header class="taxonomy-hero">
+      <p data-i18n="categories.eyebrow">CATEGORIES / 分类</p>
+      <h1 data-i18n="categories.title">按主题浏览</h1>
+      <span data-i18n="categories.description">
+        每个分类都对应一个真实归档页，并按照文章数量与创建时间组织内容。
+      </span>
+    </header>
+
+    <div class="taxonomy-grid">
+      {
+        categories.map((category, index) => (
+          <a class="taxonomy-card" href={categoryPath(category.name)}>
+            <span>{String(index + 1).padStart(2, '0')}</span>
+            <div>
+              <h2>{category.name}</h2>
+            </div>
+            <strong>
+              {category.count}
+              <small data-i18n="categories.unit">篇</small>
+            </strong>
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</BaseLayout>

@@ -1,16 +1,12 @@
 ---
 title: 四个 Throwable 方法，差的不只是名字
-date: 2026-11-21 19:43:02
 description: 四个 Throwable 方法看起来都在“输出异常”，实际拿到的信息完全不同。用一个可运行例子看清 getMessage、toString、getLocalizedMessage 和 printStackTrace 的边界。
+category: Java
 tags:
-  - "异常处理"
-  - "堆栈"
-  - "日志"
-  - "Throwable"
-categories:
-  - - "编程语言"
-    - "Java"
-
+- 异常处理
+- 堆栈
+- 日志
+- Throwable
 ---
 Java 里，`Exception`、`RuntimeException`、`Error` 最终都继承自 `java.lang.Throwable`。
 

@@ -1,16 +1,11 @@
 ---
 title: Cursor 连 WSL 一直转圈，服务端可能没装上
-date: '2026-10-01'
-description: >-
-  Cursor 连 WSL 一直转圈，不一定是网络没通，常见根因是 cursor-server 自动下载失败、目录为空却留下了安装锁。这篇按 commit ID、URL、解压、清锁、验证五步手动修复。
+description: Cursor 连 WSL 一直转圈，不一定是网络没通，常见根因是 cursor-server 自动下载失败、目录为空却留下了安装锁。这篇按 commit ID、URL、解压、清锁、验证五步手动修复。
+category: AI 编程
 tags:
-  - "Cursor"
-  - "WSL"
-  - "Remote Development"
-categories:
-  - - "工具"
-    - "AI 编程"
-
+- Cursor
+- WSL
+- Remote Development
 ---
 ## 先说问题：目录是空的，锁却还在
 

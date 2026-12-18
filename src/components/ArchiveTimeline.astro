@@ -1,0 +1,390 @@
+---
+import { site } from '@/config/site';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { postPath, readingTime, type DatedPost } from '@/lib/posts';
+import { getPostDescription } from '@/lib/description';
+import { categoryPath, tagPath } from '@/lib/taxonomy';
+import Pagination from './Pagination.astro';
+
+interface Props {
+  entries: DatedPost[];
+  allEntries: DatedPost[];
+  currentPage: number;
+  totalPages: number;
+}
+
+interface HeatDay {
+  key: string;
+  label: string;
+  labelEn: string;
+  count: number;
+  level: number;
+  future: boolean;
+}
+
+const { entries, allEntries, currentPage, totalPages } = Astro.props;
+const dateParts = (date: Date) =>
+  Object.fromEntries(
+    new Intl.DateTimeFormat('en-CA', {
+      timeZone: site.timeZone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    })
+      .formatToParts(date)
+      .filter((part) => part.type !== 'literal')
+      .map((part) => [part.type, part.value]),
+  );
+const dateKey = (date: Date) => {
+  const parts = dateParts(date);
+  return `${parts.year}-${parts.month}-${parts.day}`;
+};
+const monthKey = (date: Date) => {
+  const parts = dateParts(date);
+  return `${parts.year}-${parts.month}`;
+};
+const formatLongDate = (date: Date, locale = site.locale) =>
+  new Intl.DateTimeFormat(locale, {
+    timeZone: site.timeZone,
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  }).format(date);
+const formatWeekday = (date: Date, locale = site.locale) =>
+  new Intl.DateTimeFormat(locale, {
+    timeZone: site.timeZone,
+    weekday: 'long',
+  }).format(date);
+const formatDayNumber = (date: Date) =>
+  new Intl.DateTimeFormat('en-CA', {
+    timeZone: site.timeZone,
+    day: '2-digit',
+  }).format(date);
+
+const counts = new Map<string, number>();
+const monthCounts = new Map<string, number>();
+allEntries.forEach(({ createdAt }) => {
+  const key = dateKey(createdAt);
+  counts.set(key, (counts.get(key) ?? 0) + 1);
+  const month = monthKey(createdAt);
+  monthCounts.set(month, (monthCounts.get(month) ?? 0) + 1);
+});
+
+const todayKey = dateKey(new Date());
+const today = new Date(`${todayKey}T00:00:00Z`);
+const recentTopMonths = Array.from({ length: 10 }, (_, offset) => {
+  const month = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() - offset, 1));
+  const key = month.toISOString().slice(0, 7);
+  return {
+    key,
+    label: key.replace('-', '.'),
+    count: monthCounts.get(key) ?? 0,
+  };
+}).sort((left, right) => right.count - left.count || right.key.localeCompare(left.key));
+const maxMonthCount = Math.max(1, ...recentTopMonths.map(({ count }) => count));
+const start = new Date(today);
+start.setUTCDate(start.getUTCDate() - 364 - start.getUTCDay());
+const days: HeatDay[] = [];
+
+for (const cursor = new Date(start); cursor <= today; cursor.setUTCDate(cursor.getUTCDate() + 1)) {
+  const key = cursor.toISOString().slice(0, 10);
+  const count = counts.get(key) ?? 0;
+  days.push({
+    key,
+    label: formatLongDate(cursor),
+    labelEn: formatLongDate(cursor, 'en'),
+    count,
+    level: Math.min(4, count),
+    future: false,
+  });
+}
+
+while (days.length % 7 !== 0) {
+  const cursor = new Date(`${days.at(-1)!.key}T00:00:00Z`);
+  cursor.setUTCDate(cursor.getUTCDate() + 1);
+  const key = cursor.toISOString().slice(0, 10);
+  days.push({
+    key,
+    label: formatLongDate(cursor),
+    labelEn: formatLongDate(cursor, 'en'),
+    count: 0,
+    level: 0,
+    future: true,
+  });
+}
+
+const weeks = Array.from({ length: Math.ceil(days.length / 7) }, (_, index) =>
+  days.slice(index * 7, index * 7 + 7),
+);
+const monthMarkers = days.flatMap((day, index) => {
+  const date = new Date(`${day.key}T00:00:00Z`);
+  if (date.getUTCDate() !== 1) return [];
+  return [
+    {
+      column: Math.floor(index / 7) + 1,
+      label: `${date.getUTCMonth() + 1}月`,
+      labelEn: new Intl.DateTimeFormat('en', { month: 'short', timeZone: 'UTC' }).format(date),
+    },
+  ];
+});
+
+const timelineGroups = entries.reduce<
+  Array<{
+    key: string;
+    date: Date;
+    weekday: string;
+    weekdayEn: string;
+    entries: DatedPost[];
+  }>
+>((groups, entry) => {
+  const key = dateKey(entry.createdAt);
+  const group = groups.at(-1);
+  if (group?.key === key) {
+    group.entries.push(entry);
+  } else {
+    groups.push({
+      key,
+      date: entry.createdAt,
+      weekday: formatWeekday(entry.createdAt),
+      weekdayEn: formatWeekday(entry.createdAt, 'en'),
+      entries: [entry],
+    });
+  }
+  return groups;
+}, []);
+
+const oldestDate = allEntries.at(-1)?.createdAt;
+const newestDate = allEntries[0]?.createdAt;
+const activeDays = [...counts.values()].filter((count) => count > 0).length;
+---
+
+<BaseLayout
+  title={currentPage === 1 ? '归档' : `归档 · 第 ${currentPage} 页`}
+  titleKey={currentPage === 1 ? 'archive.title' : 'archive.pageTitle'}
+  titleValues={{ page: currentPage }}
+  description="按文章创建日期展示热力图与时间线。"
+>
+  <div class="page-container archive-timeline-page">
+    <div class="home-grid">
+      <div class="home-feed">
+        <header class="archive-timeline-hero">
+          <div>
+            <p data-i18n="archive.eyebrow">ARCHIVE / 历史文章</p>
+            <h1 data-i18n="archive.title">文章归档</h1>
+            <span data-i18n="archive.description">
+              按 Markdown 文件的实际创建日期，回看全部历史文章。
+            </span>
+          </div>
+          <strong>
+            {String(allEntries.length).padStart(2, '0')}
+            <small
+              data-i18n="archive.articleCount"
+              data-i18n-values={JSON.stringify({ count: allEntries.length })}
+            >
+              篇文章
+            </small>
+          </strong>
+        </header>
+
+        <section class="archive-heatmap" aria-labelledby="heatmap-heading">
+          <div class="archive-section-heading">
+            <div>
+              <h2 id="heatmap-heading" data-i18n="archive.heatmapTitle">创作热力图</h2>
+              <p data-i18n="archive.heatmapSubtitle">近 12 个月的文章创建记录</p>
+            </div>
+            <span
+              data-i18n="archive.activeDays"
+              data-i18n-values={JSON.stringify({ count: activeDays })}
+            >
+              {activeDays} 个活跃日期
+            </span>
+          </div>
+
+          <div class="heatmap-scroll">
+            <div class="heatmap-months" aria-hidden="true">
+              {
+                monthMarkers.map((month) => (
+                  <span
+                    style={`grid-column: ${month.column} / span 4`}
+                    data-i18n="archive.month"
+                    data-i18n-values={JSON.stringify({ month: month.label.replace('月', '') })}
+                    data-i18n-values-en={JSON.stringify({ month: month.labelEn })}
+                  >
+                    {month.label}
+                  </span>
+                ))
+              }
+            </div>
+            <div
+              class="heatmap-grid"
+              role="img"
+              aria-label="近 12 个月文章创建热力图"
+              data-i18n-aria-label="archive.heatmapAria"
+            >
+              {
+                weeks.map((week) => (
+                  <div class="heatmap-week">
+                    {week.map((day) => (
+                      <span
+                        class={`heat-cell level-${day.level}${day.future ? ' is-future' : ''}`}
+                        title={`${day.label}：${day.count} 篇文章`}
+                        data-i18n-title="archive.dayTooltip"
+                        data-i18n-values={JSON.stringify({
+                          date: day.label,
+                          count: day.count,
+                        })}
+                        data-i18n-values-en={JSON.stringify({
+                          date: day.labelEn,
+                          count: day.count,
+                        })}
+                      />
+                    ))}
+                  </div>
+                ))
+              }
+            </div>
+          </div>
+
+          <div class="heatmap-legend" aria-hidden="true">
+            <span data-i18n="archive.less">较少</span>
+            <i class="level-0"></i>
+            <i class="level-1"></i>
+            <i class="level-2"></i>
+            <i class="level-3"></i>
+            <i class="level-4"></i>
+            <span data-i18n="archive.more">较多</span>
+          </div>
+        </section>
+
+        <section class="archive-timeline" aria-labelledby="timeline-heading">
+          <div class="archive-section-heading">
+            <div>
+              <h2 id="timeline-heading" data-i18n="archive.timelineTitle">文章时间线</h2>
+              <p>
+                <span
+                  data-i18n={currentPage === 1
+                    ? 'archive.timelineSubtitle'
+                    : 'archive.timelinePage'}
+                  data-i18n-values={currentPage === 1
+                    ? undefined
+                    : JSON.stringify({ page: currentPage })}
+                >
+                  {currentPage === 1 ? '按创建日期由新到旧' : `时间线 · 第 ${currentPage} 页`}
+                </span>
+              </p>
+            </div>
+            <span
+              data-i18n="archive.pageOf"
+              data-i18n-values={JSON.stringify({ current: currentPage, total: totalPages })}
+            >
+              第 {currentPage} / {totalPages} 页
+            </span>
+          </div>
+
+          <div class="timeline-list">
+            {
+              timelineGroups.map((group) => (
+                <section class="timeline-group" id={`archive-${group.key}`}>
+                  <header class="timeline-date">
+                    <strong>{formatDayNumber(group.date)}</strong>
+                    <span>{group.key.slice(0, 7)}</span>
+                    <small
+                      data-i18n="archive.weekday"
+                      data-i18n-values={JSON.stringify({ weekday: group.weekday })}
+                      data-i18n-values-en={JSON.stringify({ weekday: group.weekdayEn })}
+                    >
+                      {group.weekday}
+                    </small>
+                  </header>
+                  <div class="timeline-entries">
+                    {group.entries.map(({ post }) => (
+                      <article class="timeline-entry">
+                        <div>
+                          <a
+                            class="timeline-entry__category"
+                            href={categoryPath(post.data.category)}
+                          >
+                            {post.data.category}
+                          </a>
+                          <h3>
+                            <a href={postPath(post)}>{post.data.title}</a>
+                          </h3>
+                          <p>{getPostDescription(post)}</p>
+                        </div>
+                        <div class="timeline-entry__meta">
+                          <span
+                            data-i18n="article.readingTime"
+                            data-i18n-values={JSON.stringify({
+                              minutes: readingTime(post.body),
+                            })}
+                          >
+                            {readingTime(post.body)} 分钟阅读
+                          </span>
+                          <div class="tag-list">
+                            {post.data.tags.map((tag) => (
+                              <a href={tagPath(tag)}>{tag}</a>
+                            ))}
+                          </div>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                </section>
+              ))
+            }
+          </div>
+        </section>
+
+        <Pagination currentPage={currentPage} totalPages={totalPages} basePath="/archive/" />
+      </div>
+
+      <aside class="home-rail" aria-label="归档概览" data-i18n-aria-label="archive.overviewAria">
+        <section class="rail-card archive-overview">
+          <p data-i18n="archive.overviewKicker">ARCHIVE OVERVIEW</p>
+          <h2 data-i18n="archive.overviewTitle">历史文章概览</h2>
+          <dl>
+            <div>
+              <dt data-i18n="archive.totalArticles">文章总数</dt>
+              <dd>{allEntries.length}</dd>
+            </div>
+            <div>
+              <dt data-i18n="archive.totalPages">归档页数</dt>
+              <dd>{totalPages}</dd>
+            </div>
+            <div>
+              <dt data-i18n="archive.activeDateCount">活跃日期</dt>
+              <dd>{activeDays}</dd>
+            </div>
+          </dl>
+          <small>
+            {
+              oldestDate && newestDate
+                ? `${formatLongDate(oldestDate)} — ${formatLongDate(newestDate)}`
+                : '暂无归档'
+            }
+          </small>
+        </section>
+
+        <section class="rail-card archive-monthly">
+          <div class="archive-monthly__heading">
+            <h2 data-i18n="archive.topMonths">近 10 个月创作排行</h2>
+            <span>TOP 10</span>
+          </div>
+          <ol>
+            {
+              recentTopMonths.map((month) => (
+                <li>
+                  <time datetime={month.key}>{month.label}</time>
+                  <span aria-hidden="true">
+                    <i style={`--month-count: ${(month.count / maxMonthCount) * 100}%`} />
+                  </span>
+                  <b>{month.count}</b>
+                </li>
+              ))
+            }
+          </ol>
+        </section>
+      </aside>
+    </div>
+  </div>
+</BaseLayout>

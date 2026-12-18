@@ -1,0 +1,60 @@
+---
+import ArchivePage from '@/components/ArchivePage.astro';
+import {
+  getPublishedPosts,
+  getPublishedPostsWithDates,
+  paginatePosts,
+  type Post,
+} from '@/lib/posts';
+import { tagPath } from '@/lib/taxonomy';
+
+export async function getStaticPaths() {
+  const allPosts = await getPublishedPosts();
+  const datedPosts = await getPublishedPostsWithDates();
+  const tags = [...new Set(allPosts.flatMap((post) => post.data.tags))];
+
+  return tags.flatMap((tag) => {
+    const taggedPosts = allPosts.filter((post) => post.data.tags.includes(tag));
+    const recentPosts = datedPosts
+      .filter(({ post }) => post.data.tags.includes(tag))
+      .slice(0, 10)
+      .map(({ post }) => post);
+    const { pages, totalPages } = paginatePosts(taggedPosts);
+
+    return pages.map(({ currentPage, posts }) => ({
+      params: {
+        path: currentPage === 1 ? tag : `${tag}/page/${currentPage}`,
+      },
+      props: {
+        posts,
+        recentPosts,
+        totalPosts: taggedPosts.length,
+        currentPage,
+        totalPages,
+        heading: `#${tag}`,
+        description: `所有标记为“${tag}”的文章，共 ${taggedPosts.length} 篇。`,
+        basePath: tagPath(tag),
+      },
+    }));
+  });
+}
+
+interface Props {
+  posts: Post[];
+  recentPosts: Post[];
+  totalPosts: number;
+  currentPage: number;
+  totalPages: number;
+  heading: string;
+  description: string;
+  basePath: string;
+}
+
+const props = Astro.props;
+---
+
+<ArchivePage
+  {...props}
+  descriptionKey="archivePage.tagDescription"
+  descriptionValues={{ tag: props.heading.replace(/^#/, ''), count: props.totalPosts }}
+/>

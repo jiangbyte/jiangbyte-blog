@@ -1,18 +1,12 @@
 ---
 title: SDK 文件都在，Android Studio 为什么还不认
-date: '2026-11-15'
-link: tools/android-studio/2026-11-15-debianan-zhuang-android-studioyu-sdkguo-nei-jing-xiang-ti-huan
-description: >-
-  Android Studio 装完不等于 SDK 装好。国内直连 Google 超时后，真正要处理的是半成品目录、镜像文件、检查修订号和缺失的 package.xml。
+description: Android Studio 装完不等于 SDK 装好。国内直连 Google 超时后，真正要处理的是半成品目录、镜像文件、检查修订号和缺失的 package.xml。
+category: Android
 tags:
-  - "Android Studio"
-  - "Android SDK"
-  - "腾讯镜像"
-  - "package.xml"
-categories:
-  - - "工具"
-    - "Android"
-
+- Android Studio
+- Android SDK
+- 腾讯镜像
+- package.xml
 ---
 ## 先说目标：IDE、SDK 和元数据要一起落地
 

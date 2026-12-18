@@ -1,0 +1,488 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { site } from '@/config/site';
+import { getCarouselPosts, type Post } from '@/lib/posts';
+import { categoryPath, getCategories } from '@/lib/taxonomy';
+import FeaturedCarousel from './FeaturedCarousel.astro';
+import IconPark from './IconPark.astro';
+import Pagination from './Pagination.astro';
+import PostCard from './PostCard.astro';
+
+interface Props {
+  posts: Post[];
+  allPosts: Post[];
+  currentPage: number;
+  totalPages: number;
+}
+
+const { posts, allPosts, currentPage, totalPages } = Astro.props;
+const categories = await getCategories();
+const topCategories = categories.slice(0, 10);
+const tagCount = new Set(allPosts.flatMap((post) => post.data.tags)).size;
+const carouselPosts = await getCarouselPosts();
+---
+
+<BaseLayout
+  title={currentPage === 1 ? site.name : `文章列表 · 第 ${currentPage} 页`}
+  titleKey={currentPage === 1 ? undefined : 'home.listTitle'}
+  titleValues={{ page: currentPage }}
+  description={site.description}
+>
+  <div class="page-container home-page">
+    <div class="category-strip-shell">
+      <button
+        class="category-scroll is-prev"
+        type="button"
+        aria-label="向前滚动分类"
+        data-i18n-aria-label="category.scrollPrevious"
+        disabled
+      >
+        <IconPark name="left" />
+      </button>
+      <div
+        class="category-strip"
+        aria-label="文章分类"
+        data-i18n-aria-label="category.aria"
+        data-category-strip
+      >
+        <a class="is-active" href="/" data-category-filter="" data-i18n="category.all"> 全部 </a>
+        {
+          categories.map((category) => (
+            <a
+              href={`/?category=${encodeURIComponent(category.name)}`}
+              data-category-filter={category.name}
+            >
+              {category.name}
+            </a>
+          ))
+        }
+      </div>
+      <button
+        class="category-scroll is-next"
+        type="button"
+        aria-label="向后滚动分类"
+        data-i18n-aria-label="category.scrollNext"
+        disabled
+      >
+        <IconPark name="right" />
+      </button>
+    </div>
+
+    <div class="home-grid">
+      <div class="home-feed">
+        {carouselPosts.length > 0 && <FeaturedCarousel posts={carouselPosts} />}
+
+        <section id="latest" class="feed-section" aria-labelledby="latest-heading">
+          <div class="feed-heading">
+            <div>
+              <p
+                class="section-kicker"
+                data-feed-kicker
+                data-kicker-key={currentPage === 1 ? 'home.latestKicker' : 'home.pageKicker'}
+                data-kicker-values={JSON.stringify({ page: currentPage })}
+              >
+                {currentPage === 1 ? 'LATEST POSTS' : `PAGE ${currentPage}`}
+              </p>
+              <h2
+                id="latest-heading"
+                data-feed-heading
+                data-heading-key={currentPage === 1 ? 'home.latestTitle' : 'home.listTitle'}
+                data-heading-values={JSON.stringify({ page: currentPage })}
+              >
+                {currentPage === 1 ? '最新文章' : `文章列表 · 第 ${currentPage} 页`}
+              </h2>
+            </div>
+            <span
+              class="post-count"
+              data-post-count
+              data-i18n="home.postCount"
+              data-i18n-values={JSON.stringify({
+                count: String(allPosts.length).padStart(2, '0'),
+              })}
+              data-i18n-values-en={JSON.stringify({
+                count: String(allPosts.length).padStart(2, '0'),
+              })}>{String(allPosts.length).padStart(2, '0')} 篇</span
+            >
+          </div>
+
+          <div data-feed-list>
+            {posts.map((post) => <PostCard post={post} />)}
+          </div>
+
+          <div class="search-results" data-search-results hidden>
+            {allPosts.map((post) => <PostCard post={post} />)}
+          </div>
+
+          <div class="empty-results" data-empty-results hidden>
+            <span aria-hidden="true">墨</span>
+            <h3 data-i18n="home.emptyTitle">没有找到相关文章</h3>
+            <p data-i18n="home.emptyText">换一个关键词，或者返回查看全部文章。</p>
+            <a class="text-link" href="/" data-i18n="home.clearSearch">清除搜索</a>
+          </div>
+        </section>
+
+        <Pagination currentPage={currentPage} totalPages={totalPages} />
+
+        <nav
+          class="post-pagination"
+          aria-label="搜索结果分页"
+          data-i18n-aria-label="home.searchPagination"
+          data-search-pagination
+          hidden
+        >
+        </nav>
+      </div>
+
+      <aside class="home-rail" aria-label="侧栏信息" data-i18n-aria-label="home.sidebar">
+        <section class="rail-card profile-card">
+          <div class="profile-card__brand" aria-hidden="true">
+            {site.logo.image ? <img src={site.logo.image} alt="" /> : site.logo.text}
+          </div>
+          <div>
+            <h2>{site.author.name}</h2>
+            <p>{site.author.bio}</p>
+          </div>
+          <dl>
+            <div>
+              <dt data-i18n="home.statArticles">文章</dt>
+              <dd>{String(allPosts.length).padStart(2, '0')}</dd>
+            </div>
+            <div>
+              <dt data-i18n="home.statCategories">分类</dt>
+              <dd>{String(categories.length).padStart(2, '0')}</dd>
+            </div>
+            <div>
+              <dt data-i18n="home.statTags">标签</dt>
+              <dd>{String(tagCount).padStart(2, '0')}</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="rail-card ranked-categories" aria-labelledby="popular-categories-heading">
+          <div class="rail-card__heading">
+            <h2 id="popular-categories-heading" data-i18n="home.popularCategories">热门分类</h2>
+            <span>TOP {topCategories.length}</span>
+          </div>
+          <ol>
+            {
+              topCategories.map((category, index) => (
+                <li>
+                  <a href={categoryPath(category.name)}>
+                    <span class="ranked-categories__rank">
+                      {String(index + 1).padStart(2, '0')}
+                    </span>
+                    <span class="ranked-categories__name">{category.name}</span>
+                    <span class="ranked-categories__count">{category.count}</span>
+                  </a>
+                </li>
+              ))
+            }
+          </ol>
+        </section>
+      </aside>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  import { onUiLocaleChange, tCurrent } from '@/i18n/client';
+
+  const POSTS_PER_PAGE = 10;
+  const inputs = [...document.querySelectorAll<HTMLInputElement>('[data-search-input]')];
+  const categoryLinks = [...document.querySelectorAll<HTMLAnchorElement>('[data-category-filter]')];
+  const categoryStripShell = document.querySelector<HTMLElement>('.category-strip-shell');
+  const categoryScroller = document.querySelector<HTMLElement>('[data-category-strip]');
+  const categoryPrevious = document.querySelector<HTMLButtonElement>('.category-scroll.is-prev');
+  const categoryNext = document.querySelector<HTMLButtonElement>('.category-scroll.is-next');
+  const feedList = document.querySelector<HTMLElement>('[data-feed-list]');
+  const searchResults = document.querySelector<HTMLElement>('[data-search-results]');
+  const normalPagination = document.querySelector<HTMLElement>(
+    '[data-post-pagination]:not([data-search-pagination])',
+  );
+  const searchPagination = document.querySelector<HTMLElement>('[data-search-pagination]');
+  const empty = document.querySelector<HTMLElement>('[data-empty-results]');
+  const feedKicker = document.querySelector<HTMLElement>('[data-feed-kicker]');
+  const feedHeading = document.querySelector<HTMLElement>('[data-feed-heading]');
+  const counts = [...document.querySelectorAll<HTMLElement>('[data-post-count]')];
+  const searchCards = [
+    ...document.querySelectorAll<HTMLElement>('[data-search-results] [data-search-item]'),
+  ];
+  const allCount = searchCards.length;
+
+  const parseLabelValues = (element: HTMLElement | null, attribute: string) => {
+    const raw = element?.getAttribute(attribute);
+    if (!raw) return {};
+    try {
+      return JSON.parse(raw) as Record<string, string | number>;
+    } catch {
+      return {};
+    }
+  };
+
+  const restoreFeedHeading = () => {
+    if (feedKicker?.dataset.kickerKey) {
+      feedKicker.textContent = tCurrent(
+        feedKicker.dataset.kickerKey as Parameters<typeof tCurrent>[0],
+        parseLabelValues(feedKicker, 'data-kicker-values'),
+      );
+    }
+    if (feedHeading?.dataset.headingKey) {
+      feedHeading.textContent = tCurrent(
+        feedHeading.dataset.headingKey as Parameters<typeof tCurrent>[0],
+        parseLabelValues(feedHeading, 'data-heading-values'),
+      );
+    }
+  };
+
+  const updateCategoryScrollControls = () => {
+    if (!categoryStripShell || !categoryScroller || !categoryPrevious || !categoryNext) return;
+
+    const maxScroll = categoryScroller.scrollWidth - categoryScroller.clientWidth;
+    const scrollable = maxScroll > 1;
+    categoryStripShell.classList.toggle('is-scrollable', scrollable);
+    categoryPrevious.disabled = !scrollable || categoryScroller.scrollLeft <= 1;
+    categoryNext.disabled = !scrollable || categoryScroller.scrollLeft >= maxScroll - 1;
+  };
+
+  const scrollCategories = (direction: -1 | 1) => {
+    if (!categoryScroller) return;
+    categoryScroller.scrollBy({
+      left: direction * Math.max(220, categoryScroller.clientWidth * 0.68),
+      behavior: 'smooth',
+    });
+  };
+
+  categoryPrevious?.addEventListener('click', () => scrollCategories(-1));
+  categoryNext?.addEventListener('click', () => scrollCategories(1));
+  categoryScroller?.addEventListener('scroll', updateCategoryScrollControls, { passive: true });
+  window.addEventListener('resize', updateCategoryScrollControls);
+  if (categoryScroller && 'ResizeObserver' in window) {
+    new ResizeObserver(updateCategoryScrollControls).observe(categoryScroller);
+  }
+
+  const pageItems = (currentPage: number, totalPages: number) => {
+    if (totalPages <= 7) {
+      return Array.from({ length: totalPages }, (_, index) => index + 1);
+    }
+
+    const candidates = [1, totalPages, currentPage - 1, currentPage, currentPage + 1]
+      .filter((page) => page >= 1 && page <= totalPages)
+      .filter((page, index, pages) => pages.indexOf(page) === index)
+      .sort((left, right) => left - right);
+    const items: Array<number | 'ellipsis'> = [];
+
+    candidates.forEach((page, index) => {
+      const previous = candidates[index - 1];
+      if (previous && page - previous > 1) {
+        items.push('ellipsis');
+      }
+      items.push(page);
+    });
+
+    return items;
+  };
+
+  const filterHref = (query: string, category: string, page: number) => {
+    const url = new URL('/', window.location.origin);
+    if (query) url.searchParams.set('q', query);
+    if (category) url.searchParams.set('category', category);
+    if (page === 1) {
+      url.searchParams.delete('page');
+    } else {
+      url.searchParams.set('page', String(page));
+    }
+    url.hash = 'latest';
+    return `${url.pathname}${url.search}${url.hash}`;
+  };
+
+  const renderFilterPagination = (
+    container: HTMLElement,
+    currentPage: number,
+    totalPages: number,
+    query: string,
+    category: string,
+  ) => {
+    container.replaceChildren();
+
+    const controls = document.createElement('div');
+    controls.className = 'post-pagination__controls';
+
+    const direction = (page: number | null, label: string, positive: boolean) => {
+      const element = document.createElement(page ? 'a' : 'span');
+      element.className = `post-pagination__direction${page ? '' : ' is-disabled'}`;
+      element.textContent = positive ? `${label} →` : `← ${label}`;
+
+      if (page) {
+        element.setAttribute('href', filterHref(query, category, page));
+      } else {
+        element.setAttribute('aria-disabled', 'true');
+      }
+
+      return element;
+    };
+
+    controls.append(
+      direction(currentPage > 1 ? currentPage - 1 : null, tCurrent('pagination.previous'), false),
+    );
+
+    const pageList = document.createElement('ol');
+    pageItems(currentPage, totalPages).forEach((item) => {
+      const listItem = document.createElement('li');
+
+      if (item === 'ellipsis') {
+        listItem.className = 'post-pagination__ellipsis';
+        listItem.setAttribute('aria-hidden', 'true');
+        listItem.textContent = '…';
+      } else {
+        const link = document.createElement('a');
+        link.href = filterHref(query, category, item);
+        link.textContent = String(item);
+        link.setAttribute('aria-label', tCurrent('pagination.page', { page: item }));
+        if (item === currentPage) {
+          link.setAttribute('aria-current', 'page');
+        }
+        listItem.append(link);
+      }
+
+      pageList.append(listItem);
+    });
+    controls.append(pageList);
+
+    controls.append(
+      direction(
+        currentPage < totalPages ? currentPage + 1 : null,
+        tCurrent('pagination.next'),
+        true,
+      ),
+    );
+
+    const summary = document.createElement('p');
+    summary.className = 'post-pagination__summary';
+    summary.textContent = tCurrent('pagination.summary', {
+      current: currentPage,
+      total: totalPages,
+      perPage: POSTS_PER_PAGE,
+    });
+
+    container.setAttribute('aria-label', tCurrent('home.searchPagination'));
+    container.append(controls, summary);
+    container.hidden = false;
+  };
+
+  const currentState = () => {
+    const params = new URLSearchParams(window.location.search);
+    return {
+      query: params.get('q')?.trim() ?? '',
+      category: params.get('category')?.trim() ?? '',
+      requestedPage: Number(params.get('page')) || 1,
+    };
+  };
+
+  const renderState = () => {
+    const { query, category, requestedPage } = currentState();
+    const normalizedQuery = query.toLocaleLowerCase('zh-CN');
+    const isFiltering = Boolean(query || category);
+    let visibleCount = allCount;
+
+    inputs.forEach((input) => {
+      input.value = query;
+    });
+
+    categoryLinks.forEach((link) => {
+      link.classList.toggle('is-active', (link.dataset.categoryFilter ?? '') === category);
+    });
+
+    if (isFiltering) {
+      const matches = searchCards.filter((card) => {
+        const matchesQuery =
+          !normalizedQuery ||
+          (card.dataset.searchable ?? '').toLocaleLowerCase('zh-CN').includes(normalizedQuery);
+        const matchesCategory = !category || card.dataset.category === category;
+        return matchesQuery && matchesCategory;
+      });
+      visibleCount = matches.length;
+      const totalPages = Math.max(1, Math.ceil(visibleCount / POSTS_PER_PAGE));
+      const currentPage = Math.min(totalPages, Math.max(1, requestedPage));
+      const start = (currentPage - 1) * POSTS_PER_PAGE;
+      const pageCards = matches.slice(start, start + POSTS_PER_PAGE);
+
+      searchCards.forEach((card) => {
+        card.hidden = !pageCards.includes(card);
+      });
+
+      if (feedList) feedList.hidden = true;
+      if (normalPagination) normalPagination.hidden = true;
+      if (searchResults) searchResults.hidden = false;
+      if (searchPagination) searchPagination.hidden = true;
+      if (feedKicker) {
+        feedKicker.textContent = tCurrent(
+          query && category
+            ? 'home.filteredResults'
+            : category
+              ? 'home.categoryPosts'
+              : 'home.searchResults',
+        );
+      }
+      if (feedHeading) {
+        feedHeading.textContent = tCurrent(
+          query && category
+            ? 'home.headingBoth'
+            : category
+              ? 'home.headingCategory'
+              : 'home.headingSearch',
+          { category, query },
+        );
+      }
+
+      if (visibleCount > 0 && searchPagination) {
+        renderFilterPagination(searchPagination, currentPage, totalPages, query, category);
+      }
+    } else {
+      searchCards.forEach((card) => {
+        card.hidden = false;
+      });
+      if (feedList) feedList.hidden = false;
+      if (normalPagination) normalPagination.hidden = false;
+      if (searchResults) searchResults.hidden = true;
+      if (searchPagination) searchPagination.hidden = true;
+      restoreFeedHeading();
+    }
+
+    if (empty) {
+      empty.hidden = visibleCount > 0;
+    }
+
+    counts.forEach((count) => {
+      count.textContent = tCurrent('home.postCount', {
+        count: String(visibleCount).padStart(2, '0'),
+      });
+    });
+  };
+
+  categoryLinks.forEach((link) => {
+    link.addEventListener('click', (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+
+      const category = link.dataset.categoryFilter ?? '';
+      const url = new URL('/', window.location.origin);
+      const currentQuery = currentState().query;
+      if (currentQuery) url.searchParams.set('q', currentQuery);
+      if (category) url.searchParams.set('category', category);
+      url.hash = 'latest';
+      window.history.pushState({}, '', url);
+      renderState();
+      link.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+    });
+  });
+
+  window.addEventListener('popstate', renderState);
+  onUiLocaleChange(renderState);
+  renderState();
+  if (new URLSearchParams(window.location.search).has('category')) {
+    categoryLinks
+      .find((link) => link.classList.contains('is-active'))
+      ?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  }
+  updateCategoryScrollControls();
+</script>

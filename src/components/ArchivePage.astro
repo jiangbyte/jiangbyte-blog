@@ -1,0 +1,140 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import type { MessageKey, MessageParams } from '@/i18n/messages';
+import { postPath, type Post } from '@/lib/posts';
+import Pagination from './Pagination.astro';
+import PostCard from './PostCard.astro';
+
+interface Props {
+  heading: string;
+  description: string;
+  descriptionKey?: MessageKey;
+  descriptionValues?: MessageParams;
+  posts: Post[];
+  recentPosts: Post[];
+  totalPosts: number;
+  currentPage: number;
+  totalPages: number;
+  basePath: string;
+  activeCategory?: string;
+}
+
+const {
+  heading,
+  description,
+  descriptionKey,
+  descriptionValues,
+  posts,
+  recentPosts,
+  totalPosts,
+  currentPage,
+  totalPages,
+  basePath,
+  activeCategory,
+} = Astro.props;
+---
+
+<BaseLayout
+  title={currentPage === 1 ? heading : `${heading} · 第 ${currentPage} 页`}
+  titleKey={currentPage === 1 ? undefined : 'archivePage.pagedTitle'}
+  titleValues={{ title: heading, page: currentPage }}
+  description={description}
+>
+  <div class="page-container archive-page">
+    <div class="home-grid archive-grid">
+      <div class="home-feed">
+        <header class="archive-intro">
+          <div>
+            <p data-i18n={activeCategory ? 'archivePage.category' : 'archivePage.tag'}>
+              {activeCategory ? 'CATEGORY / 分类' : 'TAG / 标签'}
+            </p>
+            <h1>{heading}</h1>
+            <span
+              data-i18n={descriptionKey}
+              data-i18n-values={descriptionValues ? JSON.stringify(descriptionValues) : undefined}
+            >
+              {description}
+            </span>
+          </div>
+          <strong>
+            {String(totalPosts).padStart(2, '0')}
+            <small
+              data-i18n="archivePage.articles"
+              data-i18n-values={JSON.stringify({ count: totalPosts })}
+            >
+              篇文章
+            </small>
+          </strong>
+        </header>
+
+        <section class="feed-section archive-feed" aria-labelledby="archive-heading">
+          <div class="feed-heading">
+            <div>
+              <p class="section-kicker">
+                {currentPage === 1 ? 'ARCHIVE' : `PAGE ${currentPage}`}
+              </p>
+              <h2 id="archive-heading">
+                {heading}
+                {
+                  currentPage > 1 && (
+                    <span
+                      data-i18n="archivePage.pageSuffix"
+                      data-i18n-values={JSON.stringify({ page: currentPage })}
+                    >
+                      {' · '}第 {currentPage} 页
+                    </span>
+                  )
+                }
+              </h2>
+            </div>
+            <span
+              class="post-count"
+              data-i18n="home.postCount"
+              data-i18n-values={JSON.stringify({ count: totalPosts })}
+            >
+              {String(totalPosts).padStart(2, '0')} 篇
+            </span>
+          </div>
+
+          {posts.map((post) => <PostCard post={post} />)}
+        </section>
+
+        <Pagination currentPage={currentPage} totalPages={totalPages} basePath={basePath} />
+      </div>
+
+      <aside class="home-rail" aria-label="归档信息" data-i18n-aria-label="archiveInfo.aria">
+        <section class="rail-card archive-context">
+          <p data-i18n={activeCategory ? 'archivePage.category' : 'archivePage.tag'}>
+            {activeCategory ? 'CATEGORY / 分类' : 'TAG / 标签'}
+          </p>
+          <h2>{heading}</h2>
+          <span
+            data-i18n={descriptionKey}
+            data-i18n-values={descriptionValues ? JSON.stringify(descriptionValues) : undefined}
+          >
+            {description}
+          </span>
+        </section>
+
+        <section class="rail-card archive-latest" aria-labelledby="archive-latest-heading">
+          <div class="rail-card__heading">
+            <h2 id="archive-latest-heading" data-i18n="home.latestTitle">最新文章</h2>
+            <span>TOP {recentPosts.length}</span>
+          </div>
+          <ol>
+            {
+              recentPosts.map((post, index) => (
+                <li>
+                  <a href={postPath(post)}>
+                    <span>{String(index + 1).padStart(2, '0')}</span>
+                    <strong>{post.data.title}</strong>
+                  </a>
+                </li>
+              ))
+            }
+          </ol>
+        </section>
+      </aside>
+    </div>
+  </div>
+</BaseLayout>

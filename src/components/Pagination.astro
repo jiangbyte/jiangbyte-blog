@@ -1,0 +1,100 @@
+---
+interface Props {
+  currentPage: number;
+  totalPages: number;
+  basePath?: string;
+}
+
+const { currentPage, totalPages, basePath = '/' } = Astro.props;
+const candidates = [1, totalPages, currentPage - 1, currentPage, currentPage + 1]
+  .filter((page) => page >= 1 && page <= totalPages)
+  .filter((page, index, pages) => pages.indexOf(page) === index)
+  .sort((left, right) => left - right);
+const items: Array<number | 'ellipsis'> = [];
+
+if (totalPages <= 7) {
+  items.push(...Array.from({ length: totalPages }, (_, index) => index + 1));
+} else {
+  candidates.forEach((page, index) => {
+    const previous = candidates[index - 1];
+    if (previous && page - previous > 1) {
+      items.push('ellipsis');
+    }
+    items.push(page);
+  });
+}
+const pageHref = (page: number) => (page === 1 ? basePath : `${basePath}page/${page}/`);
+---
+
+<nav
+  class="post-pagination"
+  aria-label="文章列表分页"
+  data-i18n-aria-label="pagination.aria"
+  data-post-pagination
+>
+  <div class="post-pagination__controls">
+    {
+      currentPage > 1 ? (
+        <a class="post-pagination__direction" href={pageHref(currentPage - 1)}>
+          <span aria-hidden="true">←</span>
+          <span data-i18n="pagination.previous">上一页</span>
+        </a>
+      ) : (
+        <span class="post-pagination__direction is-disabled" aria-disabled="true">
+          <span aria-hidden="true">←</span>
+          <span data-i18n="pagination.previous">上一页</span>
+        </span>
+      )
+    }
+
+    <ol>
+      {
+        items.map((item) =>
+          item === 'ellipsis' ? (
+            <li class="post-pagination__ellipsis" aria-hidden="true">
+              …
+            </li>
+          ) : (
+            <li>
+              <a
+                href={pageHref(item)}
+                aria-current={item === currentPage ? 'page' : undefined}
+                aria-label={`第 ${item} 页`}
+                data-i18n-aria-label="pagination.page"
+                data-i18n-values={JSON.stringify({ page: item })}
+              >
+                {item}
+              </a>
+            </li>
+          ),
+        )
+      }
+    </ol>
+
+    {
+      currentPage < totalPages ? (
+        <a class="post-pagination__direction" href={pageHref(currentPage + 1)}>
+          <span data-i18n="pagination.next">下一页</span>
+          <span aria-hidden="true">→</span>
+        </a>
+      ) : (
+        <span class="post-pagination__direction is-disabled" aria-disabled="true">
+          <span data-i18n="pagination.next">下一页</span>
+          <span aria-hidden="true">→</span>
+        </span>
+      )
+    }
+  </div>
+
+  <p
+    class="post-pagination__summary"
+    data-i18n="pagination.summary"
+    data-i18n-values={JSON.stringify({
+      current: currentPage,
+      total: totalPages,
+      perPage: 10,
+    })}
+  >
+    第 {currentPage} 页，共 {totalPages} 页 · 每页 10 篇文章
+  </p>
+</nav>

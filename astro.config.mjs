@@ -1,278 +1,193 @@
-import fs from 'node:fs';
-import { createRequire } from 'node:module';
-import path from 'node:path';
-import { unified } from '@astrojs/markdown-remark';
 import react from '@astrojs/react';
 import sitemap from '@astrojs/sitemap';
-import yaml from '@rollup/plugin-yaml';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
-import icon from 'astro-icon';
-import pagefind from 'astro-pagefind';
-import robotsTxt from 'astro-robots-txt';
-import rehypeAutolinkHeadings from 'rehype-autolink-headings';
+import { existsSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import rehypeKatex from 'rehype-katex';
-import rehypeSlug from 'rehype-slug';
-import remarkDirective from 'remark-directive';
 import remarkMath from 'remark-math';
-import Sonda from 'sonda/vite';
-import { loadEnv } from 'vite';
-import svgr from 'vite-plugin-svgr';
-import YAML from 'yaml';
-import { editorIntegration } from './src/features/editor/integration.ts';
-import { normalizeContentConfig } from './src/lib/config/content.ts';
-import { normalizeEditorConfig } from './src/lib/config/editor.ts';
-import { normalizeFeaturedSeries } from './src/lib/config/featured-series.ts';
-import { BUNDLED_ICON_SETS } from './src/lib/config/icon-sets.ts';
-import { RESERVED_ROUTES } from './src/lib/config/reserved-routes.ts';
-import { lazyMermaid } from './src/lib/markdown/lazy-mermaid.ts';
-import { mermaidThemeCSS } from './src/lib/markdown/mermaid-theme.ts';
-import { rehypeEncryptedBlock } from './src/lib/markdown/rehype-encrypted-block.ts';
-import { rehypeEncryptedPost } from './src/lib/markdown/rehype-encrypted-post.ts';
-import { rehypeImagePlaceholder } from './src/lib/markdown/rehype-image-placeholder.ts';
-import { rehypeShokaAttrs } from './src/lib/markdown/rehype-shoka-attrs.ts';
-import { remarkEncryptedDirective } from './src/lib/markdown/remark-encrypted-directive.ts';
-import { remarkLinkEmbed } from './src/lib/markdown/remark-link-embed.ts';
-import { remarkLiteralDirectives } from './src/lib/markdown/remark-literal-directives.ts';
-import { remarkIns, remarkMark } from './src/lib/markdown/remark-shoka-effects.ts';
-import { remarkShokaPreprocess } from './src/lib/markdown/remark-shoka-preprocess.ts';
-import { remarkShokaRuby } from './src/lib/markdown/remark-shoka-ruby.ts';
-import { remarkShokaSpoiler } from './src/lib/markdown/remark-shoka-spoiler.ts';
-import { collapsibleCodeTransformer } from './src/lib/markdown/shiki-collapsible-transformer.ts';
-import { shokaMetaTransformer } from './src/lib/markdown/shiki-meta-transformer.ts';
-import { SHIKI_THEMES } from './src/lib/markdown/shiki-themes.ts';
+import { site } from './src/config/site';
 
-// Load YAML config directly with Node.js (before Vite plugins are available)
-// This is only used in astro.config.mjs - other files use @rollup/plugin-yaml
-function loadConfigForAstro() {
-  const configPath = path.join(process.cwd(), 'config', 'site.yaml');
-  const content = fs.readFileSync(configPath, 'utf8');
-  return YAML.parse(content);
+function typoraImages() {
+  return (tree, file) => {
+    if (!file.path) return;
+
+    const rawPath = String(file.path);
+    const sourcePath = rawPath.startsWith('file:') ? fileURLToPath(rawPath) : rawPath;
+    const sourceDir = path.dirname(sourcePath);
+    const filename = path.basename(sourcePath, path.extname(sourcePath));
+    const contentRoot = path.resolve(process.cwd(), 'src', 'content');
+
+    const rewrite = (url) => {
+      if (/^(?:https?:|data:|blob:|#)/.test(url)) return url;
+
+      let normalized = url.replaceAll('\\', '/');
+      normalized = normalized.replaceAll('${filename}', filename).replaceAll('$filename', filename);
+
+      if (!normalized.startsWith('/')) return normalized;
+
+      const relativePath = normalized.replace(/^\/+/, '');
+      const diskPath = path.resolve(sourceDir, decodeURIComponent(relativePath));
+      const insideContent = diskPath.startsWith(`${contentRoot}${path.sep}`);
+
+      return insideContent && existsSync(diskPath) ? `./${relativePath}` : normalized;
+    };
+
+    const visit = (node) => {
+      if ((node.type === 'image' || node.type === 'definition') && typeof node.url === 'string') {
+        node.url = rewrite(node.url);
+      }
+      node.children?.forEach(visit);
+    };
+
+    visit(tree);
+  };
 }
 
-const yamlConfig = loadConfigForAstro();
-const editorConfig = normalizeEditorConfig(yamlConfig.editor);
+function codeMetaTransformer() {
+  return {
+    name: 'blog-code-meta',
+    line(node, line) {
+      const meta = this.options.meta?.__raw ?? '';
+      const highlightRange = meta.match(/\{\s*[\d,\s-]+\s*\}/)?.[0] ?? '';
+      const highlighted = highlightRange
+        .slice(1, -1)
+        .split(',')
+        .some((part) => {
+          const [start, end = start] = part.trim().split('-').map(Number);
+          return line >= start && line <= end;
+        });
 
-// Bundle analysis mode: ANALYZE=true pnpm build
-// Use loadEnv to read .env file (astro.config.mjs runs before Vite loads .env)
-const env = loadEnv(process.env.NODE_ENV || 'production', process.cwd(), '');
-const { ANALYZE } = env;
-const isAnalyze = ANALYZE === 'true';
-// Get robots.txt config from YAML
-const robotsConfig = yamlConfig.seo?.robots;
-
-// i18n configuration from YAML
-const i18nYaml = yamlConfig.i18n;
-const i18nDefaultLocale = i18nYaml?.defaultLocale ?? 'zh';
-const i18nLocales = (i18nYaml?.locales ?? [{ code: 'zh' }]).map((l) => l.code);
-const hasMultipleLocales = i18nLocales.length > 1;
-const enabledI18nLocales = (i18nYaml?.locales ?? [{ code: 'zh' }])
-  .filter((locale) => locale.enabled !== false)
-  .map((locale) => locale.code);
-
-// Validate featuredSeries against reserved routes at config load time.
-normalizeFeaturedSeries(yamlConfig.featuredSeries, {
-  categoryMap: yamlConfig.categoryMap,
-  reservedRoutes: RESERVED_ROUTES,
-});
-
-// Build conditional plugin lists based on content config
-const contentConfig = normalizeContentConfig(yamlConfig.content);
-
-// KaTeX's browser parser needs DOMParser; its official worker/default entry uses the same DOM-free parser as builds.
-const configRequire = createRequire(import.meta.url);
-const katexRequire = createRequire(configRequire.resolve('rehype-katex'));
-const katexHtmlParser = katexRequire.resolve('hast-util-from-html-isomorphic');
-const markdownRequire = createRequire(configRequire.resolve('remark-parse'));
-const markdownEntities = markdownRequire.resolve('decode-named-character-reference');
-
-// Remark plugins — order matters
-// remarkShokaPreprocess MUST be first: it re-parses raw text to fix GFM/remark conflicts
-// (+++, ~sub~, {% links %} YAML etc.) before any AST-level plugin runs.
-const remarkPlugins = [];
-if (contentConfig.enableShokaContainers || contentConfig.enableShokaHexoTags || contentConfig.enableShokaEffects) {
-  remarkPlugins.push([
-    remarkShokaPreprocess,
-    {
-      enableContainers: contentConfig.enableShokaContainers,
-      enableHexoTags: contentConfig.enableShokaHexoTags,
-      // The plugin option is named after what it parses (super/subscript);
-      // `enableShokaEffects` gates the whole ++ins++/==mark==/~sub~/^sup^ family.
-      enableSuperSub: contentConfig.enableShokaEffects,
-      enableMath: contentConfig.enableMath,
-      enableEncryptedBlock: contentConfig.enableEncryptedBlock,
+      if (highlighted) {
+        this.addClassToHast(node, 'highlighted-line');
+      }
     },
-  ]);
-}
-// remarkMath must run BEFORE ruby/spoiler/effects so that $...$ content
-// is already parsed into inlineMath/math nodes and won't be touched by text-scanning plugins.
-if (contentConfig.enableMath) remarkPlugins.push(remarkMath);
-if (contentConfig.enableShokaSpoiler) remarkPlugins.push(remarkShokaSpoiler);
-if (contentConfig.enableShokaRuby) remarkPlugins.push(remarkShokaRuby);
-if (contentConfig.enableShokaEffects) {
-  remarkPlugins.push(remarkIns, remarkMark);
-}
-// Encrypted block: remarkDirective is registered in BOTH places —
-// here for the main Astro pipeline (when remarkShokaPreprocess skips re-parse),
-// and inside remarkShokaPreprocess's re-parse pipeline (when it does re-parse).
-if (contentConfig.enableEncryptedBlock) {
-  remarkPlugins.push(remarkDirective, remarkLiteralDirectives, remarkEncryptedDirective);
-}
-// Link embed is always on (existing feature)
-remarkPlugins.push([
-  remarkLinkEmbed,
-  {
-    enableLinkEmbed: contentConfig.enableLinkEmbed,
-    enableTweetEmbed: contentConfig.enableTweetEmbed,
-    enableOGPreview: contentConfig.enableOGPreview,
-    enableCodePenEmbed: contentConfig.enableCodePenEmbed,
-    previewCacheTime: contentConfig.previewCacheTime,
-  },
-]);
+    pre(node) {
+      const meta = this.options.meta?.__raw ?? '';
+      const title = meta.match(/title="([^"]+)"/)?.[1];
 
-// Rehype plugins — order matters
-const rehypePlugins = [
-  rehypeSlug,
-  [
-    rehypeAutolinkHeadings,
-    {
-      behavior: 'append',
-      properties: {
-        className: ['anchor-link'],
-        ariaLabel: 'Link to this section',
-      },
+      if (title) {
+        node.properties.dataTitle = title;
+      }
     },
-  ],
-];
-if (contentConfig.enableShokaAttrs) rehypePlugins.push(rehypeShokaAttrs);
-rehypePlugins.push(rehypeImagePlaceholder);
-if (contentConfig.enableMath) rehypePlugins.push(rehypeKatex);
-// Encrypted block/post MUST be last rehype plugins — encrypt fully-rendered children
-if (contentConfig.enableEncryptedBlock) {
-  rehypePlugins.push(rehypeEncryptedBlock);
-  rehypePlugins.push(rehypeEncryptedPost);
+  };
 }
 
-// Shiki transformers
-const shikiTransformers = [];
-if (contentConfig.enableCodeMeta) shikiTransformers.push(shokaMetaTransformer());
-if (contentConfig.enhanceCodeBlock) shikiTransformers.push(collapsibleCodeTransformer());
+function externalLinks() {
+  const breakUrl = (text) => {
+    const nodes = [];
+    const protocolEnd = text.indexOf('://');
+    const minimumBreak = protocolEnd >= 0 ? protocolEnd + 2 : -1;
+    let buffer = '';
 
-// https://astro.build/config
+    for (let index = 0; index < text.length; index += 1) {
+      const character = text[index];
+      buffer += character;
+
+      if (
+        index >= minimumBreak &&
+        (character === '/' || character === '.' || character === '?' || character === '&')
+      ) {
+        nodes.push({
+          type: 'element',
+          tagName: 'span',
+          properties: { className: ['url-segment'] },
+          children: [{ type: 'text', value: buffer }],
+        });
+        nodes.push({ type: 'element', tagName: 'wbr', properties: {}, children: [] });
+        buffer = '';
+      }
+    }
+
+    if (buffer) {
+      nodes.push({
+        type: 'element',
+        tagName: 'span',
+        properties: { className: ['url-segment'] },
+        children: [{ type: 'text', value: buffer }],
+      });
+    }
+    return nodes;
+  };
+
+  return (tree) => {
+    const visit = (node) => {
+      if (
+        node.type === 'element' &&
+        node.tagName === 'a' &&
+        typeof node.properties?.href === 'string' &&
+        /^https?:\/\//.test(node.properties.href)
+      ) {
+        node.properties.target = '_blank';
+        node.properties.rel = ['noopener', 'noreferrer'];
+
+        const text = node.children
+          ?.filter((child) => child.type === 'text')
+          .map((child) => child.value)
+          .join('');
+
+        if (text && /^https?:\/\//.test(text)) {
+          const classes = Array.isArray(node.properties.className)
+            ? node.properties.className
+            : [node.properties.className].filter(Boolean);
+          node.properties.className = [...classes, 'external-url'];
+          node.children = node.children.flatMap((child) =>
+            child.type === 'text' ? breakUrl(child.value) : [child],
+          );
+        }
+      }
+
+      node.children?.forEach(visit);
+    };
+
+    visit(tree);
+  };
+}
+
+function responsiveTables() {
+  return (tree) => {
+    const visit = (node) => {
+      if (!Array.isArray(node.children)) return;
+
+      node.children = node.children.map((child) => {
+        if (child.type === 'element' && child.tagName === 'table') {
+          visit(child);
+          return {
+            type: 'element',
+            tagName: 'div',
+            properties: {
+              className: ['table-scroll'],
+              role: 'region',
+              ariaLabel: '表格，可横向滚动',
+              tabIndex: 0,
+            },
+            children: [child],
+          };
+        }
+
+        visit(child);
+        return child;
+      });
+    };
+
+    visit(tree);
+  };
+}
+
 export default defineConfig({
-  site: yamlConfig.site.url,
-  output: 'static',
-  compressHTML: true,
+  site: site.url,
+  integrations: [react(), sitemap()],
   markdown: {
-    processor: unified({
-      gfm: true,
-      remarkPlugins,
-      rehypePlugins,
-    }),
-    syntaxHighlight: {
-      type: 'shiki',
-      excludeLangs: ['mermaid'],
-    },
+    remarkPlugins: [typoraImages, remarkMath],
+    rehypePlugins: [[rehypeKatex, { strict: 'warn' }], externalLinks, responsiveTables],
     shikiConfig: {
-      themes: SHIKI_THEMES,
-      transformers: shikiTransformers,
+      theme: 'github-dark',
+      wrap: false,
+      transformers: [codeMetaTransformer()],
     },
-  },
-  integrations: [
-    ...(editorConfig.enabled ? [editorIntegration()] : []),
-    {
-      name: 'content-hydration',
-      hooks: {
-        'astro:config:setup': ({ addClientDirective }) => {
-          addClientDirective({ name: 'content', entrypoint: path.resolve('src/lib/markdown/client-content.ts') });
-          addClientDirective({ name: 'panel', entrypoint: path.resolve('src/lib/client-panel.ts') });
-        },
-      },
-    },
-    react(),
-    sitemap(),
-    icon({
-      include: Object.fromEntries(BUNDLED_ICON_SETS.map((set) => [set, ['*']])),
-    }),
-    pagefind(),
-    lazyMermaid({
-      autoTheme: true,
-      mermaidConfig: { themeCSS: mermaidThemeCSS },
-    }),
-    robotsTxt(robotsConfig || {}),
-  ],
-  devToolbar: {
-    enabled: true,
   },
   vite: {
-    environments: {
-      client: {
-        build: {
-          rolldownOptions: {
-            output: {
-              codeSplitting: {
-                // Shared React imports should not add separate network round trips to island hydration.
-                groups: [
-                  { name: 'react-runtime', test: /node_modules[/]\b(?:react|react-dom|scheduler)[/]/ },
-                  {
-                    name: 'motion-runtime',
-                    test: /node_modules[/](?:motion|framer-motion|motion-dom|motion-utils)[/]/,
-                    minShareCount: 2,
-                    entriesAware: true,
-                    entriesAwareMergeThreshold: 8 * 1024,
-                  },
-                ],
-              },
-            },
-          },
-        },
-      },
-    },
-    worker: { format: 'es' },
-    build: {
-      // Inline small style sheets without changing caching for images or larger assets.
-      assetsInlineLimit: (filePath, content) => (filePath.endsWith('.css') ? content.length < 8192 : undefined),
-      // Enable sourcemap for Sonda bundle analysis
-      sourcemap: isAnalyze,
-      // Astro builds for "esnext", which leaves the CSS minifier (lightningcss) without browser
-      // targets; it then folds `animation-timeline` into the `animation` shorthand, which browsers
-      // reject, dropping every scroll-driven animation. Minify for Tailwind v4's browser floor.
-      cssTarget: ['chrome111', 'edge111', 'firefox128', 'safari16.4'],
-    },
-    plugins: [...(isAnalyze ? [Sonda({ open: false })] : []), yaml(), svgr(), tailwindcss()],
-    resolve: {
-      alias: {
-        'hast-util-from-html-isomorphic': katexHtmlParser,
-        'decode-named-character-reference': markdownEntities,
-      },
-      noExternal: ['react-tweet'],
-    },
-    optimizeDeps: {
-      include: [
-        '@antv/infographic',
-        '@floating-ui/react',
-        '@hookform/resolvers/zod',
-        '@tanstack/react-virtual',
-        'react-hook-form',
-        'zod',
-      ],
-    },
+    plugins: [tailwindcss()],
   },
-  // Only enable Astro i18n routing when multiple locales are configured.
-  // Single-locale sites skip this entirely — no /[lang]/ routes are generated.
-  ...(hasMultipleLocales && {
-    i18n: {
-      defaultLocale: i18nDefaultLocale,
-      locales: i18nLocales,
-      routing: {
-        prefixDefaultLocale: false,
-      },
-    },
-  }),
-  prefetch: {
-    prefetchAll: true,
-    // Visible-link prefetch competes with the current page's cold load.
-    defaultStrategy: 'hover',
-  },
-  trailingSlash: 'ignore',
 });

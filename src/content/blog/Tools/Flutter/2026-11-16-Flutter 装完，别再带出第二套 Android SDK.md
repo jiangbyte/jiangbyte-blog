@@ -1,17 +1,12 @@
 ---
 title: Flutter 装完，别再带出第二套 Android SDK
-date: '2026-11-16'
-description: >-
-  Debian 装 Flutter，最容易多装出第二套 Android SDK。这篇按 workspace 目录约定安装 stable，复用 Studio 和 ~/Android/Sdk，再补齐 cmdline-tools、许可证与 Linux 桌面依赖。
+description: Debian 装 Flutter，最容易多装出第二套 Android SDK。这篇按 workspace 目录约定安装 stable，复用 Studio 和 ~/Android/Sdk，再补齐 cmdline-tools、许可证与 Linux 桌面依赖。
+category: Flutter
 tags:
-  - "Android SDK"
-  - "Debian"
-  - "国内镜像"
-  - "SDK 复用"
-categories:
-  - - "工具"
-    - "Flutter"
-
+- Android SDK
+- Debian
+- 国内镜像
+- SDK 复用
 ---
 ## 先说目标：一套 SDK，两条工具链
 

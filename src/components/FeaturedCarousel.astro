@@ -1,0 +1,271 @@
+---
+import { postPath, readingTime, type Post } from '@/lib/posts';
+import { getPostDescription } from '@/lib/description';
+import { site } from '@/config/site';
+import AutoCover from './AutoCover.astro';
+import IconPark from './IconPark.astro';
+
+interface Props {
+  posts: Post[];
+}
+
+const { posts } = Astro.props;
+---
+
+<h1
+  class="sr-only"
+  data-i18n="carousel.heading"
+  data-i18n-values={JSON.stringify({ site: site.name })}
+>
+  {site.name}文章推荐
+</h1>
+<section
+  class="feature-carousel"
+  role="region"
+  aria-roledescription="carousel"
+  aria-label="推荐文章"
+  data-i18n-aria-label="carousel.aria"
+  data-carousel
+>
+  <div class="feature-carousel__viewport">
+    <div class="feature-carousel__track" data-carousel-track>
+      {
+        posts.map((post, index) => (
+          <article
+            class="feature-slide"
+            aria-roledescription="slide"
+            aria-label={`${index + 1} / ${posts.length}`}
+            aria-hidden={index !== 0 ? 'true' : 'false'}
+            inert={index !== 0}
+          >
+            <div class="feature-slide__copy">
+              <p class="feature-slide__label">
+                {post.data.featured && (
+                  <span class="is-featured" data-i18n="badge.featured">
+                    本期推荐
+                  </span>
+                )}
+                {post.data.pinned && (
+                  <span class="is-pinned" data-i18n="badge.pinned">
+                    置顶
+                  </span>
+                )}
+                {!post.data.featured && !post.data.pinned && (
+                  <span class="is-default" data-i18n="badge.curated">
+                    精选文章
+                  </span>
+                )}
+                <b>{post.data.category}</b> / {String(index + 1).padStart(2, '0')}
+              </p>
+              <h2>{post.data.title}</h2>
+              <p class="feature-slide__description">{getPostDescription(post)}</p>
+              <div class="feature-slide__footer">
+                <a class="primary-button" href={postPath(post)}>
+                  <span data-i18n="carousel.read">阅读文章</span>
+                  <span aria-hidden="true">→</span>
+                </a>
+                <span
+                  data-i18n="article.readingTime"
+                  data-i18n-values={JSON.stringify({ minutes: readingTime(post.body) })}
+                >
+                  {readingTime(post.body)} 分钟阅读
+                </span>
+              </div>
+            </div>
+
+            <div class="feature-slide__visual" aria-hidden="true">
+              {post.data.cover ? (
+                <img src={post.data.cover} alt="" />
+              ) : (
+                <AutoCover title={post.data.title} category={post.data.category} />
+              )}
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+
+  {
+    posts.length > 1 && (
+      <div class="feature-carousel__controls">
+        <button
+          type="button"
+          aria-label="上一篇文章"
+          data-i18n-aria-label="carousel.previous"
+          data-carousel-previous
+        >
+          <IconPark name="left" />
+        </button>
+        <ol aria-label="选择推荐文章" data-i18n-aria-label="carousel.choose">
+          {posts.map((post, index) => (
+            <li>
+              <button
+                type="button"
+                aria-label={`查看第 ${index + 1} 篇：${post.data.title}`}
+                data-i18n-aria-label="carousel.chooseItem"
+                data-i18n-values={JSON.stringify({
+                  page: index + 1,
+                  title: post.data.title,
+                })}
+                aria-current={index === 0 ? 'true' : undefined}
+                data-carousel-dot={index}
+              />
+            </li>
+          ))}
+        </ol>
+        <button
+          type="button"
+          aria-label="下一篇文章"
+          data-i18n-aria-label="carousel.next"
+          data-carousel-next
+        >
+          <IconPark name="right" />
+        </button>
+      </div>
+    )
+  }
+</section>
+
+<script>
+  const carousel = document.querySelector<HTMLElement>('[data-carousel]');
+  const track = carousel?.querySelector<HTMLElement>('[data-carousel-track]');
+  const originalSlides = [...(carousel?.querySelectorAll<HTMLElement>('.feature-slide') ?? [])];
+  const dots = [...(carousel?.querySelectorAll<HTMLButtonElement>('[data-carousel-dot]') ?? [])];
+  const previous = carousel?.querySelector<HTMLButtonElement>('[data-carousel-previous]');
+  const next = carousel?.querySelector<HTMLButtonElement>('[data-carousel-next]');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let slides = originalSlides;
+  let current = 0;
+  let position = 0;
+  let timer = 0;
+  let fallbackTimer = 0;
+  let animating = false;
+
+  const updateIndicators = () => {
+    dots.forEach((dot, dotIndex) => {
+      if (dotIndex === current) {
+        dot.setAttribute('aria-current', 'true');
+      } else {
+        dot.removeAttribute('aria-current');
+      }
+    });
+  };
+
+  const updateAccessibility = () => {
+    slides.forEach((slide, slideIndex) => {
+      const clone = slide.hasAttribute('data-carousel-clone');
+      const logicalIndex = slides.length > originalSlides.length ? slideIndex - 1 : slideIndex;
+      const active = !clone && logicalIndex === current;
+      slide.classList.toggle('is-active', active);
+      slide.setAttribute('aria-hidden', String(!active));
+      slide.toggleAttribute('inert', !active);
+      slide.querySelectorAll<HTMLElement>('a, button').forEach((element) => {
+        element.tabIndex = active ? 0 : -1;
+      });
+    });
+    updateIndicators();
+  };
+
+  const placeTrack = (nextPosition: number, animate: boolean) => {
+    if (!track || originalSlides.length === 0) return;
+    position = nextPosition;
+    current = (position - 1 + originalSlides.length) % originalSlides.length;
+    track.style.transition = animate ? '' : 'none';
+    track.style.transform = `translateX(-${position * 100}%)`;
+    updateAccessibility();
+
+    if (!animate) {
+      void track.offsetWidth;
+      track.style.transition = '';
+    }
+  };
+
+  const finishTransition = () => {
+    if (!animating) return;
+    window.clearTimeout(fallbackTimer);
+
+    if (position === originalSlides.length + 1) {
+      placeTrack(1, false);
+    } else if (position === 0) {
+      placeTrack(originalSlides.length, false);
+    }
+    animating = false;
+  };
+
+  const move = (steps: number) => {
+    if (animating || originalSlides.length < 2) return;
+    animating = true;
+    placeTrack(position + steps, true);
+    fallbackTimer = window.setTimeout(finishTransition, 700);
+  };
+
+  const goTo = (target: number) => {
+    if (animating || target === current || originalSlides.length < 2) return;
+    const forward = (target - current + originalSlides.length) % originalSlides.length;
+    const backward = (current - target + originalSlides.length) % originalSlides.length;
+    move(forward <= backward ? forward : -backward);
+  };
+
+  const stopAutoplay = () => {
+    if (timer) {
+      window.clearInterval(timer);
+      timer = 0;
+    }
+  };
+
+  const startAutoplay = () => {
+    stopAutoplay();
+    if (originalSlides.length < 2 || reducedMotion.matches || document.hidden) return;
+    timer = window.setInterval(() => move(1), 6000);
+  };
+
+  previous?.addEventListener('click', () => {
+    move(-1);
+    startAutoplay();
+  });
+  next?.addEventListener('click', () => {
+    move(1);
+    startAutoplay();
+  });
+  dots.forEach((dot) => {
+    dot.addEventListener('click', () => {
+      goTo(Number(dot.dataset.carouselDot));
+      startAutoplay();
+    });
+  });
+
+  track?.addEventListener('transitionend', (event) => {
+    if (event.target === track) finishTransition();
+  });
+  carousel?.addEventListener('pointerenter', stopAutoplay);
+  carousel?.addEventListener('pointerleave', startAutoplay);
+  carousel?.addEventListener('focusin', stopAutoplay);
+  carousel?.addEventListener('focusout', (event) => {
+    if (!carousel.contains(event.relatedTarget as Node | null)) startAutoplay();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopAutoplay();
+    else startAutoplay();
+  });
+  reducedMotion.addEventListener('change', () => {
+    if (reducedMotion.matches) stopAutoplay();
+    else startAutoplay();
+  });
+
+  if (track && originalSlides.length > 1) {
+    const firstClone = originalSlides[0]?.cloneNode(true) as HTMLElement | undefined;
+    const lastClone = originalSlides.at(-1)?.cloneNode(true) as HTMLElement | undefined;
+
+    firstClone?.setAttribute('data-carousel-clone', 'first');
+    lastClone?.setAttribute('data-carousel-clone', 'last');
+    if (firstClone) track.append(firstClone);
+    if (lastClone) track.prepend(lastClone);
+    slides = [...track.querySelectorAll<HTMLElement>('.feature-slide')];
+    placeTrack(1, false);
+  } else {
+    placeTrack(0, false);
+  }
+  carousel?.setAttribute('data-ready', 'true');
+  startAutoplay();
+</script>

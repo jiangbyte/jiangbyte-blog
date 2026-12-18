@@ -1,18 +1,15 @@
 ---
 title: Spring AI 做 RAG，最难的不是向量库
-date: '2026-10-01'
-description: >-
-  一套 RAG 真正难的不是把向量库接上，而是让对话记忆、知识库过滤、文档入库和提示词边界同时成立。这篇按 Spring AI 的实际链路拆开，重点讲默认 QA 模板为什么会坑闲聊。
+description: 一套 RAG 真正难的不是把向量库接上，而是让对话记忆、知识库过滤、文档入库和提示词边界同时成立。这篇按 Spring AI 的实际链路拆开，重点讲默认 QA 模板为什么会坑闲聊。
+category: Spring AI
+carousel: true
+featured: true
 tags:
-  - "RAG"
-  - "Milvus"
-  - "Redis"
-  - "Ollama"
-  - "提示词"
-categories:
-  - - "后端"
-    - "Spring AI"
-
+- RAG
+- Milvus
+- Redis
+- Ollama
+- 提示词
 ---
 最近用 Spring AI 做了一套 RAG 知识库对话：后台管多知识库和文件上传，对话侧带会话记忆、按知识库过滤检索，并支持 SSE 流式输出。
 

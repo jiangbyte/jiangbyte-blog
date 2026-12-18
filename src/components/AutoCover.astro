@@ -1,0 +1,202 @@
+---
+interface Props {
+  title: string;
+  category: string;
+  class?: string;
+}
+
+const { title, category, class: className } = Astro.props;
+const hash = [...`${title}${category}`].reduce(
+  (value, character) => Math.imul(value ^ character.codePointAt(0)!, 16777619) >>> 0,
+  2166136261,
+);
+const variant = hash % 6;
+const rotation = (hash % 11) - 5;
+const accentX = 390 + (hash % 170);
+const accentY = 70 + ((hash >>> 4) % 110);
+const radius = 72 + ((hash >>> 8) % 55);
+const segments = title
+  .split(/[：:，,；;]/)
+  .map((segment) => segment.replace(/\s+/g, ' ').trim())
+  .filter(Boolean);
+const titleLines =
+  segments.length > 1
+    ? segments.slice(0, 2).map((segment) => [...segment].slice(0, 12).join(''))
+    : [[...title.replace(/\s+/g, ' ').trim()].slice(0, 18).join('')];
+const longestLine = Math.max(...titleLines.map((line) => [...line].length));
+const titleSize =
+  titleLines.length > 1
+    ? longestLine > 9
+      ? 32
+      : 38
+    : longestLine > 14
+      ? 28
+      : longestLine > 10
+        ? 33
+        : 39;
+const titleX = variant === 3 ? 248 : variant === 4 ? 54 : 48;
+const titleY = variant === 2 ? 278 : variant === 3 ? 262 : variant === 4 ? 278 : 266;
+const titleLineHeight = Math.round(titleSize * 1.28);
+const patternId = `cover-grid-${hash}`;
+---
+
+<svg
+  class:list={['auto-cover', className]}
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 640 400"
+  preserveAspectRatio="xMidYMid slice"
+  role="img"
+  aria-label={`${title}的自动生成封面`}
+>
+  <defs>
+    <pattern id={patternId} width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M28 0H0V28" fill="none" stroke="#fff" stroke-opacity=".06"></path>
+    </pattern>
+  </defs>
+  <rect width="640" height="400" fill="#111417"></rect>
+  <rect width="640" height="400" fill={`url(#${patternId})`}></rect>
+
+  {
+    variant === 0 && (
+      <>
+        <path d="M390 0h250v400H220Z" fill="#c9232d" />
+        <circle cx={accentX} cy={accentY} r={radius} fill="#fff" fill-opacity=".92" />
+        <path
+          d="M-20 310C150 250 240 202 360 240s170 80 310 44"
+          fill="none"
+          stroke="#fff"
+          stroke-width="5"
+        />
+      </>
+    )
+  }
+
+  {
+    variant === 1 && (
+      <>
+        <circle
+          cx={accentX}
+          cy={accentY + 105}
+          r={radius + 58}
+          fill="none"
+          stroke="#c9232d"
+          stroke-width="18"
+        />
+        <circle
+          cx={accentX}
+          cy={accentY + 105}
+          r={radius - 6}
+          fill="none"
+          stroke="#fff"
+          stroke-opacity=".58"
+          stroke-width="2"
+        />
+        <path d="M408 42 584 326" stroke="#fff" stroke-opacity=".7" stroke-width="3" />
+        <rect x="48" y="46" width="74" height="8" fill="#c9232d" />
+      </>
+    )
+  }
+
+  {
+    variant === 2 && (
+      <>
+        <g transform={`rotate(${rotation} 405 194)`}>
+          <rect x="337" y="57" width="260" height="286" fill="#d7dbde" />
+          <rect x="320" y="42" width="260" height="286" fill="#fff" />
+          <circle cx="530" cy="86" r="12" fill="#c9232d" />
+          <path
+            d="M362 126h132M362 162h172M362 198h144M362 252h182"
+            stroke="#111417"
+            stroke-width="7"
+          />
+          <path d="M362 282h94" stroke="#c9232d" stroke-width="7" />
+        </g>
+      </>
+    )
+  }
+
+  {
+    variant === 3 && (
+      <>
+        <rect x="514" y="0" width="126" height="400" fill="#c9232d" />
+        <circle
+          cx="112"
+          cy="112"
+          r={radius * 0.72}
+          fill="none"
+          stroke="#fff"
+          stroke-opacity=".8"
+          stroke-width="3"
+        />
+        <circle
+          cx="112"
+          cy="112"
+          r={radius * 0.42}
+          fill="none"
+          stroke="#fff"
+          stroke-opacity=".45"
+          stroke-width="2"
+        />
+        <path
+          d="M0 320C142 218 278 220 431 305"
+          fill="none"
+          stroke="#fff"
+          stroke-opacity=".75"
+          stroke-width="5"
+        />
+      </>
+    )
+  }
+
+  {
+    variant === 4 && (
+      <>
+        <path d="M0 238C142 198 240 245 381 189s192-91 259-38v249H0Z" fill="#c9232d" />
+        <g fill="#fff" fill-opacity=".72">
+          {Array.from({ length: 14 }, (_, index) => (
+            <circle cx={382 + (index % 7) * 28} cy={76 + Math.floor(index / 7) * 28} r="4" />
+          ))}
+        </g>
+        <path d="M54 72h174M54 102h116" stroke="#fff" stroke-width="5" stroke-opacity=".72" />
+      </>
+    )
+  }
+
+  {
+    variant === 5 && (
+      <>
+        <path
+          d={`M${accentX - 90} 400A${radius + 96} ${radius + 96} 0 0 1 ${accentX + radius + 100} 400Z`}
+          fill="#c9232d"
+        />
+        <path
+          d={`M${accentX - 150} 190A${radius + 80} ${radius + 80} 0 0 1 ${accentX + radius + 80} 190`}
+          fill="none"
+          stroke="#fff"
+          stroke-width="3"
+          stroke-opacity=".72"
+        />
+        <rect x="48" y="62" width="96" height="10" fill="#c9232d" />
+      </>
+    )
+  }
+
+  <text x="32" y="46" fill="#d8dcdf" font-family="sans-serif" font-size="16" letter-spacing="2">
+    {category}
+  </text>
+  <rect x={titleX} y={titleY - titleSize - 18} width="54" height="6" fill="#c9232d"></rect>
+  {
+    titleLines.map((line, index) => (
+      <text
+        x={titleX}
+        y={titleY + index * titleLineHeight}
+        fill="#fff"
+        font-family="serif"
+        font-size={titleSize}
+        font-weight="600"
+      >
+        {line}
+      </text>
+    ))
+  }
+</svg>

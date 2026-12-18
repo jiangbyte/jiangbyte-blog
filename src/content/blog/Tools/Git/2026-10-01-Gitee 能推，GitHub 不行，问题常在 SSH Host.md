@@ -1,16 +1,11 @@
 ---
 title: Gitee 能推，GitHub 不行，问题常在 SSH Host
-date: '2026-10-01'
-description: >-
-  Gitee、GitHub、Codeup 同时用时，最容易出现“公钥加了却认证失败”。根因通常是 SSH 没按 Host 选对密钥。这篇用三把独立密钥和 Host 分流把边界划清。
+description: Gitee、GitHub、Codeup 同时用时，最容易出现“公钥加了却认证失败”。根因通常是 SSH 没按 Host 选对密钥。这篇用三把独立密钥和 Host 分流把边界划清。
+category: Git
 tags:
-  - "SSH"
-  - "Gitee"
-  - "GitHub"
-categories:
-  - - "工具"
-    - "Git"
-
+- SSH
+- Gitee
+- GitHub
 ---
 ## 先说结论：一个平台一把钥匙
 

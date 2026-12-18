@@ -1,0 +1,153 @@
+---
+import iconPark from '@iconify-json/icon-park-outline/icons.json';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { site } from '@/config/site';
+import type { MenuIcon, MenuItem } from '@/types/site';
+
+interface Props {
+  class?: string;
+  items?: MenuItem[];
+}
+
+interface IconRecord {
+  body: string;
+  width?: number;
+  height?: number;
+}
+
+const iconSet = iconPark as {
+  width?: number;
+  height?: number;
+  icons: Record<string, IconRecord>;
+};
+const { class: className, items = site.menu } = Astro.props;
+const pathname = Astro.url.pathname;
+const fileIcons = new Map<string, string>();
+
+const escapeHtml = (value: string) =>
+  value.replace(
+    /[&<>"']/g,
+    (character) =>
+      ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;',
+      })[character]!,
+  );
+
+const renderIcon = (iconConfig?: MenuIcon) => {
+  if (!iconConfig) return '';
+
+  if (iconConfig.type === 'file') {
+    let svg = fileIcons.get(iconConfig.path);
+
+    if (!svg) {
+      const projectRoot = path.resolve(process.cwd());
+      const filePath = path.resolve(projectRoot, iconConfig.path);
+
+      if (!filePath.startsWith(`${projectRoot}${path.sep}`) || !filePath.endsWith('.svg')) {
+        throw new Error(`自定义菜单图标必须位于项目目录中，并使用 SVG 文件：${iconConfig.path}`);
+      }
+
+      svg = readFileSync(filePath, 'utf8');
+      fileIcons.set(iconConfig.path, svg);
+    }
+
+    return svg.replace(/<svg([^>]*)>/, (_match, attributes: string) => {
+      const cleaned = attributes.replace(/\s(?:class|aria-hidden|focusable)="[^"]*"/g, '');
+      return `<svg class="header-menu__icon" aria-hidden="true" focusable="false"${cleaned}>`;
+    });
+  }
+
+  const icon = iconSet.icons[iconConfig.name];
+  if (!icon) {
+    throw new Error(
+      `IconPark 图标“${iconConfig.name}”不存在。请使用 @iconify-json/icon-park-outline 中的图标名称。`,
+    );
+  }
+
+  const width = icon.width ?? iconSet.width ?? 48;
+  const height = icon.height ?? iconSet.height ?? 48;
+
+  return `<svg class="header-menu__icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" aria-hidden="true" focusable="false">${icon.body}</svg>`;
+};
+
+const matchesPath = (item: MenuItem): boolean => {
+  if (item.children?.some(matchesPath)) return true;
+  if (!item.href || /^https?:\/\//.test(item.href)) return false;
+
+  const href = item.href.split('#')[0] ?? '';
+  return href === '/' ? pathname === '/' : pathname.startsWith(href);
+};
+
+const renderItems = (items: MenuItem[]): string =>
+  items
+    .map((item) => {
+      const icon = renderIcon(item.icon);
+      const label = escapeHtml(item.label);
+
+      if (item.children?.length) {
+        const active = matchesPath(item);
+        return `<li class="header-menu__item has-children">
+          <details class="header-menu__group"${active ? ' open' : ''}>
+            <summary class="header-menu__trigger${active ? ' is-active' : ''}">
+              ${icon}<span>${label}</span><i aria-hidden="true"></i>
+            </summary>
+            <ul class="header-menu__submenu">
+              ${renderItems(item.children)}
+            </ul>
+          </details>
+        </li>`;
+      }
+
+      if (!item.href) return '';
+
+      const active = matchesPath(item);
+      const external = /^https?:\/\//.test(item.href);
+      const target = external ? ' target="_blank" rel="noopener noreferrer"' : '';
+
+      return `<li class="header-menu__item">
+        <a class="header-menu__link${active ? ' is-active' : ''}" href="${escapeHtml(item.href)}"${active ? ' aria-current="page"' : ''}${target}>
+          ${icon}<span>${label}</span>
+        </a>
+      </li>`;
+    })
+    .join('');
+---
+
+<nav class:list={['header-menu', className]} aria-label="顶部菜单" data-i18n-aria-label="menu.aria">
+  <ul class="header-menu__list" set:html={renderItems(items)} />
+</nav>
+
+<script>
+  const menu = document.querySelector<HTMLElement>('.header-menu');
+  const groups = [...document.querySelectorAll<HTMLDetailsElement>('.header-menu__group')];
+
+  groups.forEach((group) => {
+    group.addEventListener('toggle', () => {
+      if (!group.open) return;
+      groups.forEach((other) => {
+        if (other !== group && !other.contains(group)) other.open = false;
+      });
+    });
+  });
+
+  document.addEventListener('pointerdown', (event) => {
+    if (menu && event.target instanceof Node && !menu.contains(event.target)) {
+      groups.forEach((group) => {
+        group.open = false;
+      });
+    }
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      groups.forEach((group) => {
+        group.open = false;
+      });
+    }
+  });
+</script>

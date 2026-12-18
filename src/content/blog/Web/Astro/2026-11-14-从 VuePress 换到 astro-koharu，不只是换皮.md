@@ -1,16 +1,12 @@
 ---
 title: 从 VuePress 换到 astro-koharu，不只是换皮
-date: 2026-11-14
 description: 迁移不是因为 VuePress 不能用，而是文档站外壳已经装不下个人博客。对比 Hexo、Hugo、VitePress 和 Astro 后，最终因同目录资源与主题气质选择 astro-koharu。
+category: Astro
 tags:
-  - "Koharu"
-  - "VuePress"
-  - "站点迁移"
-  - "静态站"
-categories:
-  - - "建站"
-    - "Astro"
-sticky: true
+- Koharu
+- VuePress
+- 站点迁移
+- 静态站
 ---
 ## 先说问题：文档站外壳装不下个人博客
 

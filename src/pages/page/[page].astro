@@ -1,0 +1,31 @@
+---
+import HomePage from '@/components/HomePage.astro';
+import { getPostPagination, type Post } from '@/lib/posts';
+
+export async function getStaticPaths() {
+  const { allPosts, pages, totalPages } = await getPostPagination();
+
+  return pages
+    .filter(({ currentPage }) => currentPage > 1)
+    .map(({ currentPage, posts }) => ({
+      params: { page: String(currentPage) },
+      props: {
+        posts,
+        allPosts,
+        currentPage,
+        totalPages,
+      },
+    }));
+}
+
+interface Props {
+  posts: Post[];
+  allPosts: Post[];
+  currentPage: number;
+  totalPages: number;
+}
+
+const { posts, allPosts, currentPage, totalPages } = Astro.props;
+---
+
+<HomePage posts={posts} allPosts={allPosts} currentPage={currentPage} totalPages={totalPages} />

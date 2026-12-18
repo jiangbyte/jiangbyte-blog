@@ -1,17 +1,13 @@
 ---
 title: Debian 上的 MySQL，可能是假 MySQL
-date: '2026-10-01'
 description: Debian 装 MySQL 最大的坑是 default-mysql-server 实际落到 MariaDB。这篇把 APT 与 Docker 两套 Redis / MySQL 路径拆开，密码、端口和远程访问边界一并收紧。
+category: Linux
 tags:
-  - "Debian"
-  - "MySQL"
-  - "MariaDB"
-  - "Redis"
-  - "APT"
-categories:
-  - - "运维"
-    - "Linux"
-
+- Debian
+- MySQL
+- MariaDB
+- Redis
+- APT
 ---
 ## 先说问题：别把 MariaDB 当 MySQL
 

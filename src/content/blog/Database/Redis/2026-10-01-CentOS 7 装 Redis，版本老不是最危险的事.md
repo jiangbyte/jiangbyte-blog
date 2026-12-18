@@ -1,16 +1,12 @@
 ---
 title: CentOS 7 装 Redis，版本老不是最危险的事
-date: '2026-10-01'
 description: CentOS 7 默认源里没有 Redis，问题不在装，而在版本、仓库和安全边界。这篇把 Yum、源码编译和 Remi 三条路拆开，顺手把密码、命令和监听地址收干净。
+category: Redis
 tags:
-  - "CentOS 7"
-  - "Yum"
-  - "源码编译"
-  - "安全加固"
-categories:
-  - - "数据库"
-    - "Redis"
-
+- CentOS 7
+- Yum
+- 源码编译
+- 安全加固
 ---
 ### Redis 能装上，不代表能安全上线
 

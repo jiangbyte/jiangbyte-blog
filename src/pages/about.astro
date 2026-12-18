@@ -1,0 +1,22 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getEntry, render } from 'astro:content';
+
+const page = await getEntry('pages', 'about');
+
+if (!page) {
+  throw new Error('未找到 src/content/pages/about.md。');
+}
+
+const { Content } = await render(page);
+---
+
+<BaseLayout title={page.data.title} titleKey="nav.about" description={page.data.description}>
+  <div class="page-container about-page">
+    <article class="about-paper">
+      <div class="markdown-body">
+        <Content />
+      </div>
+    </article>
+  </div>
+</BaseLayout>

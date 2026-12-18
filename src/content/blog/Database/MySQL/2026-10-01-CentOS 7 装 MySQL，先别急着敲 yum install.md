@@ -1,19 +1,13 @@
 ---
 title: CentOS 7 装 MySQL，先别急着敲 yum install
-date: '2026-10-01'
-description: >-
-  CentOS 7 装 MySQL，麻烦不在安装命令，在 Yum、仓库和版本。这篇把在线安装、Docker 和离线 RPM 三条路拆开，
-  每一步都给出验证方式，也标出最容易翻车的地方。
+description: CentOS 7 装 MySQL，麻烦不在安装命令，在 Yum、仓库和版本。这篇把在线安装、Docker 和离线 RPM 三条路拆开， 每一步都给出验证方式，也标出最容易翻车的地方。
+category: MySQL
 tags:
-  - "CentOS 7"
-  - "MySQL 8.0"
-  - "Yum"
-  - "RPM"
-  - "Docker"
-categories:
-  - - "数据库"
-    - "MySQL"
-
+- CentOS 7
+- MySQL 8.0
+- Yum
+- RPM
+- Docker
 ---
 ### 最容易出错的是装之前的判断
 
