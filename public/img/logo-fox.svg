@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" role="img" aria-labelledby="title desc">
+  <title id="title">狐栈记侧身白狐标志</title>
+  <desc id="desc">透明背景上的几何侧身白狐，带卷尾、尖耳和红色围巾。</desc>
+
+  <path d="M36 57C25 67 9 62 9 48c0-8 6-14 15-14-8 8-7 18 4 19 3 1 5 2 8 4Z" fill="#FFFFFF" stroke="#51484C" stroke-linejoin="round" stroke-width="3"/>
+  <path d="M39 45c-8 5-11 16-5 25h29c5-10 1-20-10-25Z" fill="#FFFFFF" stroke="#51484C" stroke-linejoin="round" stroke-width="3"/>
+
+  <path d="M45 46 45 23l9 10 6-22 8 20c7 2 11 6 13 11l-13 6c-3 6-10 8-16 5l-7-7Z" fill="#FFFFFF" stroke="#51484C" stroke-linejoin="round" stroke-width="3"/>
+  <path d="m58 17 2 10-5-3 3-7Z" fill="#D62D3B"/>
+
+  <path d="M45 45c7 5 16 6 27 1l-2 7c-9 5-18 5-27 1Z" fill="#D62D3B"/>
+  <circle cx="62" cy="37" r="1.6" fill="#51484C"/>
+  <circle cx="77" cy="41" r="2" fill="#51484C"/>
+</svg>

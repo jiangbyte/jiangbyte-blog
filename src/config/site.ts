@@ -11,7 +11,7 @@ export const site: SiteConfig = {
   timeZone: 'Asia/Shanghai',
   logo: {
     text: '狐',
-    image: '/img/logo.png',
+    image: '/img/logo-fox.svg',
     favicon: '/favicon.ico',
   },
   author: {

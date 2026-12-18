@@ -181,6 +181,12 @@ a {
   overflow: hidden;
 }
 
+.wordmark__mark:has(> img),
+.profile-card__brand:has(> img),
+.mobile-brand span:has(> img) {
+  background: transparent;
+}
+
 .wordmark__mark {
   width: 34px;
   height: 34px;
