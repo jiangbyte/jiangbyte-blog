@@ -63,6 +63,7 @@ export const zhCNMessages = {
   'carousel.chooseItem': '查看第 {page} 篇：{title}',
   'carousel.read': '阅读文章',
   'carousel.heading': '{site}文章推荐',
+  'cover.feature': '专题',
   'pagination.aria': '文章列表分页',
   'pagination.previous': '上一页',
   'pagination.next': '下一页',
@@ -132,7 +133,17 @@ export const zhCNMessages = {
   'article.codeCollapse': '收起代码',
   'article.tocExpanded': '展开目录',
   'article.tocCollapsed': '收起目录',
-  'footer.legalAria': '站点备案信息',
+  'article.viewImage': '查看大图：{title}',
+  'imageViewer.aria': '图片查看器',
+  'imageViewer.close': '关闭图片查看器',
+  'imageViewer.previous': '上一张图片',
+  'imageViewer.next': '下一张图片',
+  'imageViewer.zoomIn': '放大图片',
+  'imageViewer.zoomOut': '缩小图片',
+  'imageViewer.reset': '适应窗口',
+  'imageViewer.imageFallback': '文章图片',
+  'footer.legalAria': '站点信息与许可声明',
+  'footer.fontLicense': '字体许可',
 } as const;
 
 export type MessageKey = keyof typeof zhCNMessages;
@@ -203,6 +214,7 @@ export const enMessages: Record<MessageKey, string> = {
   'carousel.chooseItem': 'View article {page}: {title}',
   'carousel.read': 'Read article',
   'carousel.heading': 'Featured articles from {site}',
+  'cover.feature': 'Feature',
   'pagination.aria': 'Article list pages',
   'pagination.previous': 'Previous',
   'pagination.next': 'Next',
@@ -273,7 +285,17 @@ export const enMessages: Record<MessageKey, string> = {
   'article.codeCollapse': 'Collapse code',
   'article.tocExpanded': 'Expand contents',
   'article.tocCollapsed': 'Collapse contents',
-  'footer.legalAria': 'Site registration information',
+  'article.viewImage': 'View larger image: {title}',
+  'imageViewer.aria': 'Image viewer',
+  'imageViewer.close': 'Close image viewer',
+  'imageViewer.previous': 'Previous image',
+  'imageViewer.next': 'Next image',
+  'imageViewer.zoomIn': 'Zoom in',
+  'imageViewer.zoomOut': 'Zoom out',
+  'imageViewer.reset': 'Fit to window',
+  'imageViewer.imageFallback': 'Article image',
+  'footer.legalAria': 'Site information and licenses',
+  'footer.fontLicense': 'Font licenses',
 };
 
 export const uiMessages = {

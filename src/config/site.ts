@@ -12,7 +12,7 @@ export const site: SiteConfig = {
   logo: {
     text: '狐',
     image: '/img/logo-fox.svg',
-    favicon: '/favicon.ico',
+    favicon: '/img/logo-fox.svg',
   },
   author: {
     name: 'Charlie',

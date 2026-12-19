@@ -1,0 +1,818 @@
+---
+import IconPark from './IconPark.astro';
+---
+
+<dialog
+  class="image-viewer"
+  data-image-viewer
+  tabindex="-1"
+  aria-label="图片查看器"
+  data-i18n-aria-label="imageViewer.aria"
+>
+  <div class="image-viewer__shell">
+    <header class="image-viewer__bar">
+      <div class="image-viewer__meta">
+        <span class="image-viewer__counter" data-viewer-counter aria-live="polite"></span>
+        <p class="image-viewer__caption" id="image-viewer-caption" data-viewer-caption hidden></p>
+      </div>
+      <div class="image-viewer__tools">
+        <button
+          class="image-viewer__button"
+          type="button"
+          aria-label="缩小图片"
+          title="缩小图片"
+          data-i18n-aria-label="imageViewer.zoomOut"
+          data-i18n-title="imageViewer.zoomOut"
+          data-viewer-zoom-out
+        >
+          <IconPark name="zoom-out" class="image-viewer__icon" />
+        </button>
+        <output class="image-viewer__zoom" data-viewer-zoom aria-live="polite">100%</output>
+        <button
+          class="image-viewer__button"
+          type="button"
+          aria-label="放大图片"
+          title="放大图片"
+          data-i18n-aria-label="imageViewer.zoomIn"
+          data-i18n-title="imageViewer.zoomIn"
+          data-viewer-zoom-in
+        >
+          <IconPark name="zoom-in" class="image-viewer__icon" />
+        </button>
+        <button
+          class="image-viewer__button"
+          type="button"
+          aria-label="适应窗口"
+          title="适应窗口"
+          data-i18n-aria-label="imageViewer.reset"
+          data-i18n-title="imageViewer.reset"
+          data-viewer-reset
+        >
+          <IconPark name="full-screen" class="image-viewer__icon" />
+        </button>
+        <button
+          class="image-viewer__button image-viewer__close"
+          type="button"
+          aria-label="关闭图片查看器"
+          title="关闭图片查看器"
+          data-i18n-aria-label="imageViewer.close"
+          data-i18n-title="imageViewer.close"
+          data-viewer-close
+        >
+          <IconPark name="close" class="image-viewer__icon" />
+        </button>
+      </div>
+    </header>
+
+    <div class="image-viewer__stage" data-viewer-stage>
+      <button
+        class="image-viewer__nav is-prev"
+        type="button"
+        aria-label="上一张图片"
+        data-i18n-aria-label="imageViewer.previous"
+        data-viewer-previous
+      >
+        <IconPark name="left" class="image-viewer__icon" />
+      </button>
+      <img class="image-viewer__image" data-viewer-image alt="" draggable="false" />
+      <button
+        class="image-viewer__nav is-next"
+        type="button"
+        aria-label="下一张图片"
+        data-i18n-aria-label="imageViewer.next"
+        data-viewer-next
+      >
+        <IconPark name="right" class="image-viewer__icon" />
+      </button>
+    </div>
+  </div>
+</dialog>
+
+<style>
+  :global(html.image-viewer-open),
+  :global(html.image-viewer-open body) {
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
+  :global(.markdown-body img[data-image-zoomable]),
+  :global(.article-cover img[data-image-zoomable]) {
+    cursor: zoom-in;
+    transition: filter 160ms ease;
+  }
+
+  :global(.markdown-body img[data-image-zoomable]:hover),
+  :global(.article-cover img[data-image-zoomable]:hover) {
+    filter: brightness(0.96);
+  }
+
+  :global(.markdown-body img[data-image-zoomable]:focus-visible),
+  :global(.article-cover img[data-image-zoomable]:focus-visible) {
+    outline: 2px solid var(--red);
+    outline-offset: 4px;
+  }
+
+  .image-viewer {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: 0;
+    background: #0b0d0f;
+    color: var(--white);
+  }
+
+  .image-viewer::backdrop {
+    background: #0b0d0f;
+  }
+
+  .image-viewer:focus {
+    outline: 0;
+  }
+
+  .image-viewer__shell {
+    display: grid;
+    width: 100%;
+    height: 100%;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .image-viewer__bar {
+    display: flex;
+    min-height: 64px;
+    padding: calc(10px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 10px
+      calc(18px + env(safe-area-inset-left));
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    background: #0b0d0f;
+  }
+
+  .image-viewer__meta {
+    display: flex;
+    min-width: 0;
+    align-items: baseline;
+    flex: 1 1 auto;
+    gap: 12px;
+  }
+
+  .image-viewer__counter {
+    flex: 0 0 auto;
+    color: #aeb4b9;
+    font-family: var(--journal);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.12em;
+  }
+
+  .image-viewer__caption {
+    min-width: 0;
+    margin: 0;
+    overflow: hidden;
+    color: #f1f2f3;
+    font-family: var(--serif);
+    font-size: 0.88rem;
+    line-height: 1.4;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .image-viewer__tools {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .image-viewer__button,
+  .image-viewer__nav {
+    display: grid;
+    padding: 0;
+    place-items: center;
+    border: 0;
+    background: transparent;
+    color: #d8dcdf;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition:
+      color 140ms ease,
+      background 140ms ease,
+      opacity 140ms ease;
+  }
+
+  .image-viewer__button {
+    width: 38px;
+    height: 38px;
+    border-radius: 4px;
+  }
+
+  .image-viewer__button:hover:not(:disabled),
+  .image-viewer__nav:hover {
+    background: #20262b;
+    color: var(--white);
+  }
+
+  .image-viewer__button:focus-visible,
+  .image-viewer__nav:focus-visible {
+    outline: 2px solid #f16a72;
+    outline-offset: 2px;
+  }
+
+  .image-viewer__button:disabled {
+    cursor: default;
+    opacity: 0.28;
+  }
+
+  .image-viewer__close {
+    margin-left: 6px;
+  }
+
+  .image-viewer__close:hover:not(:disabled) {
+    background: var(--red);
+    color: var(--white);
+  }
+
+  :global(.image-viewer__icon) {
+    width: 18px;
+    height: 18px;
+  }
+
+  .image-viewer__zoom {
+    min-width: 46px;
+    color: #b8bec3;
+    font-family: var(--journal);
+    font-size: 0.76rem;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+
+  .image-viewer__stage {
+    position: relative;
+    display: grid;
+    min-width: 0;
+    min-height: 0;
+    padding: 14px 20px calc(22px + env(safe-area-inset-bottom));
+    overflow: hidden;
+    place-items: center;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .image-viewer__image {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: calc(100vw - 48px);
+    max-height: calc(100dvh - 106px);
+    object-fit: contain;
+    transform: translate3d(0, 0, 0) scale(1);
+    transform-origin: center center;
+    transition: transform 180ms cubic-bezier(0.22, 0.7, 0.25, 1);
+    cursor: zoom-in;
+    -webkit-user-drag: none;
+  }
+
+  .image-viewer__stage.is-zoomed .image-viewer__image {
+    cursor: grab;
+  }
+
+  .image-viewer__stage.is-dragging .image-viewer__image {
+    cursor: grabbing;
+    transition: none;
+  }
+
+  .image-viewer__nav {
+    position: absolute;
+    top: 50%;
+    z-index: 2;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: rgb(11 13 15 / 78%);
+    color: var(--white);
+    transform: translateY(-50%);
+  }
+
+  .image-viewer__nav.is-prev {
+    left: 18px;
+  }
+
+  .image-viewer__nav.is-next {
+    right: 18px;
+  }
+
+  .image-viewer__nav[hidden] {
+    display: none;
+  }
+
+  @media (max-width: 650px) {
+    .image-viewer__bar {
+      min-height: 56px;
+      padding: calc(8px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) 8px
+        calc(12px + env(safe-area-inset-left));
+      gap: 8px;
+    }
+
+    .image-viewer__meta {
+      align-items: center;
+    }
+
+    .image-viewer__counter {
+      font-size: 0.68rem;
+    }
+
+    .image-viewer__caption {
+      position: absolute;
+      right: 12px;
+      bottom: calc(8px + env(safe-area-inset-bottom));
+      left: 12px;
+      max-width: none;
+      font-size: 0.76rem;
+      text-align: center;
+    }
+
+    .image-viewer__tools {
+      gap: 0;
+    }
+
+    .image-viewer__button {
+      width: 34px;
+      height: 34px;
+    }
+
+    .image-viewer__close {
+      margin-left: 2px;
+    }
+
+    .image-viewer__zoom {
+      min-width: 38px;
+      font-size: 0.68rem;
+    }
+
+    :global(.image-viewer__icon) {
+      width: 16px;
+      height: 16px;
+    }
+
+    .image-viewer__stage {
+      padding: 8px 6px calc(38px + env(safe-area-inset-bottom));
+    }
+
+    .image-viewer__image {
+      max-width: calc(100vw - 92px);
+      max-height: calc(100dvh - 116px);
+    }
+
+    .image-viewer__stage:not(.has-multiple) .image-viewer__image {
+      max-width: calc(100vw - 24px);
+    }
+
+    .image-viewer__nav {
+      width: 36px;
+      height: 36px;
+    }
+
+    .image-viewer__nav.is-prev {
+      left: 6px;
+    }
+
+    .image-viewer__nav.is-next {
+      right: 6px;
+    }
+  }
+
+  @media (max-width: 360px) {
+    .image-viewer__zoom {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  import { onUiLocaleChange, tCurrent } from '@/i18n/client';
+
+  type ViewerImage = {
+    source: HTMLImageElement;
+    alt: string;
+    caption: string;
+  };
+
+  type PointerState = {
+    x: number;
+    y: number;
+  };
+
+  type GestureState = {
+    mode: 'single' | 'pinch';
+    startX: number;
+    startY: number;
+    startPanX: number;
+    startPanY: number;
+    startScale: number;
+    startDistance: number;
+    startMidX: number;
+    startMidY: number;
+    pointerType: string;
+    moved: boolean;
+  };
+
+  const viewer = document.querySelector<HTMLDialogElement>('[data-image-viewer]');
+  if (!viewer) throw new Error('Image viewer dialog is missing.');
+
+  const viewerImage = viewer.querySelector<HTMLImageElement>('[data-viewer-image]');
+  const stage = viewer.querySelector<HTMLElement>('[data-viewer-stage]');
+  const counter = viewer.querySelector<HTMLElement>('[data-viewer-counter]');
+  const caption = viewer.querySelector<HTMLElement>('[data-viewer-caption]');
+  const zoomOutput = viewer.querySelector<HTMLOutputElement>('[data-viewer-zoom]');
+  const zoomOutButton = viewer.querySelector<HTMLButtonElement>('[data-viewer-zoom-out]');
+  const zoomInButton = viewer.querySelector<HTMLButtonElement>('[data-viewer-zoom-in]');
+  const resetButton = viewer.querySelector<HTMLButtonElement>('[data-viewer-reset]');
+  const closeButton = viewer.querySelector<HTMLButtonElement>('[data-viewer-close]');
+  const previousButton = viewer.querySelector<HTMLButtonElement>('[data-viewer-previous]');
+  const nextButton = viewer.querySelector<HTMLButtonElement>('[data-viewer-next]');
+
+  if (
+    !viewerImage ||
+    !stage ||
+    !counter ||
+    !caption ||
+    !zoomOutput ||
+    !zoomOutButton ||
+    !zoomInButton ||
+    !resetButton ||
+    !closeButton ||
+    !previousButton ||
+    !nextButton
+  ) {
+    throw new Error('Image viewer controls are incomplete.');
+  }
+
+  const getCaption = (image: HTMLImageElement) => {
+    const paragraph = image.closest('p');
+    if (paragraph && paragraph.children.length === 1 && paragraph.firstElementChild === image) {
+      const next = paragraph.nextElementSibling;
+      if (next instanceof HTMLParagraphElement && !next.querySelector('img')) {
+        const text = next.textContent?.replace(/\s+/g, ' ').trim();
+        if (text) return text;
+      }
+    }
+
+    const figureCaption = image.closest('figure')?.querySelector('figcaption');
+    return figureCaption?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
+  };
+
+  const viewerImages: ViewerImage[] = [
+    ...document.querySelectorAll<HTMLImageElement>('.markdown-body img, .article-cover img'),
+  ]
+    .filter((image) => !image.closest('a'))
+    .map((source) => ({
+      source,
+      alt: source.alt.trim(),
+      caption: getCaption(source),
+    }));
+
+  if (viewerImages.length === 0) {
+    viewer.remove();
+  } else {
+    const MIN_SCALE = 1;
+    const MAX_SCALE = 4;
+    const ZOOM_STEP = 0.5;
+    const hasMultiple = viewerImages.length > 1;
+    const activePointers = new Map<number, PointerState>();
+    const imageFallback = () => tCurrent('imageViewer.imageFallback');
+
+    let currentIndex = 0;
+    let scale = 1;
+    let panX = 0;
+    let panY = 0;
+    let gesture: GestureState | null = null;
+    let suppressTap = false;
+
+    previousButton.hidden = !hasMultiple;
+    nextButton.hidden = !hasMultiple;
+    stage.classList.toggle('has-multiple', hasMultiple);
+
+    const imageTitle = (image: ViewerImage) => image.caption || image.alt || imageFallback();
+
+    const updateThumbnailLabels = () => {
+      viewerImages.forEach((item) => {
+        item.source.setAttribute(
+          'aria-label',
+          tCurrent('article.viewImage', { title: imageTitle(item) }),
+        );
+      });
+    };
+
+    const clampPan = () => {
+      if (scale <= 1.001) {
+        panX = 0;
+        panY = 0;
+        return;
+      }
+
+      const maxX = Math.max(0, (viewerImage.offsetWidth * scale - stage.clientWidth) / 2);
+      const maxY = Math.max(0, (viewerImage.offsetHeight * scale - stage.clientHeight) / 2);
+      panX = Math.min(maxX, Math.max(-maxX, panX));
+      panY = Math.min(maxY, Math.max(-maxY, panY));
+    };
+
+    const updateZoomControls = () => {
+      zoomOutput.textContent = `${Math.round(scale * 100)}%`;
+      zoomOutButton.disabled = scale <= MIN_SCALE + 0.001;
+      zoomInButton.disabled = scale >= MAX_SCALE - 0.001;
+      resetButton.disabled =
+        scale <= MIN_SCALE + 0.001 && Math.abs(panX) < 0.5 && Math.abs(panY) < 0.5;
+      stage.classList.toggle('is-zoomed', scale > MIN_SCALE + 0.001);
+    };
+
+    const applyTransform = () => {
+      viewerImage.style.transform = `translate3d(${panX}px, ${panY}px, 0) scale(${scale})`;
+      updateZoomControls();
+    };
+
+    const resetZoom = () => {
+      scale = MIN_SCALE;
+      panX = 0;
+      panY = 0;
+      stage.classList.remove('is-dragging');
+      applyTransform();
+    };
+
+    const setZoom = (nextScale: number) => {
+      const clamped = Math.min(MAX_SCALE, Math.max(MIN_SCALE, nextScale));
+      if (Math.abs(clamped - scale) < 0.001) return;
+
+      const ratio = clamped / scale;
+      panX *= ratio;
+      panY *= ratio;
+      scale = clamped;
+      clampPan();
+      applyTransform();
+    };
+
+    const showImage = (index: number) => {
+      currentIndex = (index + viewerImages.length) % viewerImages.length;
+      const item = viewerImages[currentIndex]!;
+      const source = item.source.currentSrc || item.source.src;
+      const captionText = item.caption || item.alt;
+
+      viewerImage.src = source;
+      viewerImage.alt = item.alt || item.caption || imageFallback();
+      caption.textContent = captionText;
+      caption.title = captionText;
+      caption.hidden = !captionText;
+      counter.textContent = `${String(currentIndex + 1).padStart(2, '0')} / ${String(
+        viewerImages.length,
+      ).padStart(2, '0')}`;
+      resetZoom();
+    };
+
+    const openViewer = (index: number) => {
+      showImage(index);
+      if (!viewer.open) {
+        viewer.showModal();
+        document.documentElement.classList.add('image-viewer-open');
+      }
+      window.requestAnimationFrame(() => viewer.focus({ preventScroll: true }));
+    };
+
+    const closeViewer = () => {
+      if (viewer.open) viewer.close();
+    };
+
+    const navigate = (step: number) => {
+      if (!hasMultiple) return;
+      showImage(currentIndex + step);
+    };
+
+    viewerImages.forEach((item, index) => {
+      item.source.dataset.imageZoomable = '';
+      item.source.tabIndex = 0;
+      item.source.setAttribute('role', 'button');
+      item.source.setAttribute('aria-haspopup', 'dialog');
+      item.source.addEventListener('click', () => openViewer(index));
+      item.source.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          openViewer(index);
+        }
+      });
+    });
+    updateThumbnailLabels();
+
+    zoomOutButton.addEventListener('click', () => setZoom(scale - ZOOM_STEP));
+    zoomInButton.addEventListener('click', () => setZoom(scale + ZOOM_STEP));
+    resetButton.addEventListener('click', resetZoom);
+    closeButton.addEventListener('click', closeViewer);
+    previousButton.addEventListener('click', () => navigate(-1));
+    nextButton.addEventListener('click', () => navigate(1));
+
+    stage.addEventListener('click', (event) => {
+      if (event.target === stage) closeViewer();
+    });
+
+    stage.addEventListener(
+      'wheel',
+      (event) => {
+        event.preventDefault();
+        setZoom(scale + (event.deltaY < 0 ? 0.25 : -0.25));
+      },
+      { passive: false },
+    );
+
+    const stageCenter = () => {
+      const bounds = stage.getBoundingClientRect();
+      return { x: bounds.left + bounds.width / 2, y: bounds.top + bounds.height / 2 };
+    };
+
+    const distanceBetween = (first: PointerState, second: PointerState) =>
+      Math.hypot(first.x - second.x, first.y - second.y);
+
+    viewerImage.addEventListener('dragstart', (event) => event.preventDefault());
+    viewerImage.addEventListener('load', () => {
+      clampPan();
+      applyTransform();
+    });
+
+    viewerImage.addEventListener('pointerdown', (event) => {
+      if (event.pointerType === 'mouse' && event.button !== 0) return;
+      activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      viewerImage.setPointerCapture(event.pointerId);
+      suppressTap = false;
+
+      if (activePointers.size === 1) {
+        gesture = {
+          mode: 'single',
+          startX: event.clientX,
+          startY: event.clientY,
+          startPanX: panX,
+          startPanY: panY,
+          startScale: scale,
+          startDistance: 0,
+          startMidX: event.clientX,
+          startMidY: event.clientY,
+          pointerType: event.pointerType,
+          moved: false,
+        };
+      } else if (activePointers.size === 2) {
+        const [first, second] = [...activePointers.values()] as [PointerState, PointerState];
+        gesture = {
+          mode: 'pinch',
+          startX: 0,
+          startY: 0,
+          startPanX: panX,
+          startPanY: panY,
+          startScale: scale,
+          startDistance: Math.max(1, distanceBetween(first, second)),
+          startMidX: (first.x + second.x) / 2,
+          startMidY: (first.y + second.y) / 2,
+          pointerType: 'touch',
+          moved: true,
+        };
+        suppressTap = true;
+        stage.classList.add('is-dragging');
+      }
+    });
+
+    viewerImage.addEventListener('pointermove', (event) => {
+      if (!activePointers.has(event.pointerId) || !gesture) return;
+      activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+
+      if (gesture.mode === 'pinch' && activePointers.size >= 2) {
+        const [first, second] = [...activePointers.values()] as [PointerState, PointerState];
+        const nextScale = Math.min(
+          MAX_SCALE,
+          Math.max(
+            MIN_SCALE,
+            gesture.startScale *
+              (Math.max(1, distanceBetween(first, second)) / gesture.startDistance),
+          ),
+        );
+        const midpointX = (first.x + second.x) / 2;
+        const midpointY = (first.y + second.y) / 2;
+        const center = stageCenter();
+        const ratio = nextScale / gesture.startScale;
+        panX = midpointX - center.x - (gesture.startMidX - center.x - gesture.startPanX) * ratio;
+        panY = midpointY - center.y - (gesture.startMidY - center.y - gesture.startPanY) * ratio;
+        scale = nextScale;
+        clampPan();
+        applyTransform();
+        return;
+      }
+
+      if (gesture.mode === 'single' && gesture.startScale > MIN_SCALE + 0.001) {
+        const deltaX = event.clientX - gesture.startX;
+        const deltaY = event.clientY - gesture.startY;
+        if (Math.abs(deltaX) > 3 || Math.abs(deltaY) > 3) {
+          gesture.moved = true;
+          stage.classList.add('is-dragging');
+        }
+        panX = gesture.startPanX + deltaX;
+        panY = gesture.startPanY + deltaY;
+        clampPan();
+        applyTransform();
+      }
+    });
+
+    const finishPointer = (event: PointerEvent) => {
+      if (!activePointers.has(event.pointerId)) return;
+      activePointers.delete(event.pointerId);
+
+      if (activePointers.size > 0) {
+        if (gesture?.mode === 'pinch') suppressTap = true;
+        return;
+      }
+
+      stage.classList.remove('is-dragging');
+      const currentGesture = gesture;
+      gesture = null;
+
+      if (!currentGesture || suppressTap || event.type === 'pointercancel') {
+        suppressTap = false;
+        return;
+      }
+
+      const deltaX = event.clientX - currentGesture.startX;
+      const deltaY = event.clientY - currentGesture.startY;
+
+      if (currentGesture.startScale > MIN_SCALE + 0.001) {
+        if (!currentGesture.moved) resetZoom();
+        return;
+      }
+
+      if (
+        currentGesture.pointerType === 'touch' &&
+        Math.abs(deltaX) > 48 &&
+        Math.abs(deltaX) > Math.abs(deltaY) * 1.2
+      ) {
+        navigate(deltaX < 0 ? 1 : -1);
+        return;
+      }
+
+      if (!currentGesture.moved && Math.abs(deltaX) < 6 && Math.abs(deltaY) < 6) {
+        setZoom(2);
+      }
+    };
+
+    viewerImage.addEventListener('pointerup', finishPointer);
+    viewerImage.addEventListener('pointercancel', finishPointer);
+
+    viewer.addEventListener('keydown', (event) => {
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        navigate(-1);
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        navigate(1);
+      } else if (event.key === '+' || event.key === '=') {
+        event.preventDefault();
+        setZoom(scale + ZOOM_STEP);
+      } else if (event.key === '-') {
+        event.preventDefault();
+        setZoom(scale - ZOOM_STEP);
+      } else if (event.key === '0') {
+        event.preventDefault();
+        resetZoom();
+      } else if (event.key === 'Home' && hasMultiple) {
+        event.preventDefault();
+        showImage(0);
+      } else if (event.key === 'End' && hasMultiple) {
+        event.preventDefault();
+        showImage(viewerImages.length - 1);
+      } else if (
+        (event.key === ' ' || event.key === 'Enter') &&
+        (event.target === viewer || event.target === viewerImage || event.target === stage)
+      ) {
+        event.preventDefault();
+        if (scale > MIN_SCALE + 0.001) resetZoom();
+        else setZoom(2);
+      }
+    });
+
+    viewer.addEventListener('close', () => {
+      document.documentElement.classList.remove('image-viewer-open');
+      activePointers.clear();
+      gesture = null;
+      suppressTap = false;
+      resetZoom();
+    });
+
+    onUiLocaleChange(() => {
+      updateThumbnailLabels();
+      const current = viewerImages[currentIndex];
+      if (current && !current.alt && !current.caption) {
+        viewerImage.alt = imageFallback();
+      }
+    });
+  }
+</script>

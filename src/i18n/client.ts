@@ -1,22 +1,34 @@
 import type { MessageKey, MessageParams } from './messages';
-import { translate, type UiLocale } from './translate';
+import { resolveUiLocaleFromLanguages, translate, type UiLocale } from './translate';
 
 export const UI_LOCALE_STORAGE_KEY = 'light-blog:ui-locale';
 
 const isUiLocale = (value: string | null | undefined): value is UiLocale =>
   value === 'zh-CN' || value === 'en';
 
+export function getStoredUiLocale(): UiLocale | null {
+  try {
+    const stored = window.localStorage.getItem(UI_LOCALE_STORAGE_KEY);
+    return isUiLocale(stored) ? stored : null;
+  } catch {
+    return null;
+  }
+}
+
+export function detectEnvironmentLocale(): UiLocale {
+  if (typeof navigator === 'undefined') return 'zh-CN';
+  const languages =
+    navigator.languages && navigator.languages.length > 0
+      ? navigator.languages
+      : [navigator.language];
+  return resolveUiLocaleFromLanguages(languages);
+}
+
 export function getUiLocale(): UiLocale {
   const current = document.documentElement.dataset.uiLocale;
   if (isUiLocale(current)) return current;
 
-  try {
-    const stored = window.localStorage.getItem(UI_LOCALE_STORAGE_KEY);
-    if (isUiLocale(stored)) return stored;
-  } catch {
-    // localStorage may be unavailable in privacy mode.
-  }
-  return 'zh-CN';
+  return getStoredUiLocale() ?? detectEnvironmentLocale();
 }
 
 export function tCurrent(key: MessageKey, params?: MessageParams): string {
@@ -86,7 +98,7 @@ export function applyUiTranslations(root: ParentNode = document): void {
     );
   });
 
-  document.querySelectorAll<HTMLButtonElement>('[data-ui-locale]').forEach((button) => {
+  document.querySelectorAll<HTMLButtonElement>('button[data-ui-locale]').forEach((button) => {
     const active = button.dataset.uiLocale === locale;
     button.setAttribute('aria-pressed', String(active));
     button.setAttribute(

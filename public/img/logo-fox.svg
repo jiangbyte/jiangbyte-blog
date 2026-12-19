@@ -1,14 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" role="img" aria-labelledby="title desc">
-  <title id="title">狐栈记侧身白狐标志</title>
-  <desc id="desc">透明背景上的几何侧身白狐，带卷尾、尖耳和红色围巾。</desc>
+  <title id="title">狐栈记抽象狐字标志</title>
+  <desc id="desc">黑色圆角印章内的抽象狐字，白色几何笔画配中国红收笔。</desc>
 
-  <path d="M36 57C25 67 9 62 9 48c0-8 6-14 15-14-8 8-7 18 4 19 3 1 5 2 8 4Z" fill="#FFFFFF" stroke="#51484C" stroke-linejoin="round" stroke-width="3"/>
-  <path d="M39 45c-8 5-11 16-5 25h29c5-10 1-20-10-25Z" fill="#FFFFFF" stroke="#51484C" stroke-linejoin="round" stroke-width="3"/>
+  <rect width="80" height="80" rx="18" fill="#111417"/>
 
-  <path d="M45 46 45 23l9 10 6-22 8 20c7 2 11 6 13 11l-13 6c-3 6-10 8-16 5l-7-7Z" fill="#FFFFFF" stroke="#51484C" stroke-linejoin="round" stroke-width="3"/>
-  <path d="m58 17 2 10-5-3 3-7Z" fill="#D62D3B"/>
+  <g fill="none" stroke="#FFFFFF" stroke-linecap="square" stroke-linejoin="miter">
+    <path d="M25 21 13.5 34" stroke-width="6.5"/>
+    <path d="M27.5 23c.5 13-1.5 28.5-10.5 40" stroke-width="7.5"/>
+    <path d="M25 41 14.5 52" stroke-width="6"/>
 
-  <path d="M45 45c7 5 16 6 27 1l-2 7c-9 5-18 5-27 1Z" fill="#D62D3B"/>
-  <circle cx="62" cy="37" r="1.6" fill="#51484C"/>
-  <circle cx="77" cy="41" r="2" fill="#51484C"/>
+    <path d="M36 25c10 1.5 21-1 31-5.5l3 4" stroke-width="6.5"/>
+    <path d="M38.5 27c2 12-1 25-8 37" stroke-width="7"/>
+    <path d="M50 27v31l-6 4" stroke-width="6.5"/>
+    <path d="m50 46 7 13" stroke-width="5.5"/>
+  </g>
+
+  <path d="M59.5 23c0 11 2 23 7 33l3.5 5" fill="none" stroke="#C9232D" stroke-width="8" stroke-linecap="square" stroke-linejoin="miter"/>
 </svg>

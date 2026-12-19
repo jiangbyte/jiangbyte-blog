@@ -2,42 +2,323 @@
 interface Props {
   title: string;
   category: string;
+  compact?: boolean;
   class?: string;
 }
 
-const { title, category, class: className } = Astro.props;
+const { title, category, compact = false, class: className } = Astro.props;
+const RED = '#c9232d';
+const INK = '#111417';
+const WHITE = '#ffffff';
+const PAPER = '#f7f6f2';
+
 const hash = [...`${title}${category}`].reduce(
   (value, character) => Math.imul(value ^ character.codePointAt(0)!, 16777619) >>> 0,
   2166136261,
 );
-const variant = hash % 6;
-const rotation = (hash % 11) - 5;
-const accentX = 390 + (hash % 170);
-const accentY = 70 + ((hash >>> 4) % 110);
-const radius = 72 + ((hash >>> 8) % 55);
-const segments = title
-  .split(/[：:，,；;]/)
-  .map((segment) => segment.replace(/\s+/g, ' ').trim())
-  .filter(Boolean);
-const titleLines =
-  segments.length > 1
-    ? segments.slice(0, 2).map((segment) => [...segment].slice(0, 12).join(''))
-    : [[...title.replace(/\s+/g, ' ').trim()].slice(0, 18).join('')];
-const longestLine = Math.max(...titleLines.map((line) => [...line].length));
-const titleSize =
-  titleLines.length > 1
-    ? longestLine > 9
-      ? 32
-      : 38
-    : longestLine > 14
-      ? 28
-      : longestLine > 10
-        ? 33
-        : 39;
-const titleX = variant === 3 ? 248 : variant === 4 ? 54 : 48;
-const titleY = variant === 2 ? 278 : variant === 3 ? 262 : variant === 4 ? 278 : 266;
-const titleLineHeight = Math.round(titleSize * 1.28);
-const patternId = `cover-grid-${hash}`;
+const variant = hash % 8;
+const issue = String((hash % 97) + 1).padStart(2, '0');
+
+const closers = new Set([...'，。！？；：、）》】」』,.!?;:)]}']);
+const openers = new Set([...'（《【「『([{']);
+const cjkPattern = /[\u2e80-\u9fff\uf900-\ufaff\ufe30-\ufe4f\uff00-\uff60\uffe0-\uffe6]/u;
+const cjkPunctuation = new Set([...'，。！？；：、（）《【「『」』》】']);
+
+const measureCharacter = (character: string) => {
+  if (/\s/u.test(character)) return 0.3;
+  if (cjkPunctuation.has(character)) return 0.58;
+  if (cjkPattern.test(character)) return 1;
+  if (/[ilI1.,:;'|!]/u.test(character)) return 0.36;
+  if (/[MW@#%&]/u.test(character)) return 0.88;
+  if (/[A-Z]/u.test(character)) return 0.7;
+  if (/[a-z]/u.test(character)) return 0.56;
+  if (/[0-9]/u.test(character)) return 0.6;
+  return 0.48;
+};
+
+const measureText = (value: string) =>
+  [...value].reduce((total, character) => total + measureCharacter(character), 0);
+
+type TitleChunk = {
+  text: string;
+  units: number;
+};
+
+type WrapSolution = {
+  cost: number;
+  breaks: number[];
+};
+
+const normalizedTitle = title.replace(/\s+/g, ' ').trim();
+const titlePieces = normalizedTitle.match(/[A-Za-z0-9][A-Za-z0-9+#._-]*|\s+|./gu) ?? [
+  normalizedTitle,
+];
+const titleChunks: TitleChunk[] = [];
+let pendingPrefix = '';
+
+for (const piece of titlePieces) {
+  if (/^\s+$/u.test(piece)) {
+    const previous = titleChunks.at(-1);
+    if (previous && !previous.text.endsWith(' ')) {
+      previous.text += ' ';
+      previous.units += measureCharacter(' ');
+    }
+    continue;
+  }
+
+  if (openers.has(piece)) {
+    pendingPrefix += piece;
+    continue;
+  }
+
+  if (closers.has(piece) && titleChunks.length > 0 && !pendingPrefix) {
+    const previous = titleChunks.at(-1)!;
+    previous.text += piece;
+    previous.units += measureCharacter(piece);
+    continue;
+  }
+
+  const text = `${pendingPrefix}${piece}`;
+  pendingPrefix = '';
+  titleChunks.push({ text, units: measureText(text) });
+}
+
+if (pendingPrefix) {
+  const previous = titleChunks.at(-1);
+  if (previous) {
+    previous.text += pendingPrefix;
+    previous.units += measureText(pendingPrefix);
+  } else {
+    titleChunks.push({ text: pendingPrefix, units: measureText(pendingPrefix) });
+  }
+}
+
+function chunksToText(start: number, end: number) {
+  return titleChunks
+    .slice(start, end)
+    .map((chunk) => chunk.text)
+    .join('')
+    .trim();
+}
+
+const strongBreakPattern = /[，。！？；：,.!?;:]$/u;
+const hasStrongBreak = titleChunks.some((chunk) => strongBreakPattern.test(chunk.text.trimEnd()));
+
+const wrapAtSize = (
+  fontSize: number,
+  maxWidth: number,
+  maxLines: number,
+  requireStrongBreak = false,
+) => {
+  if (titleChunks.length === 0) return [normalizedTitle];
+
+  const maxUnits = maxWidth / fontSize;
+  if (titleChunks.some((chunk) => chunk.units > maxUnits)) return null;
+
+  let greedyLines = 1;
+  let lineUnits = 0;
+  for (const chunk of titleChunks) {
+    if (lineUnits > 0 && lineUnits + chunk.units > maxUnits) {
+      greedyLines += 1;
+      lineUnits = chunk.units;
+    } else {
+      lineUnits += chunk.units;
+    }
+  }
+
+  if (greedyLines > maxLines) return null;
+  if (greedyLines === 1) return [chunksToText(0, titleChunks.length)];
+
+  const totalUnits = titleChunks.reduce((total, chunk) => total + chunk.units, 0);
+  const idealUnits = totalUnits / greedyLines;
+  const memo = new Map<string, WrapSolution | null>();
+
+  const solve = (start: number, linesLeft: number): WrapSolution | null => {
+    if (linesLeft === 0) {
+      return start === titleChunks.length ? { cost: 0, breaks: [] } : null;
+    }
+
+    const key = `${start}:${linesLeft}`;
+    if (memo.has(key)) return memo.get(key) ?? null;
+
+    let best: WrapSolution | null = null;
+    let currentUnits = 0;
+
+    for (let end = start + 1; end <= titleChunks.length; end += 1) {
+      const currentChunk = titleChunks[end - 1]!;
+      currentUnits += currentChunk.units;
+      if (currentUnits > maxUnits + 0.001) break;
+
+      const remainingChunks = titleChunks.length - end;
+      if (remainingChunks < linesLeft - 1) break;
+      if (linesLeft === 1 && end !== titleChunks.length) continue;
+      if (linesLeft > 1 && end === titleChunks.length) continue;
+
+      const rest = solve(end, linesLeft - 1);
+      if (!rest) continue;
+
+      let cost = rest.cost + (currentUnits - idealUnits) ** 2;
+      if (linesLeft > 1) {
+        const breakText = currentChunk.text;
+        if (/[，。！？；：,.!?;:]$/u.test(breakText.trimEnd())) cost -= 40;
+        else if (/、$/u.test(breakText.trimEnd())) cost -= 0.45;
+        else if (/\s$/u.test(breakText)) cost -= 0.15;
+      }
+
+      if (!best || cost < best.cost) {
+        best = { cost, breaks: [end, ...rest.breaks] };
+      }
+    }
+
+    memo.set(key, best);
+    return best;
+  };
+
+  const solution = solve(0, greedyLines);
+  if (!solution) return null;
+  if (
+    requireStrongBreak &&
+    hasStrongBreak &&
+    !solution.breaks.some((breakIndex) =>
+      strongBreakPattern.test(titleChunks[breakIndex - 1]!.text.trimEnd()),
+    )
+  ) {
+    return null;
+  }
+
+  const lines: string[] = [];
+  let start = 0;
+  for (const end of solution.breaks) {
+    lines.push(chunksToText(start, end));
+    start = end;
+  }
+  return lines.filter(Boolean);
+};
+
+let titleFontSize = 24;
+let titleLines = [normalizedTitle];
+let resolved = false;
+
+if (hasStrongBreak) {
+  for (const candidate of [44, 40, 36, 34, 32]) {
+    const lines = wrapAtSize(candidate, 556, 2, true);
+    if (lines) {
+      titleFontSize = candidate;
+      titleLines = lines;
+      resolved = true;
+      break;
+    }
+  }
+}
+
+if (!resolved) {
+  for (const candidate of [44, 40, 36, 32, 29, 26]) {
+    const lines = wrapAtSize(candidate, 556, 2);
+    if (lines) {
+      titleFontSize = candidate;
+      titleLines = lines;
+      resolved = true;
+      break;
+    }
+  }
+}
+
+if (!resolved) {
+  for (const candidate of [38, 34, 30, 27, 24, 21]) {
+    const lines = wrapAtSize(candidate, 556, 3);
+    if (lines) {
+      titleFontSize = candidate;
+      titleLines = lines;
+      resolved = true;
+      break;
+    }
+  }
+}
+
+const titleLineHeight = Math.round(titleFontSize * 1.23);
+const titleBottom = 353;
+const titleFirstY = titleBottom - (titleLines.length - 1) * titleLineHeight;
+const titleRuleY = Math.max(76, titleFirstY - titleFontSize - 14);
+
+const categoryLabel =
+  [...category.trim()].length > 16
+    ? `${[...category.trim()].slice(0, 15).join('')}…`
+    : category.trim();
+const coverKicker = compact ? '专题' : categoryLabel;
+const categoryUnits = measureText(categoryLabel);
+let compactCategorySize = 76;
+while (compactCategorySize > 34 && categoryUnits * compactCategorySize > 548) {
+  compactCategorySize -= 2;
+}
+
+// Universal geometric pool: never matched against category or title keywords.
+const genericMotifs = ['orbit', 'cells', 'stack', 'frame', 'columns', 'arc', 'blocks'] as const;
+const motif = genericMotifs[Math.floor(hash / 8) % genericMotifs.length]!;
+
+const palettes = [
+  {
+    background: INK,
+    foreground: WHITE,
+    motifForeground: INK,
+    motifAccent: RED,
+    motifCutout: WHITE,
+  },
+  {
+    background: PAPER,
+    foreground: INK,
+    motifForeground: INK,
+    motifAccent: RED,
+    motifCutout: WHITE,
+  },
+  {
+    background: PAPER,
+    foreground: INK,
+    motifForeground: WHITE,
+    motifAccent: INK,
+    motifCutout: RED,
+  },
+  {
+    background: PAPER,
+    foreground: INK,
+    motifForeground: WHITE,
+    motifAccent: INK,
+    motifCutout: RED,
+  },
+  {
+    background: INK,
+    foreground: WHITE,
+    motifForeground: INK,
+    motifAccent: RED,
+    motifCutout: WHITE,
+  },
+  {
+    background: RED,
+    foreground: WHITE,
+    motifForeground: INK,
+    motifAccent: RED,
+    motifCutout: WHITE,
+  },
+  {
+    background: INK,
+    foreground: WHITE,
+    motifForeground: WHITE,
+    motifAccent: RED,
+    motifCutout: INK,
+  },
+  {
+    background: PAPER,
+    foreground: INK,
+    motifForeground: WHITE,
+    motifAccent: RED,
+    motifCutout: INK,
+  },
+];
+const palette = palettes[variant]!;
+const { background, foreground, motifForeground, motifAccent, motifCutout } = palette;
+const metaAccent = background === RED ? INK : RED;
+const ruleColor = background === RED ? WHITE : RED;
+const motifX = 480;
+const motifY = 128;
 ---
 
 <svg
@@ -48,25 +329,24 @@ const patternId = `cover-grid-${hash}`;
   role="img"
   aria-label={`${title}的自动生成封面`}
 >
-  <defs>
-    <pattern id={patternId} width="28" height="28" patternUnits="userSpaceOnUse">
-      <path d="M28 0H0V28" fill="none" stroke="#fff" stroke-opacity=".06"></path>
-    </pattern>
-  </defs>
-  <rect width="640" height="400" fill="#111417"></rect>
-  <rect width="640" height="400" fill={`url(#${patternId})`}></rect>
+  <rect width="640" height="400" fill={background}></rect>
 
   {
     variant === 0 && (
       <>
-        <path d="M390 0h250v400H220Z" fill="#c9232d" />
-        <circle cx={accentX} cy={accentY} r={radius} fill="#fff" fill-opacity=".92" />
-        <path
-          d="M-20 310C150 250 240 202 360 240s170 80 310 44"
+        <rect width="190" height="8" fill={RED} />
+        <rect x="594" width="10" height="400" fill={RED} />
+        <circle
+          cx="480"
+          cy="128"
+          r="116"
           fill="none"
-          stroke="#fff"
-          stroke-width="5"
+          stroke={WHITE}
+          stroke-opacity=".18"
+          stroke-width="2"
         />
+        <circle cx="480" cy="128" r="104" fill={WHITE} />
+        <path d="M40 82h76" fill="none" stroke={WHITE} stroke-opacity=".42" stroke-width="2" />
       </>
     )
   }
@@ -74,25 +354,20 @@ const patternId = `cover-grid-${hash}`;
   {
     variant === 1 && (
       <>
-        <circle
-          cx={accentX}
-          cy={accentY + 105}
-          r={radius + 58}
+        <circle cx="606" cy="38" r="102" fill={RED} />
+        <rect
+          x="346"
+          y="54"
+          width="244"
+          height="176"
           fill="none"
-          stroke="#c9232d"
-          stroke-width="18"
-        />
-        <circle
-          cx={accentX}
-          cy={accentY + 105}
-          r={radius - 6}
-          fill="none"
-          stroke="#fff"
-          stroke-opacity=".58"
+          stroke={INK}
+          stroke-opacity=".2"
           stroke-width="2"
         />
-        <path d="M408 42 584 326" stroke="#fff" stroke-opacity=".7" stroke-width="3" />
-        <rect x="48" y="46" width="74" height="8" fill="#c9232d" />
+        <rect x="358" y="42" width="244" height="176" fill={WHITE} stroke={INK} stroke-width="3" />
+        <rect width="170" height="8" y="392" fill={RED} />
+        <path d="M40 82h74" fill="none" stroke={INK} stroke-opacity=".45" stroke-width="2" />
       </>
     )
   }
@@ -100,17 +375,20 @@ const patternId = `cover-grid-${hash}`;
   {
     variant === 2 && (
       <>
-        <g transform={`rotate(${rotation} 405 194)`}>
-          <rect x="337" y="57" width="260" height="286" fill="#d7dbde" />
-          <rect x="320" y="42" width="260" height="286" fill="#fff" />
-          <circle cx="530" cy="86" r="12" fill="#c9232d" />
-          <path
-            d="M362 126h132M362 162h172M362 198h144M362 252h182"
-            stroke="#111417"
-            stroke-width="7"
-          />
-          <path d="M362 282h94" stroke="#c9232d" stroke-width="7" />
-        </g>
+        <rect width="640" height="10" fill={INK} />
+        <circle
+          cx="480"
+          cy="128"
+          r="114"
+          fill="none"
+          stroke={INK}
+          stroke-width="2"
+          stroke-opacity=".18"
+        />
+        <circle cx="480" cy="128" r="100" fill={RED} />
+        <rect x="40" y="82" width="38" height="38" fill={INK} />
+        <circle cx="59" cy="101" r="9" fill={RED} />
+        <rect x="568" y="224" width="72" height="12" fill={RED} />
       </>
     )
   }
@@ -118,32 +396,21 @@ const patternId = `cover-grid-${hash}`;
   {
     variant === 3 && (
       <>
-        <rect x="514" y="0" width="126" height="400" fill="#c9232d" />
-        <circle
-          cx="112"
-          cy="112"
-          r={radius * 0.72}
+        <rect
+          x="346"
+          y="54"
+          width="244"
+          height="176"
           fill="none"
-          stroke="#fff"
-          stroke-opacity=".8"
-          stroke-width="3"
-        />
-        <circle
-          cx="112"
-          cy="112"
-          r={radius * 0.42}
-          fill="none"
-          stroke="#fff"
-          stroke-opacity=".45"
+          stroke={INK}
+          stroke-opacity=".22"
           stroke-width="2"
         />
-        <path
-          d="M0 320C142 218 278 220 431 305"
-          fill="none"
-          stroke="#fff"
-          stroke-opacity=".75"
-          stroke-width="5"
-        />
+        <rect x="358" y="42" width="244" height="176" fill={RED} />
+        <path d="M40 82h76" fill="none" stroke={RED} stroke-width="7" />
+        <circle cx="50" cy="136" r="10" fill={INK} />
+        <circle cx="80" cy="136" r="10" fill="none" stroke={INK} stroke-width="2" />
+        <circle cx="110" cy="136" r="10" fill={RED} />
       </>
     )
   }
@@ -151,13 +418,13 @@ const patternId = `cover-grid-${hash}`;
   {
     variant === 4 && (
       <>
-        <path d="M0 238C142 198 240 245 381 189s192-91 259-38v249H0Z" fill="#c9232d" />
-        <g fill="#fff" fill-opacity=".72">
-          {Array.from({ length: 14 }, (_, index) => (
-            <circle cx={382 + (index % 7) * 28} cy={76 + Math.floor(index / 7) * 28} r="4" />
-          ))}
-        </g>
-        <path d="M54 72h174M54 102h116" stroke="#fff" stroke-width="5" stroke-opacity=".72" />
+        <rect x="358" y="42" width="244" height="176" rx="7" fill={WHITE} />
+        <path d="M358 70h244" fill="none" stroke={INK} stroke-opacity=".16" stroke-width="1.5" />
+        <circle cx="378" cy="56" r="4" fill={RED} />
+        <circle cx="392" cy="56" r="4" fill={INK} fill-opacity=".36" />
+        <circle cx="406" cy="56" r="4" fill={INK} fill-opacity=".18" />
+        <rect x="602" y="42" width="14" height="44" fill={RED} />
+        <path d="M40 82h76" fill="none" stroke={WHITE} stroke-opacity=".42" stroke-width="2" />
       </>
     )
   }
@@ -165,38 +432,336 @@ const patternId = `cover-grid-${hash}`;
   {
     variant === 5 && (
       <>
-        <path
-          d={`M${accentX - 90} 400A${radius + 96} ${radius + 96} 0 0 1 ${accentX + radius + 100} 400Z`}
-          fill="#c9232d"
-        />
-        <path
-          d={`M${accentX - 150} 190A${radius + 80} ${radius + 80} 0 0 1 ${accentX + radius + 80} 190`}
-          fill="none"
-          stroke="#fff"
-          stroke-width="3"
-          stroke-opacity=".72"
-        />
-        <rect x="48" y="62" width="96" height="10" fill="#c9232d" />
+        <rect x="602" width="38" height="66" fill={INK} />
+        <circle cx="621" cy="33" r="7" fill={WHITE} />
+        <rect x="380" y="32" width="200" height="6" fill={INK} />
+        <rect x="358" y="42" width="244" height="176" fill={WHITE} />
+        <circle cx="60" cy="102" r="18" fill="none" stroke={WHITE} stroke-width="3" />
+        <circle cx="60" cy="102" r="6" fill={WHITE} />
       </>
     )
   }
 
-  <text x="32" y="46" fill="#d8dcdf" font-family="sans-serif" font-size="16" letter-spacing="2">
-    {category}
-  </text>
-  <rect x={titleX} y={titleY - titleSize - 18} width="54" height="6" fill="#c9232d"></rect>
   {
-    titleLines.map((line, index) => (
-      <text
-        x={titleX}
-        y={titleY + index * titleLineHeight}
-        fill="#fff"
-        font-family="serif"
-        font-size={titleSize}
-        font-weight="600"
-      >
-        {line}
-      </text>
-    ))
+    variant === 6 && (
+      <>
+        <circle
+          cx="480"
+          cy="128"
+          r="112"
+          fill="none"
+          stroke={WHITE}
+          stroke-opacity=".14"
+          stroke-width="2"
+        />
+        <circle cx="480" cy="128" r="96" fill="none" stroke={RED} stroke-width="5" />
+        <rect x="590" y="26" width="26" height="26" fill={RED} />
+        <path
+          d="M40 82h72M40 94h46"
+          fill="none"
+          stroke={WHITE}
+          stroke-opacity=".28"
+          stroke-width="2"
+        />
+      </>
+    )
+  }
+
+  {
+    variant === 7 && (
+      <>
+        <circle cx="608" cy="34" r="94" fill={RED} />
+        <rect
+          x="344"
+          y="54"
+          width="244"
+          height="176"
+          fill="none"
+          stroke={INK}
+          stroke-opacity=".2"
+          stroke-width="2"
+        />
+        <rect x="358" y="42" width="244" height="176" fill={INK} />
+        <path d="M40 82h76" fill="none" stroke={INK} stroke-opacity=".42" stroke-width="2" />
+        <circle cx="60" cy="132" r="15" fill="none" stroke={INK} stroke-width="3" />
+      </>
+    )
+  }
+
+  <rect x="40" y="31" width="11" height="15" fill={metaAccent}></rect>
+  <text
+    x="61"
+    y="45"
+    fill={foreground}
+    fill-opacity=".86"
+    class="auto-cover__meta"
+    font-size="15"
+    font-weight="600"
+    letter-spacing="1.4"
+    data-i18n={compact ? 'cover.feature' : undefined}
+  >
+    {coverKicker}
+  </text>
+  <text
+    x="582"
+    y="45"
+    fill={foreground}
+    fill-opacity=".64"
+    class="auto-cover__meta"
+    font-size="13"
+    font-weight="600"
+    letter-spacing="1.2"
+    text-anchor="end"
+  >
+    NO.{issue}
+  </text>
+  <path d="M40 58h84" fill="none" stroke={foreground} stroke-opacity=".2" stroke-width="1.5"></path>
+
+  <g
+    transform={`translate(${motifX} ${motifY})`}
+    fill="none"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  >
+    {
+      motif === 'orbit' && (
+        <>
+          <circle
+            cx="-6"
+            cy="0"
+            r="66"
+            stroke={motifForeground}
+            stroke-opacity=".72"
+            stroke-width="3"
+          />
+          <circle cx="-6" cy="0" r="42" fill={motifForeground} stroke="none" />
+          <circle cx="-6" cy="0" r="18" fill={motifCutout} stroke="none" />
+          <circle cx="58" cy="-54" r="12" fill={motifAccent} stroke="none" />
+          <path d="M-80 52h38M-61 33v38" stroke={motifAccent} stroke-width="3" />
+        </>
+      )
+    }
+
+    {
+      motif === 'frame' && (
+        <>
+          <rect
+            x="-58"
+            y="-58"
+            width="116"
+            height="116"
+            rx="12"
+            fill={motifForeground}
+            stroke="none"
+          />
+          <rect x="-36" y="-36" width="72" height="72" rx="3" fill={motifAccent} stroke="none" />
+          <circle cx="0" cy="0" r="16" fill={motifCutout} stroke="none" />
+          <rect x="68" y="-58" width="24" height="6" fill={motifAccent} stroke="none" />
+          <rect x="68" y="-40" width="16" height="6" fill={motifForeground} stroke="none" />
+          <rect
+            x="68"
+            y="-22"
+            width="28"
+            height="6"
+            fill={motifForeground}
+            fill-opacity=".4"
+            stroke="none"
+          />
+          <path d="M-98 44h24M-86 32v24" stroke={motifAccent} stroke-width="3" />
+        </>
+      )
+    }
+
+    {
+      motif === 'cells' && (
+        <>
+          <circle
+            cx="-3"
+            cy="5"
+            r="72"
+            stroke={motifForeground}
+            stroke-opacity=".22"
+            stroke-width="2"
+          />
+          <path
+            d="M-100-38h200"
+            stroke={motifForeground}
+            stroke-opacity=".38"
+            stroke-width="2"
+            stroke-dasharray="4 7"
+          />
+          <rect
+            x="-100"
+            y="-18"
+            width="34"
+            height="50"
+            fill="none"
+            stroke={motifForeground}
+            stroke-width="3"
+          />
+          <rect x="-60" y="-18" width="34" height="50" fill={motifForeground} stroke="none" />
+          <rect x="-20" y="-18" width="34" height="50" fill={motifAccent} stroke="none" />
+          <rect
+            x="20"
+            y="-18"
+            width="34"
+            height="50"
+            fill="none"
+            stroke={motifForeground}
+            stroke-width="3"
+          />
+          <rect
+            x="60"
+            y="-18"
+            width="34"
+            height="50"
+            fill={motifForeground}
+            fill-opacity=".24"
+            stroke="none"
+          />
+          <path d="M-3-48v16M-3 43v16M-100 51h200" stroke={motifAccent} stroke-width="3" />
+          <path d="M-100 45v12M100 45v12" stroke={motifAccent} stroke-width="3" />
+        </>
+      )
+    }
+
+    {
+      motif === 'stack' && (
+        <>
+          <path d="M-108-56v112" stroke={motifForeground} stroke-opacity=".3" stroke-width="2" />
+          <rect
+            x="-86"
+            y="-64"
+            width="176"
+            height="34"
+            rx="17"
+            fill={motifForeground}
+            stroke="none"
+          />
+          <rect
+            x="-86"
+            y="-16"
+            width="176"
+            height="34"
+            rx="17"
+            fill="none"
+            stroke={motifForeground}
+            stroke-width="3"
+          />
+          <rect x="-86" y="32" width="176" height="34" rx="17" fill={motifAccent} stroke="none" />
+          <circle cx="-64" cy="-47" r="4" fill={motifCutout} stroke="none" />
+          <circle cx="-64" cy="1" r="4" fill={motifForeground} stroke="none" />
+          <circle cx="-64" cy="49" r="4" fill={motifCutout} stroke="none" />
+          <circle cx="65" cy="-47" r="4" fill={motifAccent} stroke="none" />
+        </>
+      )
+    }
+
+    {
+      motif === 'columns' && (
+        <>
+          <rect
+            x="-100"
+            y="-64"
+            width="200"
+            height="128"
+            rx="8"
+            stroke={motifForeground}
+            stroke-width="3"
+          />
+          <path d="M-100-34h200" stroke={motifForeground} stroke-width="3" />
+          <circle cx="-80" cy="-49" r="4" fill={motifAccent} stroke="none" />
+          <circle cx="-62" cy="-49" r="4" fill={motifForeground} fill-opacity=".48" stroke="none" />
+          <circle cx="-44" cy="-49" r="4" fill={motifForeground} fill-opacity=".22" stroke="none" />
+          <rect x="-62" y="-14" width="28" height="60" fill={motifForeground} stroke="none" />
+          <rect x="-17" y="-14" width="28" height="60" fill={motifAccent} stroke="none" />
+          <rect
+            x="28"
+            y="-14"
+            width="28"
+            height="60"
+            fill={motifForeground}
+            fill-opacity=".26"
+            stroke="none"
+          />
+          <path d="M-82 28h164" stroke={motifForeground} stroke-opacity=".24" stroke-width="2" />
+        </>
+      )
+    }
+
+    {
+      motif === 'arc' && (
+        <>
+          <circle cx="-22" cy="4" r="58" fill={motifForeground} stroke="none" />
+          <circle cx="-22" cy="4" r="30" fill={motifCutout} stroke="none" />
+          <path d="M28 58A74 74 0 0 1 100-8" stroke={motifAccent} stroke-width="8" />
+          <rect x="38" y="-64" width="44" height="44" fill={motifAccent} stroke="none" />
+          <path d="M-100-48h36M-82-66v36" stroke={motifForeground} stroke-width="3" />
+        </>
+      )
+    }
+
+    {
+      motif === 'blocks' && (
+        <>
+          <circle cx="-46" cy="-12" r="52" fill={motifForeground} stroke="none" />
+          <circle cx="-46" cy="-12" r="17" fill={motifCutout} stroke="none" />
+          <rect
+            x="12"
+            y="-66"
+            width="68"
+            height="68"
+            transform="rotate(12 46 -32)"
+            fill={motifAccent}
+            stroke="none"
+          />
+          <rect
+            x="18"
+            y="18"
+            width="82"
+            height="46"
+            fill={motifForeground}
+            fill-opacity=".18"
+            stroke={motifForeground}
+            stroke-width="3"
+          />
+          <path d="M-104 56h64" stroke={motifAccent} stroke-width="6" />
+        </>
+      )
+    }
+  </g>
+
+  {
+    compact ? (
+      <>
+        <rect x="40" y="238" width="64" height="8" fill={ruleColor} />
+        <text
+          x="40"
+          y="330"
+          fill={foreground}
+          class="auto-cover__compact-title"
+          font-size={compactCategorySize}
+          font-weight="700"
+        >
+          {categoryLabel}
+        </text>
+      </>
+    ) : (
+      <>
+        <rect x="40" y={titleRuleY} width="58" height="7" fill={ruleColor} />
+        {titleLines.map((line, index) => (
+          <text
+            x="40"
+            y={titleFirstY + index * titleLineHeight}
+            fill={foreground}
+            class="auto-cover__title"
+            font-size={titleFontSize}
+            font-weight="700"
+          >
+            {line}
+          </text>
+        ))}
+      </>
+    )
   }
 </svg>

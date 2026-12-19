@@ -35,6 +35,19 @@
 | ESLint / Prettier | 代码检查和格式统一             |
 | pnpm              | 依赖与锁文件管理               |
 
+## 字体与许可
+
+站点打包使用的字体均允许商业使用和随静态站点再分发：
+
+| 字体           | 用途       | 许可证  |
+| -------------- | ---------- | ------- |
+| Source Serif 4 | 西文期刊体 | OFL-1.1 |
+| Noto Serif SC  | 中文宋体   | OFL-1.1 |
+| JetBrains Mono | 代码等宽体 | OFL-1.1 |
+| KaTeX fonts    | 数学公式   | MIT     |
+
+完整版权声明与许可证文本位于 `public/licenses/fonts.html`，并随构建产物部署、从页脚提供入口；纯文本副本保留在 `public/licenses/fonts.txt`。新增或替换字体时，应确认许可允许网页嵌入、商业使用和再分发，并同步保留版权与许可声明。
+
 ## 快速开始
 
 需要 Node.js LTS 和 pnpm。

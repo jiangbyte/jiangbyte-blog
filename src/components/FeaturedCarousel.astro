@@ -38,6 +38,9 @@ const { posts } = Astro.props;
             aria-hidden={index !== 0 ? 'true' : 'false'}
             inert={index !== 0}
           >
+            <span class="feature-slide__index" aria-hidden="true">
+              {String(index + 1).padStart(2, '0')}
+            </span>
             <div class="feature-slide__copy">
               <p class="feature-slide__label">
                 {post.data.featured && (
@@ -77,7 +80,7 @@ const { posts } = Astro.props;
               {post.data.cover ? (
                 <img src={post.data.cover} alt="" />
               ) : (
-                <AutoCover title={post.data.title} category={post.data.category} />
+                <AutoCover title={post.data.title} category={post.data.category} compact />
               )}
             </div>
           </article>

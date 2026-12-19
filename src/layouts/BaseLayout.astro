@@ -61,13 +61,33 @@ const englishMessagesJson = JSON.stringify(enMessages).replace(/</g, '\\u003c');
     <meta name="theme-color" content="#ffffff" />
     <link rel="icon" type="image/svg+xml" href={site.logo.favicon} />
     <script is:inline>
-      try {
-        if (window.localStorage.getItem('light-blog:ui-locale') === 'en') {
+      (() => {
+        const storageKey = 'light-blog:ui-locale';
+        let stored = null;
+        try {
+          stored = window.localStorage.getItem(storageKey);
+        } catch {
+          // Fall back to the browser environment when storage is unavailable.
+        }
+
+        let locale = stored === 'zh-CN' || stored === 'en' ? stored : null;
+        if (!locale) {
+          const languages = Array.from(
+            navigator.languages && navigator.languages.length
+              ? navigator.languages
+              : [navigator.language || ''],
+          );
+          const supported = languages.find((language) => /^(?:zh|en)(?:[-_]|$)/i.test(language));
+          const preferred = supported || languages[0] || 'en';
+          locale = /^zh(?:[-_]|$)/i.test(preferred) ? 'zh-CN' : 'en';
+        }
+
+        document.documentElement.lang = locale;
+        document.documentElement.dataset.uiLocale = locale;
+        if (locale === 'en') {
           document.documentElement.dataset.localePending = 'en';
         }
-      } catch {
-        // Keep the default Chinese UI when storage is unavailable.
-      }
+      })();
     </script>
     <title
       data-i18n-title-key={titleKey}
@@ -243,33 +263,41 @@ const englishMessagesJson = JSON.stringify(enMessages).replace(/</g, '\\u003c');
         <footer class="site-footer">
           <div class="site-footer__inner">
             <p>{site.footer.copyright}</p>
-            {
-              (site.footer.icp.number || site.footer.police.number) && (
-                <nav aria-label="站点备案信息" data-i18n-aria-label="footer.legalAria">
-                  {site.footer.icp.number && (
-                    <a
-                      href={site.footer.icp.href || undefined}
-                      target={site.footer.icp.href ? '_blank' : undefined}
-                      rel={site.footer.icp.href ? 'noopener noreferrer' : undefined}
-                    >
-                      {site.footer.icp.number}
-                    </a>
-                  )}
-                  {site.footer.police.number && (
-                    <a
-                      href={site.footer.police.href || undefined}
-                      target={site.footer.police.href ? '_blank' : undefined}
-                      rel={site.footer.police.href ? 'noopener noreferrer' : undefined}
-                    >
-                      {site.footer.police.icon && (
-                        <img src={site.footer.police.icon} alt="" width="14" height="14" />
-                      )}
-                      {site.footer.police.number}
-                    </a>
-                  )}
-                </nav>
-              )
-            }
+            <nav aria-label="站点信息" data-i18n-aria-label="footer.legalAria">
+              {
+                site.footer.icp.number && (
+                  <a
+                    href={site.footer.icp.href || undefined}
+                    target={site.footer.icp.href ? '_blank' : undefined}
+                    rel={site.footer.icp.href ? 'noopener noreferrer' : undefined}
+                  >
+                    {site.footer.icp.number}
+                  </a>
+                )
+              }
+              {
+                site.footer.police.number && (
+                  <a
+                    href={site.footer.police.href || undefined}
+                    target={site.footer.police.href ? '_blank' : undefined}
+                    rel={site.footer.police.href ? 'noopener noreferrer' : undefined}
+                  >
+                    {site.footer.police.icon && (
+                      <img src={site.footer.police.icon} alt="" width="14" height="14" />
+                    )}
+                    {site.footer.police.number}
+                  </a>
+                )
+              }
+              <a
+                href="/licenses/fonts.html"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-i18n="footer.fontLicense"
+              >
+                字体许可
+              </a>
+            </nav>
           </div>
         </footer>
       </div>
@@ -277,9 +305,11 @@ const englishMessagesJson = JSON.stringify(enMessages).replace(/</g, '\\u003c');
 
     <script is:inline define:vars={{ englishMessagesJson }}>
       (() => {
+        if (document.documentElement.dataset.uiLocale !== 'en') {
+          document.documentElement.removeAttribute('data-locale-pending');
+          return;
+        }
         try {
-          if (window.localStorage.getItem('light-blog:ui-locale') !== 'en') return;
-
           const messages = JSON.parse(englishMessagesJson);
           const parseValues = (element, attribute) => {
             const read = (name) => {
@@ -321,7 +351,7 @@ const englishMessagesJson = JSON.stringify(enMessages).replace(/</g, '\\u003c');
               translate(element.dataset.i18nTitle, parseValues(element, 'data-i18n-values')),
             );
           });
-          document.querySelectorAll('[data-ui-locale]').forEach((button) => {
+          document.querySelectorAll('button[data-ui-locale]').forEach((button) => {
             const active = button.dataset.uiLocale === 'en';
             button.setAttribute('aria-pressed', String(active));
             button.setAttribute('aria-label', translate(active ? 'locale.en' : 'locale.zh'));
@@ -346,7 +376,14 @@ const englishMessagesJson = JSON.stringify(enMessages).replace(/</g, '\\u003c');
     </script>
 
     <script>
-      import { applyUiTranslations, onUiLocaleChange, setUiLocale, tCurrent } from '@/i18n/client';
+      import {
+        applyUiTranslations,
+        detectEnvironmentLocale,
+        getStoredUiLocale,
+        onUiLocaleChange,
+        setUiLocale,
+        tCurrent,
+      } from '@/i18n/client';
       import type { UiLocale } from '@/i18n/translate';
 
       interface SearchSuggestion {
@@ -378,7 +415,9 @@ const englishMessagesJson = JSON.stringify(enMessages).replace(/</g, '\\u003c');
       const mobileSearchClose = document.querySelector<HTMLButtonElement>(
         '[data-mobile-search-close]',
       );
-      const localeButtons = [...document.querySelectorAll<HTMLButtonElement>('[data-ui-locale]')];
+      const localeButtons = [
+        ...document.querySelectorAll<HTMLButtonElement>('button[data-ui-locale]'),
+      ];
       const searchItems =
         indexElement?.textContent && indexElement.textContent.trim()
           ? (JSON.parse(indexElement.textContent) as SearchSuggestion[])
@@ -604,6 +643,14 @@ const englishMessagesJson = JSON.stringify(enMessages).replace(/</g, '\\u003c');
             setUiLocale(locale as UiLocale);
           }
         });
+      });
+
+      window.addEventListener('languagechange', () => {
+        if (getStoredUiLocale()) return;
+        const nextLocale = detectEnvironmentLocale();
+        if (document.documentElement.dataset.uiLocale === nextLocale) return;
+        document.documentElement.dataset.uiLocale = nextLocale;
+        applyUiTranslations();
       });
 
       onUiLocaleChange(() => {

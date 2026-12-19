@@ -136,7 +136,13 @@ const carouselPosts = await getCarouselPosts();
       <aside class="home-rail" aria-label="侧栏信息" data-i18n-aria-label="home.sidebar">
         <section class="rail-card profile-card">
           <div class="profile-card__brand" aria-hidden="true">
-            {site.logo.image ? <img src={site.logo.image} alt="" /> : site.logo.text}
+            {
+              site.author.avatarImage ? (
+                <img src={site.author.avatarImage} alt="" />
+              ) : (
+                site.author.avatarText
+              )
+            }
           </div>
           <div>
             <h2>{site.author.name}</h2>

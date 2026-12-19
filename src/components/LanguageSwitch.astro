@@ -8,10 +8,24 @@ import IconPark from './IconPark.astro';
   data-i18n-aria-label="locale.switch"
   aria-label="界面语言"
 >
-  <button type="button" data-ui-locale="zh-CN" aria-pressed="true" aria-label="切换为中文界面">
+  <button
+    type="button"
+    data-ui-locale="zh-CN"
+    aria-pressed="true"
+    aria-label="切换为中文界面"
+    title="切换为中文界面"
+    data-i18n-title="locale.zh"
+  >
     <IconPark name="translate" />
   </button>
-  <button type="button" data-ui-locale="en" aria-pressed="false" aria-label="Switch to English UI">
+  <button
+    type="button"
+    data-ui-locale="en"
+    aria-pressed="false"
+    aria-label="Switch to English UI"
+    title="Switch to English UI"
+    data-i18n-title="locale.en"
+  >
     <IconPark name="english" />
   </button>
 </div>

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { translate } from './translate.ts';
+import { resolveUiLocaleFromLanguages, translate } from './translate.ts';
 
 test('renders Chinese interface messages with parameters', () => {
   assert.equal(
@@ -26,4 +26,14 @@ test('renders English interface messages with parameters', () => {
 
 test('leaves unknown placeholders untouched', () => {
   assert.equal(translate('en', 'home.headingSearch', {}), 'Search: {query}');
+});
+
+test('resolves the interface locale from browser language preferences', () => {
+  assert.equal(resolveUiLocaleFromLanguages(['zh-CN']), 'zh-CN');
+  assert.equal(resolveUiLocaleFromLanguages(['zh-Hant-TW']), 'zh-CN');
+  assert.equal(resolveUiLocaleFromLanguages(['en-US']), 'en');
+  assert.equal(resolveUiLocaleFromLanguages(['en-GB', 'zh-CN']), 'en');
+  assert.equal(resolveUiLocaleFromLanguages(['fr-FR', 'zh-CN']), 'zh-CN');
+  assert.equal(resolveUiLocaleFromLanguages(['ja-JP']), 'en');
+  assert.equal(resolveUiLocaleFromLanguages([], 'zh-CN'), 'zh-CN');
 });
