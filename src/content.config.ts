@@ -26,6 +26,7 @@ const pages = defineCollection({
   schema: z.object({
     title: z.string().min(1),
     description: z.string().min(1),
+    resume: z.boolean().default(false),
   }),
 });
 

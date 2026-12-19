@@ -3543,6 +3543,50 @@ body.toc-open .back-to-top {
   line-height: 1.35;
 }
 
+.about-body h2,
+.about-body h3 {
+  counter-increment: none;
+}
+
+.about-body h2 {
+  counter-reset: none;
+}
+
+.about-body h2::before,
+.about-body h3::before {
+  content: none;
+}
+
+.resume-body {
+  counter-reset: none;
+  line-height: 1.85;
+}
+
+.resume-body p,
+.resume-body blockquote p,
+.resume-body li p {
+  text-indent: 0;
+}
+
+.resume-body h2 {
+  margin-top: 2.4rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--line);
+  counter-increment: none;
+  counter-reset: none;
+}
+
+.resume-body h2::before,
+.resume-body h3::before {
+  content: none;
+}
+
+.resume-body h3 {
+  margin-top: 1.35rem;
+  font-size: 1.05rem;
+  counter-increment: none;
+}
+
 @media (max-width: 1120px) {
   .site-frame {
     grid-template-columns: 184px minmax(0, 1fr);

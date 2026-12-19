@@ -3,6 +3,7 @@ import 'katex/dist/katex.min.css';
 import '../styles/global.css';
 import HeaderMenu from '@/components/HeaderMenu.astro';
 import IconPark from '@/components/IconPark.astro';
+import EntryChoice from '@/components/EntryChoice.astro';
 import LanguageSwitch from '@/components/LanguageSwitch.astro';
 import { site } from '@/config/site';
 import { enMessages, type MessageKey, type MessageParams } from '@/i18n/messages';
@@ -148,6 +149,10 @@ const englishMessagesJson = JSON.stringify(enMessages).replace(/</g, '\\u003c');
           >
             <IconPark name="tag-one" class="side-nav__icon" />
             <span data-i18n="nav.tags">标签</span>
+          </a>
+          <a href="/resume/" aria-current={pathname === '/resume/' ? 'page' : undefined}>
+            <IconPark name="id-card" class="side-nav__icon" />
+            <span data-i18n="nav.resume">简历</span>
           </a>
           <a href="/about/" aria-current={pathname === '/about/' ? 'page' : undefined}>
             <IconPark name="user" class="side-nav__icon" />
@@ -314,6 +319,8 @@ const englishMessagesJson = JSON.stringify(enMessages).replace(/</g, '\\u003c');
     >
       <IconPark name="up" />
     </button>
+
+    <EntryChoice />
 
     <script is:inline define:vars={{ englishMessagesJson }}>
       (() => {

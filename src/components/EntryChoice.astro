@@ -1,0 +1,379 @@
+---
+import { site } from '@/config/site';
+import IconPark from './IconPark.astro';
+---
+
+<dialog
+  class="entry-gate"
+  data-entry-gate
+  tabindex="-1"
+  aria-labelledby="entry-gate-title"
+  aria-describedby="entry-gate-description"
+>
+  <div class="entry-gate__inner">
+    <button
+      class="entry-gate__close"
+      type="button"
+      aria-label="关闭"
+      title="关闭"
+      data-i18n-aria-label="entryGate.close"
+      data-i18n-title="entryGate.close"
+      data-entry-close
+    >
+      <IconPark name="close" />
+    </button>
+
+    <header class="entry-gate__header">
+      <img class="entry-gate__mark" src={site.logo.image} alt="" width="44" height="44" />
+      <div>
+        <p class="entry-gate__eyebrow" data-i18n="entryGate.eyebrow">欢迎来到狐栈记</p>
+        <h2 id="entry-gate-title" data-i18n="entryGate.title">选择你的入口</h2>
+      </div>
+    </header>
+
+    <p
+      class="entry-gate__description"
+      id="entry-gate-description"
+      data-i18n="entryGate.description"
+    >
+      查看个人简历，或进入技术博客。
+    </p>
+
+    <div class="entry-gate__actions">
+      <button class="entry-gate__option is-blog" type="button" data-entry-choice="blog">
+        <span class="entry-gate__option-title" data-i18n="entryGate.blog">进入博客</span>
+        <span class="entry-gate__option-text" data-i18n="entryGate.blogText">
+          阅读最新文章与工程笔记
+        </span>
+        <span class="entry-gate__arrow" aria-hidden="true">→</span>
+      </button>
+
+      <a class="entry-gate__option is-resume" href="/resume/" data-entry-choice="resume">
+        <span class="entry-gate__option-title" data-i18n="entryGate.resume">查看简历</span>
+        <span class="entry-gate__option-text" data-i18n="entryGate.resumeText">
+          查看个人经历、技术栈与联系方式
+        </span>
+        <span class="entry-gate__arrow" aria-hidden="true">→</span>
+      </a>
+    </div>
+  </div>
+</dialog>
+
+<style>
+  :global(html.entry-gate-open),
+  :global(html.entry-gate-open body) {
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
+  .entry-gate {
+    width: min(calc(100vw - 32px), 580px);
+    max-width: none;
+    margin: auto;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: 12px;
+    background: var(--white);
+    color: var(--ink);
+    box-shadow: 0 28px 90px rgb(0 0 0 / 34%);
+  }
+
+  .entry-gate::backdrop {
+    background: rgb(11 13 15 / 78%);
+  }
+
+  .entry-gate:focus {
+    outline: 0;
+  }
+
+  .entry-gate__inner {
+    position: relative;
+    padding: 28px;
+  }
+
+  .entry-gate__header {
+    display: flex;
+    padding-right: 40px;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .entry-gate__mark {
+    display: block;
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+    border-radius: 10px;
+  }
+
+  .entry-gate__close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    display: grid;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #747b81;
+    cursor: pointer;
+    transition:
+      color 150ms ease,
+      background 150ms ease;
+  }
+
+  .entry-gate__close:hover {
+    background: var(--surface);
+    color: var(--red);
+  }
+
+  .entry-gate__close:focus-visible {
+    outline: 2px solid var(--red);
+    outline-offset: 2px;
+  }
+
+  :global(.entry-gate__close .iconpark-icon) {
+    width: 14px;
+    height: 14px;
+  }
+
+  .entry-gate__eyebrow {
+    margin: 0 0 2px;
+    color: var(--red);
+    font-family: var(--journal);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+  }
+
+  .entry-gate h2 {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: 1.65rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .entry-gate__description {
+    margin: 18px 0 20px;
+    color: #5b6268;
+    font-size: 0.95rem;
+    line-height: 1.75;
+  }
+
+  .entry-gate__actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .entry-gate__option {
+    position: relative;
+    display: grid;
+    min-height: 132px;
+    padding: 18px 18px 16px;
+    align-content: start;
+    gap: 7px;
+    border: 0;
+    border-radius: 6px;
+    color: var(--white);
+    cursor: pointer;
+    font: inherit;
+    text-align: left;
+    text-decoration: none;
+    transition:
+      background 150ms ease,
+      transform 150ms ease;
+  }
+
+  .entry-gate__option.is-blog {
+    background: var(--ink);
+  }
+
+  .entry-gate__option.is-blog:hover {
+    background: #242a2f;
+  }
+
+  .entry-gate__option.is-resume {
+    background: var(--red);
+  }
+
+  .entry-gate__option.is-resume:hover {
+    background: var(--red-dark);
+  }
+
+  .entry-gate__option:hover {
+    transform: translateY(-2px);
+  }
+
+  .entry-gate__option:focus-visible {
+    outline: 2px solid var(--white);
+    outline-offset: -4px;
+  }
+
+  .entry-gate__option-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  .entry-gate__option-text {
+    color: rgb(255 255 255 / 74%);
+    font-size: 0.76rem;
+    line-height: 1.6;
+  }
+
+  .entry-gate__arrow {
+    position: absolute;
+    right: 18px;
+    bottom: 14px;
+    font-size: 1.15rem;
+    line-height: 1;
+    transition: transform 150ms ease;
+  }
+
+  .entry-gate__option:hover .entry-gate__arrow {
+    transform: translateX(3px);
+  }
+
+  @media (max-width: 560px) {
+    .entry-gate {
+      width: calc(100vw - 24px);
+    }
+
+    .entry-gate__inner {
+      padding: 22px 20px;
+    }
+
+    .entry-gate__header {
+      flex-direction: column;
+      padding: 4px 24px 0;
+      gap: 10px;
+      text-align: center;
+    }
+
+    .entry-gate h2 {
+      font-size: 1.45rem;
+    }
+
+    .entry-gate__actions {
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .entry-gate__option {
+      min-height: 106px;
+    }
+  }
+</style>
+
+<script>
+  const ENTRY_CHOICE_STORAGE_KEY = 'light-blog:entry-choice';
+  const ENTRY_CHOICE_TTL = 24 * 60 * 60 * 1000;
+
+  type EntryChoice = 'blog' | 'resume';
+
+  interface EntryChoiceState {
+    choice: EntryChoice;
+    expiresAt: number;
+  }
+
+  const gate = document.querySelector<HTMLDialogElement>('[data-entry-gate]');
+  const blogButton = gate?.querySelector<HTMLButtonElement>('[data-entry-choice="blog"]');
+  const resumeLink = gate?.querySelector<HTMLAnchorElement>('[data-entry-choice="resume"]');
+  const closeButton = gate?.querySelector<HTMLButtonElement>('[data-entry-close]');
+
+  if (gate && blogButton && resumeLink && closeButton) {
+    const documentElement = document.documentElement;
+
+    const readChoice = (): EntryChoiceState | null => {
+      try {
+        const raw = window.localStorage.getItem(ENTRY_CHOICE_STORAGE_KEY);
+        if (!raw) return null;
+
+        const parsed = JSON.parse(raw) as Partial<EntryChoiceState>;
+        if (
+          (parsed.choice === 'blog' || parsed.choice === 'resume') &&
+          typeof parsed.expiresAt === 'number' &&
+          parsed.expiresAt > Date.now()
+        ) {
+          return { choice: parsed.choice, expiresAt: parsed.expiresAt };
+        }
+
+        window.localStorage.removeItem(ENTRY_CHOICE_STORAGE_KEY);
+      } catch {
+        // Storage may be unavailable in privacy mode.
+      }
+      return null;
+    };
+
+    const saveChoice = (choice: EntryChoice) => {
+      const state: EntryChoiceState = {
+        choice,
+        expiresAt: Date.now() + ENTRY_CHOICE_TTL,
+      };
+      try {
+        window.localStorage.setItem(ENTRY_CHOICE_STORAGE_KEY, JSON.stringify(state));
+      } catch {
+        // The selection still works for the current page when storage is unavailable.
+      }
+    };
+
+    const closeGate = () => {
+      documentElement.classList.remove('entry-gate-open');
+      if (gate.open) gate.close();
+    };
+
+    const dismissGate = () => {
+      closeGate();
+    };
+
+    const openGate = () => {
+      if (gate.open) return;
+      gate.showModal();
+      documentElement.classList.add('entry-gate-open');
+      window.getSelection()?.removeAllRanges();
+      gate.focus({ preventScroll: true });
+    };
+
+    const syncGate = () => {
+      if (readChoice()) {
+        closeGate();
+      } else {
+        openGate();
+      }
+    };
+
+    gate.addEventListener('cancel', (event) => {
+      event.preventDefault();
+      dismissGate();
+    });
+
+    gate.addEventListener('close', () => {
+      documentElement.classList.remove('entry-gate-open');
+    });
+
+    blogButton.addEventListener('click', () => {
+      saveChoice('blog');
+      closeGate();
+    });
+
+    closeButton.addEventListener('click', dismissGate);
+
+    resumeLink.addEventListener('click', (event) => {
+      saveChoice('resume');
+      closeGate();
+
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      window.location.assign(resumeLink.href);
+    });
+
+    window.addEventListener('pageshow', syncGate);
+    syncGate();
+  }
+</script>

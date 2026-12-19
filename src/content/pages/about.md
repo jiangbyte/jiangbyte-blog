@@ -18,10 +18,10 @@ description: 狐栈记是 Charlie 的个人技术博客，介绍站点栏目、�
 | 站点 | 说明 |
 |------|------|
 | [项目](https://products.jiangbyte.cn) | 开源与个人产品文档门户 |
-| [简历](https://resume.jiangbyte.cn) | 个人经历与技术栈（人的关于） |
+| [简历](/resume/) | 个人简介、技术栈与项目经历 |
 
 ### 关于作者
 
-个人介绍、经历与联系方式见 [简历站](https://resume.jiangbyte.cn)。
+个人介绍、经历与联系方式见 [简历](/resume/)。
 
 代码托管：[jiangbyte](https://github.com/jiangbyte) · 组织 [jiangfolio](https://github.com/jiangfolio)（个人名下组织，非公司主体）。

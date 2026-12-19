@@ -209,14 +209,17 @@ Markdown 文件。
 
 ## 独立页面
 
-关于页内容位于：
+独立页面内容位于：
 
 ```text
 src/content/pages/about.md
+src/content/pages/resume.md
 ```
 
-页面路由只负责读取内容、设置元信息并套用站点布局。修改关于页时直接编辑该 Markdown
-文件即可。
+页面路由只负责读取内容、设置元信息并套用站点布局。`resume.md` 在 frontmatter 中使用
+`resume: true` 标记为简历页，简历页不显示章节序号和段落首行缩进。修改页面内容时直接
+编辑对应的 Markdown 文件即可；Markdown 渲染链保留原生 HTML，可按需在文件中自行嵌入
+HTML 片段。
 
 ## 站点配置
 

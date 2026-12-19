@@ -1,0 +1,22 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getEntry, render } from 'astro:content';
+
+const page = await getEntry('pages', 'resume');
+
+if (!page || !page.data.resume) {
+  throw new Error('未找到 src/content/pages/resume.md，或未设置 resume: true。');
+}
+
+const { Content } = await render(page);
+---
+
+<BaseLayout title={page.data.title} titleKey="nav.resume" description={page.data.description}>
+  <div class="page-container about-page resume-page">
+    <article class="about-paper resume-paper">
+      <div class="markdown-body resume-body">
+        <Content />
+      </div>
+    </article>
+  </div>
+</BaseLayout>
