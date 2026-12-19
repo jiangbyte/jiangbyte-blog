@@ -139,23 +139,17 @@ resume: true
 
     .resume-body .resume-exp-head {
       margin-top: 1.35rem;
-      flex-wrap: wrap;
-      gap: 0.25rem 0.75rem;
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 0.2rem;
     }
 
-    .resume-body .resume-exp-title {
-      flex: 0 0 auto;
-    }
-
+    .resume-body .resume-exp-title,
+    .resume-body .resume-exp-role,
     .resume-body .resume-exp-date {
+      width: 100%;
       flex: 0 0 auto;
-      margin-left: auto;
-    }
-
-    .resume-body .resume-exp-role {
-      flex: 1 0 100%;
-      font-size: 0.86rem;
-      order: 3;
+      text-align: left;
     }
 
     .resume-body .resume-header {

@@ -23,6 +23,7 @@ const { title, description, titleKey, titleValues } = Astro.props;
 const displayTitle = titleKey ? translate(site.locale as UiLocale, titleKey, titleValues) : title;
 const pageTitle = displayTitle === site.name ? displayTitle : `${displayTitle} · ${site.name}`;
 const pathname = Astro.url.pathname;
+const showEntryChoice = pathname === '/';
 const posts = await getPublishedPosts();
 const searchIndex = [
   ...posts.map((post) => ({
@@ -320,7 +321,7 @@ const englishMessagesJson = JSON.stringify(enMessages).replace(/</g, '\\u003c');
       <IconPark name="up" />
     </button>
 
-    <EntryChoice />
+    {showEntryChoice && <EntryChoice />}
 
     <script is:inline define:vars={{ englishMessagesJson }}>
       (() => {
