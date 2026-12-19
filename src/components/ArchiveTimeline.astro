@@ -1,14 +1,16 @@
 ---
 import { site } from '@/config/site';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { postPath, readingTime, type DatedPost } from '@/lib/posts';
+import type { ArticleFeedEntry } from '@/lib/article-feed';
+import { postPath, readingTime } from '@/lib/posts';
 import { getPostDescription } from '@/lib/description';
 import { categoryPath, tagPath } from '@/lib/taxonomy';
+import { topicArticlePath, topicPath } from '@/lib/topics';
 import Pagination from './Pagination.astro';
 
 interface Props {
-  entries: DatedPost[];
-  allEntries: DatedPost[];
+  entries: ArticleFeedEntry[];
+  allEntries: ArticleFeedEntry[];
   currentPage: number;
   totalPages: number;
 }
@@ -23,6 +25,31 @@ interface HeatDay {
 }
 
 const { entries, allEntries, currentPage, totalPages } = Astro.props;
+const entryView = (entry: ArticleFeedEntry) => {
+  if (entry.kind === 'blog') {
+    return {
+      title: entry.title,
+      description: getPostDescription(entry.post),
+      href: postPath(entry.post),
+      label: entry.post.data.category,
+      labelHref: categoryPath(entry.post.data.category),
+      body: entry.post.body,
+      tags: entry.post.data.tags,
+      tagLinks: true,
+    };
+  }
+
+  return {
+    title: entry.article.title,
+    description: getPostDescription(entry.article.entry),
+    href: topicArticlePath(entry.article),
+    label: entry.article.topicName,
+    labelHref: topicPath(entry.article.topicSlug),
+    body: entry.article.entry.body,
+    tags: entry.article.entry.data.tags,
+    tagLinks: true,
+  };
+};
 const dateParts = (date: Date) =>
   Object.fromEntries(
     new Intl.DateTimeFormat('en-CA', {
@@ -134,7 +161,7 @@ const timelineGroups = entries.reduce<
     date: Date;
     weekday: string;
     weekdayEn: string;
-    entries: DatedPost[];
+    entries: ArticleFeedEntry[];
   }>
 >((groups, entry) => {
   const key = dateKey(entry.createdAt);
@@ -297,37 +324,41 @@ const activeDays = [...counts.values()].filter((count) => count > 0).length;
                     </small>
                   </header>
                   <div class="timeline-entries">
-                    {group.entries.map(({ post }) => (
-                      <article class="timeline-entry">
-                        <div>
-                          <a
-                            class="timeline-entry__category"
-                            href={categoryPath(post.data.category)}
-                          >
-                            {post.data.category}
-                          </a>
-                          <h3>
-                            <a href={postPath(post)}>{post.data.title}</a>
-                          </h3>
-                          <p>{getPostDescription(post)}</p>
-                        </div>
-                        <div class="timeline-entry__meta">
-                          <span
-                            data-i18n="article.readingTime"
-                            data-i18n-values={JSON.stringify({
-                              minutes: readingTime(post.body),
-                            })}
-                          >
-                            {readingTime(post.body)} 分钟阅读
-                          </span>
-                          <div class="tag-list">
-                            {post.data.tags.map((tag) => (
-                              <a href={tagPath(tag)}>{tag}</a>
-                            ))}
+                    {group.entries.map((entry) => {
+                      const view = entryView(entry);
+                      return (
+                        <article class="timeline-entry">
+                          <div>
+                            <a class="timeline-entry__category" href={view.labelHref}>
+                              {view.label}
+                            </a>
+                            <h3>
+                              <a href={view.href}>{view.title}</a>
+                            </h3>
+                            <p>{view.description}</p>
                           </div>
-                        </div>
-                      </article>
-                    ))}
+                          <div class="timeline-entry__meta">
+                            <span
+                              data-i18n="article.readingTime"
+                              data-i18n-values={JSON.stringify({
+                                minutes: readingTime(view.body),
+                              })}
+                            >
+                              {readingTime(view.body)} 分钟阅读
+                            </span>
+                            <div class="tag-list">
+                              {view.tags.map((tag) =>
+                                view.tagLinks ? (
+                                  <a href={tagPath(tag)}>{tag}</a>
+                                ) : (
+                                  <span>{tag}</span>
+                                ),
+                              )}
+                            </div>
+                          </div>
+                        </article>
+                      );
+                    })}
                   </div>
                 </section>
               ))

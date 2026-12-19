@@ -1,5 +1,6 @@
 ---
 import { postPath, readingTime, type Post } from '@/lib/posts';
+import { getContentTitle } from '@/lib/content-filename';
 import { getPostDescription } from '@/lib/description';
 import { categoryPath, tagPath } from '@/lib/taxonomy';
 import AutoCover from './AutoCover.astro';
@@ -9,9 +10,10 @@ interface Props {
 }
 
 const { post } = Astro.props;
+const title = getContentTitle(post);
 const category = post.data.category;
 const description = getPostDescription(post);
-const searchable = `${post.data.title} ${description} ${category} ${post.data.tags.join(' ')}`;
+const searchable = `${title} ${description} ${category} ${post.data.tags.join(' ')}`;
 ---
 
 <article
@@ -48,7 +50,7 @@ const searchable = `${post.data.title} ${description} ${category} ${post.data.ta
       </a>
     </div>
     <h3>
-      <a href={postPath(post)}>{post.data.title}</a>
+      <a href={postPath(post)}>{title}</a>
     </h3>
     <p class="feed-card__description">{description}</p>
     <div class="feed-card__meta">
@@ -68,7 +70,7 @@ const searchable = `${post.data.title} ${description} ${category} ${post.data.ta
       post.data.cover ? (
         <img src={post.data.cover} alt="" width="320" height="200" loading="lazy" />
       ) : (
-        <AutoCover title={post.data.title} category={category} />
+        <AutoCover title={title} category={category} />
       )
     }
   </a>

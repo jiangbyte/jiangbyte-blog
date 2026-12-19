@@ -1,17 +1,17 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import type { MessageKey, MessageParams } from '@/i18n/messages';
-import { postPath, type Post } from '@/lib/posts';
+import { articleEntryHref, type ArticleFeedEntry } from '@/lib/article-feed';
+import HomeFeedCard from './HomeFeedCard.astro';
 import Pagination from './Pagination.astro';
-import PostCard from './PostCard.astro';
 
 interface Props {
   heading: string;
   description: string;
   descriptionKey?: MessageKey;
   descriptionValues?: MessageParams;
-  posts: Post[];
-  recentPosts: Post[];
+  posts: ArticleFeedEntry[];
+  recentPosts: ArticleFeedEntry[];
   totalPosts: number;
   currentPage: number;
   totalPages: number;
@@ -96,7 +96,7 @@ const {
             </span>
           </div>
 
-          {posts.map((post) => <PostCard post={post} />)}
+          {posts.map((entry) => <HomeFeedCard entry={entry} />)}
         </section>
 
         <Pagination currentPage={currentPage} totalPages={totalPages} basePath={basePath} />
@@ -123,11 +123,11 @@ const {
           </div>
           <ol>
             {
-              recentPosts.map((post, index) => (
+              recentPosts.map((entry, index) => (
                 <li>
-                  <a href={postPath(post)}>
+                  <a href={articleEntryHref(entry)}>
                     <span>{String(index + 1).padStart(2, '0')}</span>
-                    <strong>{post.data.title}</strong>
+                    <strong>{entry.title}</strong>
                   </a>
                 </li>
               ))

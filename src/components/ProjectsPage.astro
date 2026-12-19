@@ -1,0 +1,142 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getPostDescription } from '@/lib/description';
+import type { ProjectCategory, ProjectCategoryTerm } from '@/lib/project-category';
+import { projectPath, type DatedProject } from '@/lib/projects';
+import Pagination from './Pagination.astro';
+import ProjectCard from './ProjectCard.astro';
+import ProjectCategoryStrip from './ProjectCategoryStrip.astro';
+
+interface Props {
+  projects: DatedProject[];
+  totalProjects: number;
+  currentPage: number;
+  totalPages: number;
+  categories: ProjectCategoryTerm[];
+  activeCategory?: ProjectCategory;
+}
+
+const { projects, totalProjects, currentPage, totalPages, categories, activeCategory } =
+  Astro.props;
+const categoryHeading = activeCategory?.name;
+const description = activeCategory
+  ? `${categoryHeading} 分类下的项目，共 ${totalProjects} 个。`
+  : '一个 Markdown 文件就是一个项目，记录项目定位、实现与使用方式。';
+---
+
+<BaseLayout
+  title={currentPage === 1
+    ? activeCategory
+      ? `${categoryHeading} · 项目`
+      : '项目'
+    : `${categoryHeading ?? '项目'} · 第 ${currentPage} 页`}
+  titleKey={currentPage > 1
+    ? 'archivePage.pagedTitle'
+    : activeCategory
+      ? undefined
+      : 'projects.pageTitle'}
+  titleValues={{ title: activeCategory ? `${categoryHeading} · 项目` : '项目', page: currentPage }}
+  description={description}
+>
+  <div class="page-container archive-page project-page">
+    <ProjectCategoryStrip categories={categories} activeSlug={activeCategory?.slug} />
+
+    <header class="taxonomy-hero">
+      {
+        activeCategory ? (
+          <>
+            <p data-i18n="projects.categoryEyebrow">PROJECT CATEGORY / 项目分类</p>
+            <h1>{categoryHeading}</h1>
+            <span
+              data-i18n="projects.categoryDescription"
+              data-i18n-values={JSON.stringify({ count: totalProjects })}
+            >
+              {description}
+            </span>
+          </>
+        ) : (
+          <>
+            <p data-i18n="projects.eyebrow">PROJECTS / 项目</p>
+            <h1 data-i18n="projects.title">项目集</h1>
+            <span data-i18n="projects.description">
+              一个 Markdown 文件就是一个项目，记录项目定位、实现与使用方式。
+            </span>
+          </>
+        )
+      }
+    </header>
+
+    <section class="feed-section archive-feed" aria-labelledby="projects-heading">
+      <div class="feed-heading">
+        <div>
+          <p class="section-kicker">
+            {currentPage === 1 ? (activeCategory ? 'CATEGORY' : 'PROJECTS') : `PAGE ${currentPage}`}
+          </p>
+          <h2 id="projects-heading">
+            {
+              activeCategory ? (
+                activeCategory.name
+              ) : (
+                <span data-i18n="projects.feedTitle">全部项目</span>
+              )
+            }
+            {
+              currentPage > 1 && (
+                <span
+                  data-i18n="archivePage.pageSuffix"
+                  data-i18n-values={JSON.stringify({ page: currentPage })}
+                >
+                  {' · '}第 {currentPage} 页
+                </span>
+              )
+            }
+          </h2>
+        </div>
+        <span class="post-count">
+          {String(totalProjects).padStart(2, '0')}
+          <span data-i18n="projects.unit">个</span>
+        </span>
+      </div>
+
+      {
+        projects.length > 0 ? (
+          <div
+            class="project-grid"
+            aria-label="项目卡片列表"
+            data-i18n-aria-label="projects.gridAria"
+          >
+            {projects.map(({ project, title, category }) => (
+              <ProjectCard
+                href={projectPath(project)}
+                title={title}
+                description={getPostDescription(project)}
+                body={project.body}
+                tags={project.data.tags}
+                cover={project.data.cover}
+                categoryName={category.name}
+                categoryHref={category.href}
+                pinned={project.data.pinned}
+                featured={project.data.featured}
+              />
+            ))}
+          </div>
+        ) : (
+          <div class="empty-results">
+            <span aria-hidden="true">项</span>
+            <h3 data-i18n="projects.emptyTitle">暂无项目</h3>
+            <p data-i18n="projects.emptyText">
+              在 src/content/projects 下添加项目 Markdown 后，这里会自动出现。
+            </p>
+          </div>
+        )
+      }
+    </section>
+
+    <Pagination
+      currentPage={currentPage}
+      totalPages={totalPages}
+      basePath={activeCategory?.href ?? '/projects/'}
+      summaryKey="pagination.projectSummary"
+    />
+  </div>
+</BaseLayout>

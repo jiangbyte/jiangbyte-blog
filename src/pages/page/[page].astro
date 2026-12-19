@@ -1,31 +1,40 @@
 ---
 import HomePage from '@/components/HomePage.astro';
-import { getPostPagination, type Post } from '@/lib/posts';
+import { getArticleFeedPagination, type ArticleFeedEntry } from '@/lib/article-feed';
+import { getPublishedPosts, type Post } from '@/lib/posts';
 
 export async function getStaticPaths() {
-  const { allPosts, pages, totalPages } = await getPostPagination();
+  const [allPosts, feed] = await Promise.all([getPublishedPosts(), getArticleFeedPagination()]);
 
-  return pages
+  return feed.pages
     .filter(({ currentPage }) => currentPage > 1)
-    .map(({ currentPage, posts }) => ({
+    .map(({ currentPage, entries }) => ({
       params: { page: String(currentPage) },
       props: {
-        posts,
+        entries,
+        allEntries: feed.allEntries,
         allPosts,
         currentPage,
-        totalPages,
+        totalPages: feed.totalPages,
       },
     }));
 }
 
 interface Props {
-  posts: Post[];
+  entries: ArticleFeedEntry[];
+  allEntries: ArticleFeedEntry[];
   allPosts: Post[];
   currentPage: number;
   totalPages: number;
 }
 
-const { posts, allPosts, currentPage, totalPages } = Astro.props;
+const { entries, allEntries, allPosts, currentPage, totalPages } = Astro.props;
 ---
 
-<HomePage posts={posts} allPosts={allPosts} currentPage={currentPage} totalPages={totalPages} />
+<HomePage
+  entries={entries}
+  allEntries={allEntries}
+  allPosts={allPosts}
+  currentPage={currentPage}
+  totalPages={totalPages}
+/>

@@ -1,0 +1,43 @@
+---
+import ProjectsPage from '@/components/ProjectsPage.astro';
+import { paginateItems, POSTS_PER_PAGE } from '@/lib/posts';
+import { buildProjectCategories } from '@/lib/project-category';
+import { getPublishedProjectsWithDates, type DatedProject } from '@/lib/projects';
+
+export async function getStaticPaths() {
+  const projects = await getPublishedProjectsWithDates();
+  const { pages, totalPages } = paginateItems(projects, POSTS_PER_PAGE);
+  const categories = buildProjectCategories(projects);
+
+  return pages
+    .filter(({ currentPage }) => currentPage > 1)
+    .map(({ currentPage, items }) => ({
+      params: { page: String(currentPage) },
+      props: {
+        projects: items,
+        totalProjects: projects.length,
+        currentPage,
+        totalPages,
+        categories,
+      },
+    }));
+}
+
+interface Props {
+  projects: DatedProject[];
+  totalProjects: number;
+  currentPage: number;
+  totalPages: number;
+  categories: ReturnType<typeof buildProjectCategories>;
+}
+
+const { projects, totalProjects, currentPage, totalPages, categories } = Astro.props;
+---
+
+<ProjectsPage
+  projects={projects}
+  totalProjects={totalProjects}
+  currentPage={currentPage}
+  totalPages={totalPages}
+  categories={categories}
+/>

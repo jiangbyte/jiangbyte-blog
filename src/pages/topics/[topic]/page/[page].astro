@@ -1,0 +1,35 @@
+---
+import TopicPage from '@/components/TopicPage.astro';
+import { paginateItems, POSTS_PER_PAGE } from '@/lib/posts';
+import { getTopics, type Topic, type TopicArticle } from '@/lib/topics';
+
+export async function getStaticPaths() {
+  const topics = await getTopics();
+
+  return topics.flatMap((topic) => {
+    const { pages, totalPages } = paginateItems(topic.articles, POSTS_PER_PAGE);
+    return pages
+      .filter(({ currentPage }) => currentPage > 1)
+      .map(({ currentPage, items }) => ({
+        params: { topic: topic.slug, page: String(currentPage) },
+        props: {
+          topic,
+          articles: items,
+          currentPage,
+          totalPages,
+        },
+      }));
+  });
+}
+
+interface Props {
+  topic: Topic;
+  articles: TopicArticle[];
+  currentPage: number;
+  totalPages: number;
+}
+
+const { topic, articles, currentPage, totalPages } = Astro.props;
+---
+
+<TopicPage topic={topic} articles={articles} currentPage={currentPage} totalPages={totalPages} />

@@ -15,6 +15,8 @@
 - 无限轮播、置顶和本期推荐的独立控制
 - 自动生成的黑白红文章封面
 - Markdown 公式、代码高亮、代码复制、脚注和自动目录
+- 按目录自动聚合的独立专题栏目
+- 以单个 Markdown 文件维护的独立项目栏目
 - 桌面固定目录与移动端侧边目录
 - 移动端搜索弹窗和侧边导航抽屉
 - Typora 图片目录兼容
@@ -84,7 +86,9 @@ src/
 ├── components/        # 页面组件、轮播、分页、目录和自动封面
 ├── config/site.ts     # 站点、Logo、作者、菜单和页脚配置
 ├── content/
-│   ├── blog/          # 文章 Markdown 与图片
+│   ├── blog/          # 博客文章
+│   ├── topics/        # 专题目录，其下每个子目录是一个专题
+│   ├── projects/      # 项目 Markdown，一个文件就是一个项目
 │   └── pages/         # 独立页面 Markdown
 ├── icons/             # 自定义 SVG 图标
 ├── layouts/           # 公共页面布局
@@ -95,20 +99,29 @@ src/
 
 ## 编写文章
 
-在 `src/content/blog/` 中新建 Markdown 文件。文件名决定文章地址，例如
-`hello-world.md` 对应 `/posts/hello-world/`，`用 Astro 搭博客.md` 自动对应
-`/posts/yong-astro-da-bo-ke/`。
+除每个专题目录必需的 `README.md` 外，`src/content` 下所有 Markdown 文件统一使用以下
+文件名格式：
+
+```text
+YYYY-MM-DD-NNN-标题.md
+```
+
+- `YYYY-MM-DD` 是四位年、两位月、两位日，并作为文章日期。
+- `NNN` 是三位序号 `001–999`，在各自集合内按日期唯一；同一集合、同一日期的序号不能重复。
+- 标题直接截取序号后的完整文件名，不在 frontmatter 中维护 `title`。
+- 列表先按日期倒序排列，同一日期再按序号倒序排列。
+
+例如 `src/content/blog/2026-12-19-001-用 Astro 搭博客.md` 的标题是“用 Astro 搭博客”，
+地址为 `/posts/yong-astro-da-bo-ke/`。文件名不符合规则时，开发与构建过程会直接报错。
 
 ```md
 ---
-title: 文章标题
 description: 文章摘要
 category: 工程实践
 tags:
   - Astro
   - Markdown
 cover: /images/example.svg
-coverAlt: 封面说明
 carousel: false
 pinned: false
 featured: false
@@ -124,21 +137,18 @@ draft: false
 
 | 字段          | 必填 |  默认值  | 说明                         |
 | ------------- | :--: | :------: | ---------------------------- |
-| `title`       |  是  |    -     | 文章标题                     |
 | `description` |  否  | 自动概述 | 列表摘要和页面描述           |
 | `category`    |  是  |    -     | 分类名称，直接从文章内容收集 |
 | `tags`        |  否  |   `[]`   | 标签列表                     |
 | `cover`       |  否  | 自动生成 | 指定封面图片路径             |
-| `coverAlt`    |  否  |    -     | 指定封面的替代文本           |
 | `carousel`    |  否  | `false`  | 是否进入首页顶部轮播         |
 | `pinned`      |  否  | `false`  | 是否在文章列表置顶           |
 | `featured`    |  否  | `false`  | 是否标记为“本期推荐”         |
 | `slug`        |  否  | 自动生成 | 覆盖自动生成的拼音 URL       |
 | `draft`       |  否  | `false`  | 草稿不会进入列表或构建结果   |
 
-博客不维护 `publishedAt`、`updatedAt` 或手写 `order`。普通列表按 Markdown 文件的
-实际创建时间倒序排列；系统无法提供创建时间时使用最后修改时间。归档页的时间线和
-热力图也读取同一份文件时间。
+博客不维护 `title`、`publishedAt`、`updatedAt` 或手写 `order`。日期和顺序均来自
+文件名，归档页的时间线和热力图也读取同一份文件名日期。
 
 `description` 缺失或只有空白时，构建时会移除正文中的 Markdown 标记并截取前 160 个
 字符作为概述。文章列表、轮播、归档和文章头部只显示一行，过长内容使用省略号。
@@ -147,21 +157,63 @@ draft: false
 
 三个字段互相独立，可以同时启用：
 
-- `carousel: true`：加入首页轮播，不决定轮播内的顺序。
-- `pinned: true`：在首页、分类、标签和搜索列表中优先显示。
+- 博客、专题文章和项目都支持 `carousel`、`pinned`、`featured`。
+- `carousel: true`：加入首页顶部轮播；三类内容可以进入同一个轮播。
+- `pinned: true`：在所属列表及搜索中优先显示，包括首页、专题文章列表和项目列表。
 - `featured: true`：显示“本期推荐”；轮播中优先展示，但不会自动加入轮播。
 
-多个 `featured` 文章都会显示推荐标记。轮播内部先显示推荐文章，其余文章按文件创建
-时间排列。
+多个 `featured` 内容都会显示推荐标记。轮播内部先显示推荐内容，再显示置顶内容，其余
+内容按文件名日期与序号排列。
 
 ### 自动拼音 URL
 
-文章 slug 默认从文件名主体生成：中文转换为无声调拼音，英文保持小写，数字保留，
-空格与标点统一转为连字符。现有英文文件名对应的地址不会变化，这个过程也不会重命名
-Markdown 文件。
+文章 slug 默认从序号后的标题生成，日期与序号不进入 URL：中文转换为无声调拼音，
+英文保持小写，数字保留，空格与标点统一转为连字符。例如
+`2026-12-19-001-用 Astro 搭博客.md` 对应 `/posts/yong-astro-da-bo-ke/`。
 
 `slug` frontmatter 可以覆盖自动结果，但只能使用小写字母、数字和单个连字符。不同文章
 生成相同 slug 或无法从文件名得到 slug 时，构建会直接停止并指出冲突文件。
+
+### 专题
+
+专题放在 `src/content/topics/`。该目录下每个一级子目录就是一个专题，目录里直接
+存放的文章都属于该专题。每个专题目录必须包含一个 `README.md`，用于说明专题并展示在
+专题页顶部：
+
+```text
+src/content/topics/
+└── STM32 入门/
+    ├── README.md
+    ├── 2026-12-19-001-工具链搭建.md
+    ├── 2026-12-19-002-点亮第一个 LED.md
+    └── assets/
+```
+
+`README.md` 同样不设置 `title`，可设置 `description`，正文会渲染在对应专题页的文章
+列表上方。专题名称取目录名，地址使用目录名的拼音 slug。专题文章不需要 `category`，
+支持 `description`、`tags`、`cover`、`carousel`、`pinned`、`featured`、`slug` 和
+`draft`。专题目录页为 `/topics/`，专题页为 `/topics/<专题>/`，文章页为
+`/topics/<专题>/<文章>/`。专题目录与专题文章列表均为全宽布局，每页显示 10 条。
+专题文章会进入首页文章流与归档，但专题 README 不会。
+
+### 项目
+
+项目放在 `src/content/projects/`，一个 Markdown 文件就是一个项目：
+
+```text
+src/content/projects/
+├── 2026-12-19-001-狐栈记.md
+└── assets/
+```
+
+项目支持与专题文章相同的基础 frontmatter，并额外要求单个 `category` 字段，例如
+`category: 工具`，不能使用 `/` 表示多级分类。项目分类只从项目内容中收集，不与博客
+分类或专题混用；仓库、演示站等信息直接写在正文中。
+
+项目目录页为 `/projects/`，桌面端与移动端统一使用横向滚动分类条筛选，项目以响应式
+卡片网格展示；分类页为 `/projects/category/<分类拼音>/`，例如 `工具` 对应
+`/projects/category/gong-ju/`，均每页显示 10 个项目。详情页为
+`/projects/<标题拼音>/`。项目同样不会进入博客分类、标签或归档。
 
 ### 中英文界面
 
@@ -196,15 +248,18 @@ Markdown 文件。
 
 构建时会自动替换 `${filename}` 和 `$filename`，并转换 Windows 反斜杠路径。
 根路径会优先查找文章旁的内容资源；找不到时按 `public/` 下的普通绝对路径处理。
-图片应保存在 `src/content/blog/` 或 `public/` 中，不要写入本机绝对路径。
+图片应保存在对应集合的 `assets/` 目录或 `public/` 中，不要写入本机绝对路径。
 
 ## 内容自动生成
 
-- 分类和标签直接从已发布 Markdown 中收集，无需维护配置文件。
-- 分类地址为 `/category/<分类>/`。
-- 标签地址为 `/tag/<标签>/`。
-- 首页与归档列表每页显示 10 篇；文章、分类和标签分页会自动生成。
-- 搜索匹配标题、摘要、分类和标签，并支持结果分页。
+- 分类只从博客文章的 `category` 字段收集，专题文章不设置分类。
+- 标签合并收集博客与专题文章，分类页只展示博客文章，标签页会同时展示匹配的博客文章
+  与专题文章；项目分类保持独立。
+- 分类地址为 `/category/<分类拼音>/`，标签地址为 `/tag/<标签拼音>/`。
+- 博客分类、标签和项目分类均自动将中文转为无声调拼音，英文转为小写并以连字符分隔；
+  不同名称生成相同 URL 时构建会直接报错。
+- 首页与归档列表每页显示 10 篇；博客、专题、项目和分类分页会自动生成。
+- 搜索结果包含博客、专题目录、专题文章和项目，并支持结果分页。
 - 没有 `cover` 的文章会根据标题和分类生成不同的黑白红 SVG 封面。
 
 ## 独立页面
@@ -212,14 +267,14 @@ Markdown 文件。
 独立页面内容位于：
 
 ```text
-src/content/pages/about.md
-src/content/pages/resume.md
+src/content/pages/2026-11-14-001-about.md
+src/content/pages/2026-12-19-001-resume.md
 ```
 
-页面路由只负责读取内容、设置元信息并套用站点布局。`resume.md` 在 frontmatter 中使用
-`resume: true` 标记为简历页，简历页不显示章节序号和段落首行缩进。修改页面内容时直接
-编辑对应的 Markdown 文件即可；Markdown 渲染链保留原生 HTML，可按需在文件中自行嵌入
-HTML 片段。
+页面路由只负责读取内容、设置元信息并套用站点布局。关于页与简历页同样移除
+`title`，浏览器标题使用界面文案；简历页在 frontmatter 中使用 `resume: true` 标记，
+且不显示章节序号和段落首行缩进。修改页面内容时直接编辑对应的 Markdown 文件即可；
+Markdown 渲染链保留原生 HTML，可按需在文件中自行嵌入 HTML 片段。
 
 ## 站点配置
 

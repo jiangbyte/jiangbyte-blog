@@ -8,6 +8,9 @@ import { fileURLToPath } from 'node:url';
 import rehypeKatex from 'rehype-katex';
 import remarkMath from 'remark-math';
 import { site } from './src/config/site';
+import { validateContentLayout } from './src/lib/content-layout';
+
+validateContentLayout();
 
 function typoraImages() {
   return (tree, file) => {

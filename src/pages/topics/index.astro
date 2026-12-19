@@ -1,0 +1,15 @@
+---
+import TopicsPage from '@/components/TopicsPage.astro';
+import { paginateItems, POSTS_PER_PAGE } from '@/lib/posts';
+import { getTopics } from '@/lib/topics';
+
+const topics = await getTopics();
+const { pages, totalPages } = paginateItems(topics, POSTS_PER_PAGE);
+---
+
+<TopicsPage
+  topics={pages[0]?.items ?? []}
+  totalTopics={topics.length}
+  currentPage={1}
+  totalPages={totalPages}
+/>

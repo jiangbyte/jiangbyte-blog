@@ -1,0 +1,84 @@
+---
+import IconPark from './IconPark.astro';
+
+interface TocHeading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+interface TocGroup {
+  heading: TocHeading;
+  children: TocHeading[];
+}
+
+interface Props {
+  tocGroups: TocGroup[];
+}
+
+const { tocGroups } = Astro.props;
+---
+
+<aside
+  id="article-toc"
+  class="article-toc"
+  aria-label="本文目录"
+  data-i18n-aria-label="article.tocAria"
+>
+  <div class="article-toc__header">
+    <button
+      class="article-toc__close"
+      type="button"
+      aria-label="关闭目录"
+      data-i18n-aria-label="article.tocClose"
+      data-toc-close
+    >
+      <IconPark name="close" />
+    </button>
+    <div class="article-toc__heading">
+      <div>
+        <p data-i18n="article.tocTitle">本文目录</p>
+        <small>CONTENTS</small>
+      </div>
+    </div>
+  </div>
+  <nav>
+    <ol class="article-toc__list">
+      {
+        tocGroups.map((group) => (
+          <li class:list={['article-toc__item', { 'has-children': group.children.length > 0 }]}>
+            <div class="article-toc__row">
+              <a href={`#${group.heading.slug}`} data-toc-target={group.heading.slug}>
+                {group.heading.text}
+              </a>
+              {group.children.length > 0 && (
+                <button
+                  class="article-toc__branch-toggle"
+                  type="button"
+                  aria-label={`收起“${group.heading.text}”的子目录`}
+                  data-i18n-aria-label="article.tocCollapse"
+                  data-i18n-values={JSON.stringify({ title: group.heading.text })}
+                  aria-expanded="true"
+                  data-toc-branch-toggle={group.heading.slug}
+                >
+                  <i aria-hidden="true" />
+                </button>
+              )}
+            </div>
+            {group.children.length > 0 && (
+              <ul class="article-toc__children" data-toc-children={group.heading.slug}>
+                {group.children.map((heading) => (
+                  <li>
+                    <a href={`#${heading.slug}`} data-toc-target={heading.slug}>
+                      {heading.text}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </li>
+        ))
+      }
+    </ol>
+  </nav>
+</aside>

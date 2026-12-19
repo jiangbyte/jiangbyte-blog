@@ -1,0 +1,925 @@
+---
+import type { MarkdownHeading } from 'astro';
+import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
+import ReadingProgress from '@/components/ReadingProgress';
+import IconPark from '@/components/IconPark.astro';
+import ImageLightbox from '@/components/ImageLightbox.astro';
+import ArticleToc from './ArticleToc.astro';
+import { site } from '@/config/site';
+import type { MessageKey } from '@/i18n/messages';
+import { translate } from '@/i18n/translate';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { readingTime } from '@/lib/posts';
+import { tagPath } from '@/lib/taxonomy';
+
+interface Breadcrumb {
+  label: string;
+  href?: string;
+  messageKey?: MessageKey;
+}
+
+interface Badge {
+  label: string;
+  messageKey?: MessageKey;
+  className: string;
+}
+
+interface PrimaryLabel {
+  label: string;
+  href?: string;
+  messageKey?: MessageKey;
+}
+
+interface Props {
+  title: string;
+  description: string;
+  body?: string;
+  Content: AstroComponentFactory;
+  headings: MarkdownHeading[];
+  cover?: string;
+  tags?: string[];
+  tagLinks?: boolean;
+  breadcrumbs: Breadcrumb[];
+  badges?: Badge[];
+  primary?: PrimaryLabel;
+  metaKey?: MessageKey;
+  metaValue?: string;
+}
+
+const {
+  title,
+  description,
+  body,
+  Content,
+  headings,
+  cover,
+  tags = [],
+  tagLinks = false,
+  breadcrumbs,
+  badges = [],
+  primary,
+  metaKey,
+  metaValue = '',
+} = Astro.props;
+const minutes = readingTime(body);
+const primaryText = primary?.messageKey ? translate('zh-CN', primary.messageKey) : primary?.label;
+const toc = headings.filter(
+  ({ depth, slug }) => (depth === 2 || depth === 3) && slug !== 'footnote-label',
+);
+const tocGroups: Array<{
+  heading: (typeof toc)[number];
+  children: Array<(typeof toc)[number]>;
+}> = [];
+
+toc.forEach((heading) => {
+  if (heading.depth === 2) {
+    tocGroups.push({ heading, children: [] });
+  } else {
+    tocGroups.at(-1)?.children.push(heading);
+  }
+});
+---
+
+<BaseLayout title={title} description={description}>
+  <ReadingProgress client:load />
+  <button
+    class="article-toc-toggle"
+    type="button"
+    aria-controls="article-toc"
+    aria-expanded="false"
+    data-toc-toggle
+  >
+    <IconPark name="list" />
+    <span data-i18n="article.tocOpen">目录</span>
+  </button>
+  <button
+    class="article-toc-backdrop"
+    type="button"
+    aria-label="关闭目录"
+    data-i18n-aria-label="article.tocClose"
+    data-toc-close></button>
+  <div class="page-container article-page">
+    <div class="article-page__grid">
+      <article class="article-paper" data-article>
+        <header class="article-header">
+          <nav
+            class="breadcrumb"
+            aria-label="面包屑导航"
+            data-i18n-aria-label="article.breadcrumbAria"
+          >
+            {
+              breadcrumbs.map((crumb, index) => {
+                const current = index === breadcrumbs.length - 1;
+                const label = crumb.messageKey ? translate('zh-CN', crumb.messageKey) : crumb.label;
+                return (
+                  <>
+                    {index > 0 && <span aria-hidden="true">/</span>}
+                    {crumb.href && !current ? (
+                      <a href={crumb.href} data-i18n={crumb.messageKey}>
+                        {label}
+                      </a>
+                    ) : (
+                      <span aria-current={current ? 'page' : undefined}>{label}</span>
+                    )}
+                  </>
+                );
+              })
+            }
+          </nav>
+
+          <div class="article-header__tags">
+            {
+              badges.map((badge) => (
+                <span class={`article-state ${badge.className}`} data-i18n={badge.messageKey}>
+                  {badge.messageKey ? translate('zh-CN', badge.messageKey) : badge.label}
+                </span>
+              ))
+            }
+            {
+              primary?.href ? (
+                <a class="article-category" href={primary.href}>
+                  {primaryText}
+                </a>
+              ) : (
+                primaryText && <span class="article-category">{primaryText}</span>
+              )
+            }
+            {
+              tags.map((tag) =>
+                tagLinks ? (
+                  <a href={tagPath(tag)}>{tag}</a>
+                ) : (
+                  <span class="article-tag">{tag}</span>
+                ),
+              )
+            }
+          </div>
+
+          <h1>
+            {title}
+            <slot name="title-action" />
+          </h1>
+          <p class="article-header__description">{description}</p>
+
+          <div class="article-author">
+            <span class="article-author__avatar" aria-hidden="true">
+              {
+                site.author.avatarImage ? (
+                  <img src={site.author.avatarImage} alt="" />
+                ) : (
+                  site.author.avatarText
+                )
+              }
+            </span>
+            <div>
+              <strong>{site.author.name}</strong>
+              <p>
+                <span
+                  data-i18n="article.readingTime"
+                  data-i18n-values={JSON.stringify({ minutes })}
+                >
+                  {minutes} 分钟阅读
+                </span>
+                {
+                  metaKey && (
+                    <>
+                      <span aria-hidden="true">·</span>
+                      <span
+                        data-i18n={metaKey}
+                        data-i18n-values={JSON.stringify({ category: metaValue })}
+                      >
+                        {translate('zh-CN', metaKey, { category: metaValue })}
+                      </span>
+                    </>
+                  )
+                }
+              </p>
+            </div>
+          </div>
+        </header>
+
+        {
+          cover && (
+            <figure class="article-cover">
+              <img src={cover} alt={title} />
+            </figure>
+          )
+        }
+
+        <div class:list={['article-layout', { 'has-cover': Boolean(cover) }]}>
+          <div class="markdown-body">
+            <Content />
+          </div>
+          {
+            site.contentLicense.enabled && (
+              <footer class="article-copyright">
+                <span class="article-copyright__mark" aria-hidden="true">
+                  ©
+                </span>
+                <div>
+                  <strong>
+                    <span class="article-copyright__zh">{site.contentLicense.label}</span>
+                    <span class="article-copyright__en">{site.contentLicense.labelEn}</span>
+                  </strong>
+                  <p>
+                    <span class="article-copyright__zh">{site.contentLicense.text}</span>
+                    <span class="article-copyright__en">{site.contentLicense.textEn}</span>
+                    <a href={site.contentLicense.url} target="_blank" rel="noopener noreferrer">
+                      {site.contentLicense.name}
+                    </a>
+                  </p>
+                </div>
+              </footer>
+            )
+          }
+          <slot name="article-footer" />
+        </div>
+      </article>
+
+      <template data-copy-icon="idle"><IconPark name="copy" /></template>
+      <template data-copy-icon="success"><IconPark name="check-one" /></template>
+      <template data-copy-icon="error"><IconPark name="close" /></template>
+      <template data-code-toggle-icon="expand"><IconPark name="down" /></template>
+      <template data-code-toggle-icon="collapse"><IconPark name="up" /></template>
+
+      <ArticleToc tocGroups={tocGroups} />
+    </div>
+  </div>
+  <ImageLightbox />
+  <slot name="overlays" />
+</BaseLayout>
+
+<script>
+  import { onUiLocaleChange, tCurrent } from '@/i18n/client';
+
+  const tocToggle = document.querySelector<HTMLButtonElement>('[data-toc-toggle]');
+  const tocDrawer = document.querySelector<HTMLElement>('#article-toc');
+  const tocCloses = [...document.querySelectorAll<HTMLButtonElement>('[data-toc-close]')];
+  const tocLinks = [...document.querySelectorAll<HTMLAnchorElement>('[data-toc-target]')];
+  const tocBranchToggles = [
+    ...document.querySelectorAll<HTMLButtonElement>('[data-toc-branch-toggle]'),
+  ];
+  const tocChildLists = new Map(
+    [...document.querySelectorAll<HTMLElement>('[data-toc-children]')].map((list) => [
+      list.dataset.tocChildren ?? '',
+      list,
+    ]),
+  );
+  const tocTargets = tocLinks
+    .map((link) => {
+      const id = link.dataset.tocTarget;
+      return id ? { id, element: document.getElementById(id) } : null;
+    })
+    .filter(
+      (target): target is { id: string; element: HTMLElement } =>
+        target?.element instanceof HTMLElement,
+    );
+  const tocBranchStorageKey = 'light-blog:toc-branch-collapsed';
+
+  const setTocBranchCollapsed = (id: string, collapsed: boolean, persist = true) => {
+    const children = tocChildLists.get(id);
+    const toggle = tocBranchToggles.find((button) => button.dataset.tocBranchToggle === id);
+    if (!children || !toggle) return;
+
+    children.hidden = collapsed;
+    toggle.setAttribute('aria-expanded', String(!collapsed));
+    const title =
+      toggle.closest('.article-toc__row')?.querySelector<HTMLAnchorElement>('a')?.textContent ?? '';
+    toggle.setAttribute(
+      'aria-label',
+      tCurrent(collapsed ? 'article.tocExpand' : 'article.tocCollapse', { title }),
+    );
+    toggle.closest('.article-toc__item')?.classList.toggle('is-branch-collapsed', collapsed);
+
+    if (persist) {
+      try {
+        const state = JSON.parse(
+          window.localStorage.getItem(tocBranchStorageKey) ?? '{}',
+        ) as Record<string, boolean>;
+        state[id] = collapsed;
+        window.localStorage.setItem(tocBranchStorageKey, JSON.stringify(state));
+      } catch {
+        // Keep the current in-memory state when storage is unavailable.
+      }
+    }
+  };
+
+  let collapsedBranches: Record<string, boolean> = {};
+  try {
+    collapsedBranches = JSON.parse(
+      window.localStorage.getItem(tocBranchStorageKey) ?? '{}',
+    ) as Record<string, boolean>;
+  } catch {
+    collapsedBranches = {};
+  }
+
+  tocBranchToggles.forEach((toggle) => {
+    const id = toggle.dataset.tocBranchToggle ?? '';
+    setTocBranchCollapsed(id, collapsedBranches[id] === true, false);
+    toggle.addEventListener('click', () => {
+      setTocBranchCollapsed(id, !tocChildLists.get(id)?.hidden);
+    });
+  });
+
+  const copyText = async (text: string) => {
+    if (navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {
+        // Fall through to the selection-based fallback.
+      }
+    }
+
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.setAttribute('readonly', '');
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.append(textarea);
+    textarea.select();
+    const legacyCopy = Reflect.get(document, 'execCommand');
+    const copied = typeof legacyCopy === 'function' ? legacyCopy.call(document, 'copy') : false;
+    textarea.remove();
+    return copied;
+  };
+
+  type CopyButtonState = 'idle' | 'success' | 'error';
+  const copyIcons = new Map<CopyButtonState, Element>();
+
+  document.querySelectorAll<HTMLTemplateElement>('template[data-copy-icon]').forEach((template) => {
+    const state = template.dataset.copyIcon;
+    const icon = template.content.firstElementChild;
+    if (icon && (state === 'idle' || state === 'success' || state === 'error')) {
+      copyIcons.set(state, icon);
+    }
+  });
+
+  const setCopyButtonState = (button: HTMLButtonElement, state: CopyButtonState) => {
+    const icon = copyIcons.get(state)?.cloneNode(true);
+    const label = tCurrent(
+      state === 'success'
+        ? 'article.copied'
+        : state === 'error'
+          ? 'article.copyFailed'
+          : 'article.copyCode',
+    );
+
+    if (icon) button.replaceChildren(icon);
+    button.dataset.copyState = state;
+    button.classList.toggle('is-copied', state === 'success');
+    button.setAttribute('aria-label', label);
+    button.title = label;
+  };
+
+  type CodeToggleState = 'expand' | 'collapse';
+  const codeToggleIcons = new Map<CodeToggleState, Element>();
+
+  document
+    .querySelectorAll<HTMLTemplateElement>('template[data-code-toggle-icon]')
+    .forEach((template) => {
+      const state = template.dataset.codeToggleIcon;
+      const icon = template.content.firstElementChild;
+      if (icon && (state === 'expand' || state === 'collapse')) {
+        codeToggleIcons.set(state, icon);
+      }
+    });
+
+  const setCodeToggleState = (
+    wrapper: HTMLElement,
+    button: HTMLButtonElement,
+    expanded: boolean,
+  ) => {
+    const state: CodeToggleState = expanded ? 'collapse' : 'expand';
+    const label = tCurrent(state === 'collapse' ? 'article.codeCollapse' : 'article.codeExpand');
+    const text = document.createElement('span');
+    const icon = codeToggleIcons.get(state)?.cloneNode(true);
+    text.textContent = label;
+
+    if (icon) button.replaceChildren(text, icon);
+    wrapper.classList.toggle('is-collapsed', !expanded);
+    button.setAttribute('aria-expanded', String(expanded));
+    button.setAttribute('aria-label', label);
+    button.title = label;
+  };
+
+  const CODE_COLLAPSE_THRESHOLD = 420;
+  const CODE_COLLAPSED_HEIGHT = 320;
+
+  const updateMermaidMetadata = (diagram: HTMLElement) => {
+    const svg = diagram.querySelector<SVGSVGElement>('svg');
+    const diagramType = svg?.getAttribute('aria-roledescription');
+    if (diagramType) diagram.dataset.diagram = diagramType.toLowerCase();
+
+    const viewBox = svg?.viewBox.baseVal;
+    if (viewBox && viewBox.width > 0 && viewBox.height > 0) {
+      const aspectRatio = viewBox.width / viewBox.height;
+      diagram.style.setProperty('--mermaid-width', `${Math.round(viewBox.width)}px`);
+      diagram.dataset.orientation =
+        aspectRatio > 1.15 ? 'landscape' : aspectRatio < 0.8 ? 'portrait' : 'balanced';
+    }
+
+    return svg;
+  };
+
+  const formatSvgNumber = (value: number) => Number(value.toFixed(2)).toString();
+
+  // Mermaid v13 uses a fixed gitGraph column pitch; expand crowded columns without rotating labels.
+  const spreadGitGraphLabels = (svg: SVGSVGElement) => {
+    const bulletCenters = new Map<string, number>();
+    svg.querySelectorAll<SVGGElement>('.commit-bullets .commit-bullet').forEach((bullet) => {
+      const id = bullet.dataset.id;
+      const circle = bullet.querySelector<SVGCircleElement>('circle');
+      if (id && circle) bulletCenters.set(id, circle.cx.baseVal.value);
+    });
+
+    const labels = [...svg.querySelectorAll<SVGGElement>('.commit-labels > g')]
+      .map((group) => {
+        const rect = group.querySelector<SVGRectElement>('.commit-label-bkg');
+        const text = group.querySelector<SVGTextElement>('.commit-label');
+        if (!rect || !text) return null;
+
+        const rectX = rect.x.baseVal.value;
+        const width = rect.width.baseVal.value;
+        const center = bulletCenters.get(group.dataset.id ?? '') ?? rectX + width / 2;
+        return {
+          rect,
+          text,
+          center,
+          width,
+          row: Math.round(rect.y.baseVal.value),
+          rectX,
+          textX: text.x.baseVal[0]?.value ?? rectX + 2,
+        };
+      })
+      .filter((label): label is NonNullable<typeof label> => label !== null);
+    if (labels.length < 2) return;
+
+    const columns: number[] = [];
+    [...bulletCenters.values(), ...labels.map((label) => label.center)]
+      .sort((left, right) => left - right)
+      .forEach((center) => {
+        if (columns.length === 0 || Math.abs(center - columns.at(-1)!) > 1) columns.push(center);
+      });
+    if (columns.length < 2) return;
+
+    const columnOf = (center: number) => {
+      let closest = 0;
+      for (let index = 1; index < columns.length; index += 1) {
+        if (Math.abs(columns[index]! - center) < Math.abs(columns[closest]! - center)) {
+          closest = index;
+        }
+      }
+      return closest;
+    };
+
+    const minimumGap = 10;
+    const shifts = columns.map(() => 0);
+    const lastRightByRow = new Map<number, number>();
+
+    for (let index = 0; index < columns.length; index += 1) {
+      let shift = index > 0 ? shifts[index - 1]! : 0;
+      const columnLabels = labels.filter((label) => columnOf(label.center) === index);
+
+      for (const label of columnLabels) {
+        const previousRight = lastRightByRow.get(label.row);
+        if (previousRight !== undefined) {
+          const neededCenter = previousRight + minimumGap + label.width / 2;
+          shift = Math.max(shift, neededCenter - columns[index]!);
+        }
+      }
+
+      shifts[index] = shift;
+      const newCenter = columns[index]! + shift;
+      for (const label of columnLabels) {
+        lastRightByRow.set(label.row, newCenter + label.width / 2);
+      }
+    }
+
+    const totalShift = shifts.at(-1) ?? 0;
+    if (totalShift < 0.5) return;
+
+    const newColumns = columns.map((column, index) => column + shifts[index]!);
+    const mapX = (value: number) => {
+      if (value <= columns[0]!) return value + shifts[0]!;
+      for (let index = 0; index < columns.length - 1; index += 1) {
+        const left = columns[index]!;
+        const right = columns[index + 1]!;
+        if (value <= right) {
+          const ratio = (value - left) / (right - left);
+          return newColumns[index]! + ratio * (newColumns[index + 1]! - newColumns[index]!);
+        }
+      }
+      return value + totalShift;
+    };
+
+    svg.querySelectorAll<SVGLineElement>('.branches line').forEach((line) => {
+      line.setAttribute('x1', formatSvgNumber(mapX(line.x1.baseVal.value)));
+      line.setAttribute('x2', formatSvgNumber(mapX(line.x2.baseVal.value)));
+    });
+    svg.querySelectorAll<SVGGElement>('.commit-bullets .commit-bullet').forEach((bullet) => {
+      const center = bulletCenters.get(bullet.dataset.id ?? '');
+      if (center === undefined) return;
+      const delta = mapX(center) - center;
+      if (Math.abs(delta) < 0.01) return;
+      const existing = bullet.getAttribute('transform');
+      bullet.setAttribute(
+        'transform',
+        `${existing ? `translate(${formatSvgNumber(delta)} 0) ` : `translate(${formatSvgNumber(delta)} 0)`}${existing ?? ''}`.trim(),
+      );
+    });
+    labels.forEach((label) => {
+      const delta = shifts[columnOf(label.center)]!;
+      label.rect.setAttribute('x', formatSvgNumber(label.rectX + delta));
+      label.text.setAttribute('x', formatSvgNumber(label.textX + delta));
+    });
+
+    const deltaForCommit = (id: string) => {
+      const center = bulletCenters.get(id);
+      return center === undefined ? 0 : mapX(center) - center;
+    };
+    svg.querySelectorAll<SVGPolygonElement>('.tag-label-bkg').forEach((polygon) => {
+      const delta = deltaForCommit(polygon.dataset.id ?? '');
+      const points = (polygon.getAttribute('points') ?? '').matchAll(
+        /(-?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?)\s*,?\s*(-?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?)/gi,
+      );
+      polygon.setAttribute(
+        'points',
+        [...points]
+          .map(
+            (match) =>
+              `${formatSvgNumber(Number(match[1]) + delta)} ${formatSvgNumber(Number(match[2]))}`,
+          )
+          .join(' '),
+      );
+    });
+    svg.querySelectorAll<SVGCircleElement>('.tag-hole').forEach((circle) => {
+      const delta = deltaForCommit(circle.dataset.id ?? '');
+      circle.setAttribute('cx', formatSvgNumber(circle.cx.baseVal.value + delta));
+    });
+    svg.querySelectorAll<SVGTextElement>('.tag-label').forEach((label) => {
+      const delta = deltaForCommit(label.dataset.id ?? '');
+      const x = label.x.baseVal[0]?.value ?? 0;
+      label.setAttribute('x', formatSvgNumber(x + delta));
+    });
+
+    const numberPattern = /-?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/gi;
+    const commandPattern = /([A-Za-z])([^A-Za-z]*)/g;
+    const mapArrowPath = (pathData: string) => {
+      let result = '';
+      let previousOldX: number | null = null;
+      let previousNewX: number | null = null;
+
+      for (const match of pathData.matchAll(commandPattern)) {
+        const command = match[1]!.toUpperCase();
+        const args = (match[2]!.match(numberPattern) ?? []).map(Number);
+        if (command === 'M' || command === 'L') {
+          const pairs: string[] = [];
+          for (let index = 0; index + 1 < args.length; index += 2) {
+            const oldX = args[index]!;
+            const y = args[index + 1]!;
+            const newX = mapX(oldX);
+            previousOldX = oldX;
+            previousNewX = newX;
+            pairs.push(`${formatSvgNumber(newX)} ${formatSvgNumber(y)}`);
+          }
+          result += `${command}${pairs.join(' ')}`;
+          continue;
+        }
+
+        if (command === 'A') {
+          const arcs: string[] = [];
+          for (let index = 0; index + 6 < args.length; index += 7) {
+            const oldRx = args[index]!;
+            const ry = args[index + 1]!;
+            const rotation = args[index + 2]!;
+            const largeArc = args[index + 3]!;
+            const sweep = args[index + 4]!;
+            const oldX = args[index + 5]!;
+            const y = args[index + 6]!;
+            const newX = mapX(oldX);
+            const horizontalScale =
+              previousOldX !== null && previousNewX !== null && Math.abs(oldX - previousOldX) > 0.01
+                ? (newX - previousNewX) / (oldX - previousOldX)
+                : 1;
+            arcs.push(
+              `${formatSvgNumber(oldRx * horizontalScale)} ${formatSvgNumber(ry)} ${formatSvgNumber(rotation)} ${largeArc} ${sweep} ${formatSvgNumber(newX)} ${formatSvgNumber(y)}`,
+            );
+            previousOldX = oldX;
+            previousNewX = newX;
+          }
+          result += `${command}${arcs.join(' ')}`;
+          continue;
+        }
+
+        result += match[0];
+      }
+
+      return result;
+    };
+
+    svg.querySelectorAll<SVGPathElement>('.commit-arrows path').forEach((path) => {
+      path.setAttribute('d', mapArrowPath(path.getAttribute('d') ?? ''));
+    });
+    const title = svg.querySelector<SVGTextElement>('.gitTitleText');
+    if (title) {
+      const x = title.x.baseVal[0]?.value ?? 0;
+      title.setAttribute('x', formatSvgNumber(x + totalShift / 2));
+    }
+
+    const viewBox = svg.viewBox.baseVal;
+    const newWidth = viewBox.width + totalShift;
+    svg.setAttribute(
+      'viewBox',
+      `${formatSvgNumber(viewBox.x)} ${formatSvgNumber(viewBox.y)} ${formatSvgNumber(newWidth)} ${formatSvgNumber(viewBox.height)}`,
+    );
+    const style = svg.getAttribute('style');
+    if (style) {
+      svg.setAttribute(
+        'style',
+        style.replace(/max-width\s*:\s*[^;]+/, `max-width:${formatSvgNumber(newWidth)}px`),
+      );
+    }
+  };
+
+  const renderMermaidDiagrams = async () => {
+    const codeBlocks = [
+      ...document.querySelectorAll<HTMLElement>('.markdown-body pre[data-language="mermaid"]'),
+    ];
+    if (codeBlocks.length === 0) return;
+
+    await document.fonts.ready;
+    const { default: mermaid } = await import('mermaid');
+    mermaid.initialize({
+      startOnLoad: false,
+      securityLevel: 'strict',
+      suppressErrorRendering: true,
+      theme: 'base',
+      fontFamily:
+        '"Source Serif 4 Variable", "Noto Serif SC Variable", "Songti SC", "STSong", serif',
+      themeVariables: {
+        background: '#ffffff',
+        primaryColor: '#fff4f4',
+        primaryTextColor: '#111417',
+        primaryBorderColor: '#c9232d',
+        lineColor: '#6f777e',
+        secondaryColor: '#f3f5f6',
+        secondaryBorderColor: '#cbd0d4',
+        tertiaryColor: '#ffffff',
+        tertiaryBorderColor: '#dfe2e4',
+        noteBkgColor: '#fff1f1',
+        noteBorderColor: '#d9a4a7',
+        noteTextColor: '#111417',
+        signalColor: '#6f777e',
+        signalTextColor: '#111417',
+        actorBkg: '#fff4f4',
+        actorBorder: '#c9232d',
+        actorTextColor: '#111417',
+        actorLineColor: '#c9232d',
+        labelBoxBkgColor: '#ffffff',
+        labelBoxBorderColor: '#cbd0d4',
+        loopTextColor: '#111417',
+        activationBkgColor: '#f3f5f6',
+        activationBorderColor: '#c9232d',
+        sequenceNumberColor: '#ffffff',
+        commitLabelColor: '#2f363c',
+        commitLabelBackground: '#ffffff',
+        commitLabelFontSize: '14px',
+        tagLabelFontSize: '13px',
+        git0: '#c9232d',
+        git1: '#111417',
+        git2: '#8a9299',
+        gitInv0: '#ffffff',
+        gitInv1: '#ffffff',
+        gitInv2: '#111417',
+        gitBranchLabel0: '#ffffff',
+        gitBranchLabel1: '#ffffff',
+        gitBranchLabel2: '#111417',
+        fontSize: '15px',
+      },
+      flowchart: {
+        useMaxWidth: true,
+        diagramPadding: 10,
+        nodeSpacing: 34,
+        rankSpacing: 28,
+        padding: 10,
+        wrappingWidth: 240,
+      },
+      sequence: {
+        useMaxWidth: true,
+      },
+      gitGraph: {
+        useMaxWidth: true,
+        rotateCommitLabel: false,
+        showCommitLabel: true,
+        showBranches: true,
+        diagramPadding: 18,
+      },
+    });
+
+    for (const [index, codeBlock] of codeBlocks.entries()) {
+      const source = codeBlock.textContent?.trim();
+      if (!source) continue;
+
+      const diagram = document.createElement('figure');
+      const renderId = `mermaid-diagram-${Date.now()}-${index}`;
+      diagram.className = 'mermaid-diagram';
+      diagram.setAttribute('aria-label', 'Mermaid 图表');
+      diagram.tabIndex = 0;
+
+      try {
+        const availableWidth = Math.max(320, Math.floor(codeBlock.clientWidth || 720));
+        const result = await mermaid.render(renderId, source, { availableWidth });
+        diagram.innerHTML = result.svg;
+        result.bindFunctions?.(diagram);
+        codeBlock.replaceWith(diagram);
+
+        const svg = updateMermaidMetadata(diagram);
+        if (svg && diagram.dataset.diagram === 'gitgraph') {
+          spreadGitGraphLabels(svg);
+          updateMermaidMetadata(diagram);
+        }
+      } catch (error) {
+        codeBlock.classList.add('is-mermaid-error');
+        document.getElementById(renderId)?.remove();
+        console.error('Mermaid diagram failed to render.', error);
+      }
+    }
+  };
+
+  void renderMermaidDiagrams();
+
+  let copyToastTimer = 0;
+  const showCopyToast = (message: string, error = false) => {
+    let toast = document.querySelector<HTMLElement>('.copy-toast');
+
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.className = 'copy-toast';
+      toast.setAttribute('role', 'status');
+      toast.setAttribute('aria-live', 'polite');
+      document.body.append(toast);
+    }
+
+    toast.textContent = message;
+    toast.classList.toggle('is-error', error);
+    toast.classList.add('is-visible');
+    window.clearTimeout(copyToastTimer);
+    copyToastTimer = window.setTimeout(() => {
+      toast.classList.remove('is-visible');
+    }, 2200);
+  };
+
+  document.querySelectorAll<HTMLElement>('.markdown-body pre').forEach((pre) => {
+    if (pre.closest('.code-block')) return;
+    if (pre.dataset.language === 'mermaid') return;
+
+    const wrapper = document.createElement('div');
+    wrapper.className = 'code-block';
+
+    const toolbar = document.createElement('div');
+    toolbar.className = 'code-toolbar';
+
+    const label = document.createElement('span');
+    label.textContent = pre.dataset.title || pre.dataset.language?.toUpperCase() || 'CODE';
+
+    const button = document.createElement('button');
+    button.className = 'code-copy';
+    button.type = 'button';
+    setCopyButtonState(button, 'idle');
+
+    button.addEventListener('click', async () => {
+      const code = pre.querySelector('code')?.textContent ?? pre.textContent ?? '';
+      const copied = await copyText(code);
+      setCopyButtonState(button, copied ? 'success' : 'error');
+      showCopyToast(
+        tCurrent(copied ? 'article.copySuccessToast' : 'article.copyFailureToast'),
+        !copied,
+      );
+      window.setTimeout(() => {
+        setCopyButtonState(button, 'idle');
+      }, 1600);
+    });
+
+    toolbar.append(label, button);
+    pre.parentNode?.insertBefore(wrapper, pre);
+    wrapper.append(toolbar, pre);
+
+    if (pre.scrollHeight > CODE_COLLAPSE_THRESHOLD) {
+      const toggle = document.createElement('button');
+      toggle.className = 'code-toggle';
+      toggle.type = 'button';
+
+      wrapper.classList.add('has-toggle');
+      wrapper.style.setProperty('--code-collapsed-height', `${CODE_COLLAPSED_HEIGHT}px`);
+      setCodeToggleState(wrapper, toggle, false);
+      toggle.addEventListener('click', () => {
+        const expanded = wrapper.classList.contains('is-collapsed');
+        setCodeToggleState(wrapper, toggle, expanded);
+      });
+      wrapper.append(toggle);
+    }
+  });
+
+  const setTocOpen = (open: boolean) => {
+    document.body.classList.toggle('toc-open', open);
+    tocDrawer?.classList.toggle('is-open', open);
+    tocToggle?.setAttribute('aria-expanded', String(open));
+  };
+
+  tocToggle?.addEventListener('click', () => {
+    setTocOpen(!document.body.classList.contains('toc-open'));
+    if (document.body.classList.contains('toc-open')) {
+      tocDrawer?.querySelector<HTMLButtonElement>('.article-toc__close')?.focus();
+    }
+  });
+
+  tocCloses.forEach((button) => {
+    button.addEventListener('click', () => {
+      setTocOpen(false);
+      tocToggle?.focus();
+    });
+  });
+
+  tocDrawer?.querySelectorAll<HTMLAnchorElement>('a').forEach((link) => {
+    link.addEventListener('click', () => setTocOpen(false));
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && document.body.classList.contains('toc-open')) {
+      setTocOpen(false);
+      tocToggle?.focus();
+    }
+  });
+
+  window.matchMedia('(min-width: 851px)').addEventListener('change', (event) => {
+    if (event.matches) setTocOpen(false);
+  });
+
+  let scrollFrame = 0;
+  const updatePageControls = () => {
+    scrollFrame = 0;
+
+    let activeId = '';
+    for (const target of tocTargets) {
+      if (target.element.getBoundingClientRect().top <= 132) {
+        activeId = target.id;
+      } else {
+        break;
+      }
+    }
+
+    const activeLink = tocLinks.find((link) => link.dataset.tocTarget === activeId);
+    const activeParent = activeLink?.closest<HTMLElement>('[data-toc-children]');
+    if (activeParent?.hidden && activeParent.dataset.tocChildren) {
+      setTocBranchCollapsed(activeParent.dataset.tocChildren, false);
+    }
+
+    tocLinks.forEach((link) => {
+      const active = link.dataset.tocTarget === activeId;
+      link.classList.toggle('is-active', active);
+      if (active) {
+        link.setAttribute('aria-current', 'location');
+      } else {
+        link.removeAttribute('aria-current');
+      }
+    });
+  };
+
+  const schedulePageControls = () => {
+    if (!scrollFrame) {
+      scrollFrame = window.requestAnimationFrame(updatePageControls);
+    }
+  };
+
+  window.addEventListener('scroll', schedulePageControls, { passive: true });
+  window.addEventListener('resize', schedulePageControls);
+  onUiLocaleChange(() => {
+    tocBranchToggles.forEach((toggle) => {
+      const id = toggle.dataset.tocBranchToggle ?? '';
+      setTocBranchCollapsed(id, tocChildLists.get(id)?.hidden === true, false);
+    });
+
+    document.querySelectorAll<HTMLButtonElement>('.code-copy').forEach((button) => {
+      const state = button.dataset.copyState;
+      setCopyButtonState(button, state === 'success' || state === 'error' ? state : 'idle');
+    });
+
+    document.querySelectorAll<HTMLButtonElement>('.code-toggle').forEach((button) => {
+      const wrapper = button.closest<HTMLElement>('.code-block');
+      if (wrapper) {
+        setCodeToggleState(wrapper, button, !wrapper.classList.contains('is-collapsed'));
+      }
+    });
+
+    const toast = document.querySelector<HTMLElement>('.copy-toast.is-visible');
+    if (toast) {
+      toast.textContent = tCurrent(
+        toast.classList.contains('is-error')
+          ? 'article.copyFailureToast'
+          : 'article.copySuccessToast',
+      );
+    }
+  });
+  updatePageControls();
+</script>

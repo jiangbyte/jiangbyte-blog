@@ -1,0 +1,36 @@
+---
+import type { ArticleFeedEntry } from '@/lib/article-feed';
+import { getPostDescription } from '@/lib/description';
+import { topicArticlePath, topicPath } from '@/lib/topics';
+import ContentCard from './ContentCard.astro';
+import PostCard from './PostCard.astro';
+
+interface Props {
+  entry: ArticleFeedEntry;
+}
+
+const { entry } = Astro.props;
+---
+
+{
+  entry.kind === 'blog' ? (
+    <PostCard post={entry.post} />
+  ) : (
+    <ContentCard
+      href={topicArticlePath(entry.article)}
+      title={entry.article.title}
+      description={getPostDescription(entry.article.entry)}
+      body={entry.article.entry.body}
+      tags={entry.article.entry.data.tags}
+      cover={entry.article.entry.data.cover}
+      badge="专题"
+      badgeKey="badge.topic"
+      contextLabel={entry.article.topicName}
+      contextHref={topicPath(entry.article.topicSlug)}
+      autoCoverCategory={entry.article.topicName}
+      pinned={entry.article.entry.data.pinned}
+      featured={entry.article.entry.data.featured}
+      tagLinks
+    />
+  )
+}

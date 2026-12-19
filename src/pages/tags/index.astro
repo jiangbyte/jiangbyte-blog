@@ -1,21 +1,8 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { getPublishedPosts } from '@/lib/posts';
-import { tagPath } from '@/lib/taxonomy';
+import { getTags, tagPath } from '@/lib/taxonomy';
 
-const posts = await getPublishedPosts();
-const tagCounts = new Map<string, number>();
-
-posts.forEach((post) => {
-  post.data.tags.forEach((tag) => {
-    tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
-  });
-});
-
-const items = [...tagCounts.entries()].sort(
-  ([leftTag, leftCount], [rightTag, rightCount]) =>
-    rightCount - leftCount || leftTag.localeCompare(rightTag, 'zh-CN'),
-);
+const items = await getTags();
 ---
 
 <BaseLayout title="标签" titleKey="tags.pageTitle" description="按标签查找轻页中的全部文章。">
@@ -30,11 +17,14 @@ const items = [...tagCounts.entries()].sort(
 
     <div class="tag-index">
       {
-        items.map(([tag, count]) => (
-          <a href={tagPath(tag)}>
-            <span>#{tag}</span>
-            <small data-i18n="tags.articles" data-i18n-values={JSON.stringify({ count })}>
-              {count} 篇文章
+        items.map((tag) => (
+          <a href={tagPath(tag.name)}>
+            <span>#{tag.name}</span>
+            <small
+              data-i18n="tags.articles"
+              data-i18n-values={JSON.stringify({ count: tag.count })}
+            >
+              {tag.count} 篇文章
             </small>
             <i aria-hidden="true">→</i>
           </a>

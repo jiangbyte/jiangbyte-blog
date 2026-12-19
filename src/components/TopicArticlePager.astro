@@ -1,0 +1,59 @@
+---
+import { topicArticlePath, type Topic } from '@/lib/topics';
+
+interface Props {
+  topic: Topic;
+  currentArticleSlug: string;
+}
+
+const { topic, currentArticleSlug } = Astro.props;
+const currentIndex = topic.articles.findIndex(
+  (article) => article.articleSlug === currentArticleSlug,
+);
+const previousArticle = currentIndex > 0 ? topic.articles[currentIndex - 1] : undefined;
+const nextArticle =
+  currentIndex >= 0 && currentIndex < topic.articles.length - 1
+    ? topic.articles[currentIndex + 1]
+    : undefined;
+---
+
+<nav class="topic-article-pager" aria-label="专题文章切换" data-i18n-aria-label="topics.pagerAria">
+  {
+    previousArticle ? (
+      <a class="topic-article-pager__link is-prev" href={topicArticlePath(previousArticle)}>
+        <span class="topic-article-pager__eyebrow">
+          <span aria-hidden="true">←</span>
+          <span data-i18n="topics.previousArticle">上一篇</span>
+        </span>
+        <strong>{previousArticle.title}</strong>
+      </a>
+    ) : (
+      <span class="topic-article-pager__link is-prev is-disabled" aria-disabled="true">
+        <span class="topic-article-pager__eyebrow">
+          <span aria-hidden="true">←</span>
+          <span data-i18n="topics.previousArticle">上一篇</span>
+        </span>
+        <strong data-i18n="topics.firstArticle">已是第一篇</strong>
+      </span>
+    )
+  }
+  {
+    nextArticle ? (
+      <a class="topic-article-pager__link is-next" href={topicArticlePath(nextArticle)}>
+        <span class="topic-article-pager__eyebrow">
+          <span data-i18n="topics.nextArticle">下一篇</span>
+          <span aria-hidden="true">→</span>
+        </span>
+        <strong>{nextArticle.title}</strong>
+      </a>
+    ) : (
+      <span class="topic-article-pager__link is-next is-disabled" aria-disabled="true">
+        <span class="topic-article-pager__eyebrow">
+          <span data-i18n="topics.nextArticle">下一篇</span>
+          <span aria-hidden="true">→</span>
+        </span>
+        <strong data-i18n="topics.lastArticle">已是最后一篇</strong>
+      </span>
+    )
+  }
+</nav>

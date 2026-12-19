@@ -1,34 +1,28 @@
 ---
 import ArchivePage from '@/components/ArchivePage.astro';
-import {
-  getPublishedPosts,
-  getPublishedPostsWithDates,
-  paginatePosts,
-  type Post,
-} from '@/lib/posts';
+import { getPublishedArticleEntries, type ArticleFeedEntry } from '@/lib/article-feed';
+import { paginateItems } from '@/lib/posts';
 import { categoryPath, getCategories } from '@/lib/taxonomy';
 
 export async function getStaticPaths() {
-  const allPosts = await getPublishedPosts();
-  const datedPosts = await getPublishedPostsWithDates();
+  const allEntries = await getPublishedArticleEntries({ pinnedFirst: true });
   const categories = await getCategories();
 
   return categories.flatMap((category) => {
-    const categoryPosts = allPosts.filter((post) => post.data.category === category.name);
-    const recentPosts = datedPosts
-      .filter(({ post }) => post.data.category === category.name)
-      .slice(0, 10)
-      .map(({ post }) => post);
-    const { pages, totalPages } = paginatePosts(categoryPosts);
+    const categoryEntries = allEntries.filter(
+      (entry) => entry.kind === 'blog' && entry.post.data.category === category.name,
+    );
+    const recentPosts = categoryEntries.slice(0, 10);
+    const { pages, totalPages } = paginateItems(categoryEntries);
 
-    return pages.map(({ currentPage, posts }) => ({
+    return pages.map(({ currentPage, items }) => ({
       params: {
-        path: currentPage === 1 ? category.name : `${category.name}/page/${currentPage}`,
+        path: currentPage === 1 ? category.slug : `${category.slug}/page/${currentPage}`,
       },
       props: {
-        posts,
+        posts: items,
         recentPosts,
-        totalPosts: categoryPosts.length,
+        totalPosts: categoryEntries.length,
         currentPage,
         totalPages,
         activeCategory: category.name,
@@ -41,8 +35,8 @@ export async function getStaticPaths() {
 }
 
 interface Props {
-  posts: Post[];
-  recentPosts: Post[];
+  posts: ArticleFeedEntry[];
+  recentPosts: ArticleFeedEntry[];
   totalPosts: number;
   currentPage: number;
   totalPages: number;

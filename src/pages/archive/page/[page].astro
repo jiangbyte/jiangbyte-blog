@@ -1,9 +1,10 @@
 ---
 import ArchiveTimeline from '@/components/ArchiveTimeline.astro';
-import { getPublishedPostsWithDates, paginateItems, type DatedPost } from '@/lib/posts';
+import { getPublishedArticleEntries, type ArticleFeedEntry } from '@/lib/article-feed';
+import { paginateItems } from '@/lib/posts';
 
 export async function getStaticPaths() {
-  const allEntries = await getPublishedPostsWithDates();
+  const allEntries = await getPublishedArticleEntries();
   const { pages, totalPages } = paginateItems(allEntries);
 
   return pages
@@ -20,8 +21,8 @@ export async function getStaticPaths() {
 }
 
 interface Props {
-  entries: DatedPost[];
-  allEntries: DatedPost[];
+  entries: ArticleFeedEntry[];
+  allEntries: ArticleFeedEntry[];
   currentPage: number;
   totalPages: number;
 }

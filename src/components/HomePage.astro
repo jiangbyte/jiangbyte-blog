@@ -1,25 +1,40 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { site } from '@/config/site';
-import { getCarouselPosts, type Post } from '@/lib/posts';
+import { getCarouselEntries, type ArticleFeedEntry } from '@/lib/article-feed';
+import { getPostDescription } from '@/lib/description';
+import type { Post } from '@/lib/posts';
+import { getPublishedProjectsWithDates, projectPath } from '@/lib/projects';
 import { categoryPath, getCategories } from '@/lib/taxonomy';
+import { getTopics } from '@/lib/topics';
+import ContentCard from './ContentCard.astro';
 import FeaturedCarousel from './FeaturedCarousel.astro';
+import HomeFeedCard from './HomeFeedCard.astro';
 import IconPark from './IconPark.astro';
 import Pagination from './Pagination.astro';
 import PostCard from './PostCard.astro';
+import TopicCard from './TopicCard.astro';
 
 interface Props {
-  posts: Post[];
+  entries: ArticleFeedEntry[];
+  allEntries: ArticleFeedEntry[];
   allPosts: Post[];
   currentPage: number;
   totalPages: number;
 }
 
-const { posts, allPosts, currentPage, totalPages } = Astro.props;
+const { entries, allEntries, allPosts, currentPage, totalPages } = Astro.props;
 const categories = await getCategories();
 const topCategories = categories.slice(0, 10);
-const tagCount = new Set(allPosts.flatMap((post) => post.data.tags)).size;
-const carouselPosts = await getCarouselPosts();
+const tagCount = new Set(
+  allEntries.flatMap((entry) =>
+    entry.kind === 'blog' ? entry.post.data.tags : entry.article.entry.data.tags,
+  ),
+).size;
+const carouselEntries = await getCarouselEntries();
+const topics = await getTopics();
+const topicEntries = allEntries.filter((entry) => entry.kind === 'topic');
+const projects = await getPublishedProjectsWithDates();
 ---
 
 <BaseLayout
@@ -48,10 +63,7 @@ const carouselPosts = await getCarouselPosts();
         <a class="is-active" href="/" data-category-filter="" data-i18n="category.all"> 全部 </a>
         {
           categories.map((category) => (
-            <a
-              href={`/?category=${encodeURIComponent(category.name)}`}
-              data-category-filter={category.name}
-            >
+            <a href={categoryPath(category.name)} data-category-filter={category.name}>
               {category.name}
             </a>
           ))
@@ -70,7 +82,7 @@ const carouselPosts = await getCarouselPosts();
 
     <div class="home-grid">
       <div class="home-feed">
-        {carouselPosts.length > 0 && <FeaturedCarousel posts={carouselPosts} />}
+        {carouselEntries.length > 0 && <FeaturedCarousel entries={carouselEntries} />}
 
         <section id="latest" class="feed-section" aria-labelledby="latest-heading">
           <div class="feed-heading">
@@ -97,20 +109,46 @@ const carouselPosts = await getCarouselPosts();
               data-post-count
               data-i18n="home.postCount"
               data-i18n-values={JSON.stringify({
-                count: String(allPosts.length).padStart(2, '0'),
+                count: String(allEntries.length).padStart(2, '0'),
               })}
               data-i18n-values-en={JSON.stringify({
-                count: String(allPosts.length).padStart(2, '0'),
-              })}>{String(allPosts.length).padStart(2, '0')} 篇</span
+                count: String(allEntries.length).padStart(2, '0'),
+              })}>{String(allEntries.length).padStart(2, '0')} 篇</span
             >
           </div>
 
           <div data-feed-list>
-            {posts.map((post) => <PostCard post={post} />)}
+            {entries.map((entry) => <HomeFeedCard entry={entry} />)}
           </div>
 
-          <div class="search-results" data-search-results hidden>
+          <div
+            class="search-results"
+            data-search-results
+            data-search-total={allEntries.length}
+            hidden
+          >
             {allPosts.map((post) => <PostCard post={post} />)}
+            {topics.map((topic) => <TopicCard topic={topic} />)}
+            {topicEntries.map((entry) => <HomeFeedCard entry={entry} />)}
+            {
+              projects.map(({ project, title, category }) => (
+                <ContentCard
+                  href={projectPath(project)}
+                  title={title}
+                  description={getPostDescription(project)}
+                  body={project.body}
+                  tags={project.data.tags}
+                  cover={project.data.cover}
+                  badge="项目"
+                  badgeKey="badge.project"
+                  contextLabel={category.name}
+                  contextHref={category.href}
+                  pinned={project.data.pinned}
+                  featured={project.data.featured}
+                  autoCoverCategory="项目"
+                />
+              ))
+            }
           </div>
 
           <div class="empty-results" data-empty-results hidden>
@@ -151,7 +189,7 @@ const carouselPosts = await getCarouselPosts();
           <dl>
             <div>
               <dt data-i18n="home.statArticles">文章</dt>
-              <dd>{String(allPosts.length).padStart(2, '0')}</dd>
+              <dd>{String(allEntries.length).padStart(2, '0')}</dd>
             </div>
             <div>
               <dt data-i18n="home.statCategories">分类</dt>
@@ -214,6 +252,7 @@ const carouselPosts = await getCarouselPosts();
     ...document.querySelectorAll<HTMLElement>('[data-search-results] [data-search-item]'),
   ];
   const allCount = searchCards.length;
+  const feedCount = Number(searchResults?.dataset.searchTotal ?? allCount);
 
   const parseLabelValues = (element: HTMLElement | null, attribute: string) => {
     const raw = element?.getAttribute(attribute);
@@ -388,7 +427,7 @@ const carouselPosts = await getCarouselPosts();
     const { query, category, requestedPage } = currentState();
     const normalizedQuery = query.toLocaleLowerCase('zh-CN');
     const isFiltering = Boolean(query || category);
-    let visibleCount = allCount;
+    let visibleCount = feedCount;
 
     inputs.forEach((input) => {
       input.value = query;
@@ -444,6 +483,7 @@ const carouselPosts = await getCarouselPosts();
         renderFilterPagination(searchPagination, currentPage, totalPages, query, category);
       }
     } else {
+      visibleCount = feedCount;
       searchCards.forEach((card) => {
         card.hidden = false;
       });

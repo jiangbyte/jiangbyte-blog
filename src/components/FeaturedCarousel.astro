@@ -1,15 +1,15 @@
 ---
-import { postPath, readingTime, type Post } from '@/lib/posts';
-import { getPostDescription } from '@/lib/description';
+import type { CarouselEntry } from '@/lib/article-feed';
+import { readingTime } from '@/lib/posts';
 import { site } from '@/config/site';
 import AutoCover from './AutoCover.astro';
 import IconPark from './IconPark.astro';
 
 interface Props {
-  posts: Post[];
+  entries: CarouselEntry[];
 }
 
-const { posts } = Astro.props;
+const { entries } = Astro.props;
 ---
 
 <h1
@@ -30,11 +30,11 @@ const { posts } = Astro.props;
   <div class="feature-carousel__viewport">
     <div class="feature-carousel__track" data-carousel-track>
       {
-        posts.map((post, index) => (
+        entries.map((entry, index) => (
           <article
             class="feature-slide"
             aria-roledescription="slide"
-            aria-label={`${index + 1} / ${posts.length}`}
+            aria-label={`${index + 1} / ${entries.length}`}
             aria-hidden={index !== 0 ? 'true' : 'false'}
             inert={index !== 0}
           >
@@ -43,44 +43,48 @@ const { posts } = Astro.props;
             </span>
             <div class="feature-slide__copy">
               <p class="feature-slide__label">
-                {post.data.featured && (
+                {entry.featured && (
                   <span class="is-featured" data-i18n="badge.featured">
                     本期推荐
                   </span>
                 )}
-                {post.data.pinned && (
+                {entry.pinned && (
                   <span class="is-pinned" data-i18n="badge.pinned">
                     置顶
                   </span>
                 )}
-                {!post.data.featured && !post.data.pinned && (
+                {!entry.featured && !entry.pinned && (
                   <span class="is-default" data-i18n="badge.curated">
                     精选文章
                   </span>
                 )}
-                <b>{post.data.category}</b> / {String(index + 1).padStart(2, '0')}
+                <b>{entry.label}</b> / {String(index + 1).padStart(2, '0')}
               </p>
-              <h2>{post.data.title}</h2>
-              <p class="feature-slide__description">{getPostDescription(post)}</p>
+              <h2>{entry.title}</h2>
+              <p class="feature-slide__description">{entry.description}</p>
               <div class="feature-slide__footer">
-                <a class="primary-button" href={postPath(post)}>
-                  <span data-i18n="carousel.read">阅读文章</span>
+                <a class="primary-button" href={entry.href}>
+                  <span
+                    data-i18n={entry.kind === 'project' ? 'carousel.viewProject' : 'carousel.read'}
+                  >
+                    {entry.kind === 'project' ? '查看项目' : '阅读文章'}
+                  </span>
                   <span aria-hidden="true">→</span>
                 </a>
                 <span
                   data-i18n="article.readingTime"
-                  data-i18n-values={JSON.stringify({ minutes: readingTime(post.body) })}
+                  data-i18n-values={JSON.stringify({ minutes: readingTime(entry.body) })}
                 >
-                  {readingTime(post.body)} 分钟阅读
+                  {readingTime(entry.body)} 分钟阅读
                 </span>
               </div>
             </div>
 
             <div class="feature-slide__visual" aria-hidden="true">
-              {post.data.cover ? (
-                <img src={post.data.cover} alt="" />
+              {entry.cover ? (
+                <img src={entry.cover} alt="" />
               ) : (
-                <AutoCover title={post.data.title} category={post.data.category} compact />
+                <AutoCover title={entry.title} category={entry.label} compact />
               )}
             </div>
           </article>
@@ -90,7 +94,7 @@ const { posts } = Astro.props;
   </div>
 
   {
-    posts.length > 1 && (
+    entries.length > 1 && (
       <div class="feature-carousel__controls">
         <button
           type="button"
@@ -101,15 +105,15 @@ const { posts } = Astro.props;
           <IconPark name="left" />
         </button>
         <ol aria-label="选择推荐文章" data-i18n-aria-label="carousel.choose">
-          {posts.map((post, index) => (
+          {entries.map((entry, index) => (
             <li>
               <button
                 type="button"
-                aria-label={`查看第 ${index + 1} 篇：${post.data.title}`}
+                aria-label={`查看第 ${index + 1} 篇：${entry.title}`}
                 data-i18n-aria-label="carousel.chooseItem"
                 data-i18n-values={JSON.stringify({
                   page: index + 1,
-                  title: post.data.title,
+                  title: entry.title,
                 })}
                 aria-current={index === 0 ? 'true' : undefined}
                 data-carousel-dot={index}

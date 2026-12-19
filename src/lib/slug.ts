@@ -1,9 +1,11 @@
 import { pinyin } from 'pinyin-pro';
+import { parseContentFilename } from './content-filename.ts';
 
 export const POST_SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 interface SlugSource {
   id: string;
+  filePath?: string;
   data: {
     slug?: string;
   };
@@ -35,35 +37,41 @@ export function validatePostSlug(slug: string, source: string): string {
   return slug;
 }
 
-export function getPostSlug(post: SlugSource): string {
+export function getContentSlug(post: SlugSource): string {
   if (post.data.slug !== undefined) {
     return validatePostSlug(post.data.slug, post.id);
   }
 
-  const filename =
-    post.id
-      .split('/')
-      .at(-1)
-      ?.replace(/\.(?:md|mdx)$/i, '') ?? '';
-  const slug = slugifyFilename(filename);
+  const parsed = parseContentFilename(post.filePath ?? post.id);
+  const slug = slugifyFilename(parsed.title);
 
   if (!slug) {
     throw new Error(
-      `无法从文章文件名“${post.id}”生成拼音 URL。请在 frontmatter 中设置合法的 slug。`,
+      `无法从文章文件名“${post.filePath ?? post.id}”生成拼音 URL。请在 frontmatter 中设置合法的 slug。`,
     );
   }
   return slug;
 }
 
-export function assertUniquePostSlugs(posts: SlugSource[]): void {
+export function getPostSlug(post: SlugSource): string {
+  return getContentSlug(post);
+}
+
+export function assertUniqueSlugs(posts: SlugSource[], label = '文章'): void {
   const seen = new Map<string, string>();
 
   posts.forEach((post) => {
-    const slug = getPostSlug(post);
+    const slug = getContentSlug(post);
     const previous = seen.get(slug);
     if (previous) {
-      throw new Error(`文章 URL 冲突：“${slug}”同时来自“${previous}”和“${post.id}”。`);
+      throw new Error(
+        `${label} URL 冲突：“${slug}”同时来自“${previous}”和“${post.filePath ?? post.id}”。`,
+      );
     }
-    seen.set(slug, post.id);
+    seen.set(slug, post.filePath ?? post.id);
   });
+}
+
+export function assertUniquePostSlugs(posts: SlugSource[]): void {
+  assertUniqueSlugs(posts);
 }

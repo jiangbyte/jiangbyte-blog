@@ -1,0 +1,57 @@
+---
+import ProjectsPage from '@/components/ProjectsPage.astro';
+import { paginateItems, POSTS_PER_PAGE } from '@/lib/posts';
+import {
+  buildProjectCategories,
+  filterProjectsByCategory,
+  parseProjectCategory,
+  type ProjectCategory,
+  type ProjectCategoryTerm,
+} from '@/lib/project-category';
+import { getPublishedProjectsWithDates, type DatedProject } from '@/lib/projects';
+
+export async function getStaticPaths() {
+  const projects = await getPublishedProjectsWithDates();
+  const categories = buildProjectCategories(projects);
+
+  return categories.flatMap((category) => {
+    const categoryProjects = filterProjectsByCategory(projects, category.slug);
+    const { pages, totalPages } = paginateItems(categoryProjects, POSTS_PER_PAGE);
+
+    return pages.map(({ currentPage, items }) => ({
+      params: {
+        path: currentPage === 1 ? category.slug : `${category.slug}/page/${currentPage}`,
+      },
+      props: {
+        projects: items,
+        totalProjects: categoryProjects.length,
+        currentPage,
+        totalPages,
+        categories,
+        activeCategory: parseProjectCategory(category.name),
+      },
+    }));
+  });
+}
+
+interface Props {
+  projects: DatedProject[];
+  totalProjects: number;
+  currentPage: number;
+  totalPages: number;
+  categories: ProjectCategoryTerm[];
+  activeCategory: ProjectCategory;
+}
+
+const { projects, totalProjects, currentPage, totalPages, categories, activeCategory } =
+  Astro.props;
+---
+
+<ProjectsPage
+  projects={projects}
+  totalProjects={totalProjects}
+  currentPage={currentPage}
+  totalPages={totalPages}
+  categories={categories}
+  activeCategory={activeCategory}
+/>

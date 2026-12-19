@@ -11,7 +11,7 @@
     "preview": "astro preview",
     "check": "astro check",
     "lint": "eslint .",
-    "test": "node --test src/lib/description.test.ts src/lib/post-date.test.ts src/lib/slug.test.ts src/i18n/translate.test.ts",
+    "test": "node --test src/lib/content-filename.test.ts src/lib/content-layout.test.ts src/lib/description.test.ts src/lib/post-date.test.ts src/lib/project-category.test.ts src/lib/slug.test.ts src/lib/taxonomy-model.test.ts src/lib/topics-model.test.ts src/i18n/translate.test.ts",
     "deploy": "bash scripts/deploy.sh",
     "deploy-g": "bash scripts/deploy-g.sh",
     "format": "prettier . --write",

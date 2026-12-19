@@ -1,0 +1,100 @@
+---
+import type { ProjectCategoryTerm } from '@/lib/project-category';
+import IconPark from './IconPark.astro';
+
+interface Props {
+  categories: ProjectCategoryTerm[];
+  activeSlug?: string;
+}
+
+const { categories, activeSlug } = Astro.props;
+---
+
+<div class="category-strip-shell project-category-strip-shell" data-project-category-strip-shell>
+  <button
+    class="category-scroll is-prev"
+    type="button"
+    aria-label="向前滚动分类"
+    data-i18n-aria-label="category.scrollPrevious"
+    data-project-category-prev
+    disabled
+  >
+    <IconPark name="left" />
+  </button>
+  <nav
+    class="category-strip"
+    aria-label="项目分类"
+    data-i18n-aria-label="projects.categoryFilterTitle"
+    data-project-category-strip
+  >
+    <a
+      class:list={{ 'is-active': !activeSlug }}
+      href="/projects/"
+      aria-current={!activeSlug ? 'page' : undefined}
+      data-i18n="category.all"
+    >
+      全部
+    </a>
+    {
+      categories.map((category) => (
+        <a
+          class:list={{ 'is-active': category.slug === activeSlug }}
+          href={category.href}
+          aria-current={category.slug === activeSlug ? 'page' : undefined}
+        >
+          {category.name}
+        </a>
+      ))
+    }
+  </nav>
+  <button
+    class="category-scroll is-next"
+    type="button"
+    aria-label="向后滚动分类"
+    data-i18n-aria-label="category.scrollNext"
+    data-project-category-next
+    disabled
+  >
+    <IconPark name="right" />
+  </button>
+</div>
+
+<script>
+  (() => {
+    const shell = document.querySelector<HTMLElement>('[data-project-category-strip-shell]');
+    const strip = shell?.querySelector<HTMLElement>('[data-project-category-strip]');
+    const previous = shell?.querySelector<HTMLButtonElement>('[data-project-category-prev]');
+    const next = shell?.querySelector<HTMLButtonElement>('[data-project-category-next]');
+    if (!shell || !strip || !previous || !next) return;
+
+    const update = () => {
+      const maxScroll = strip.scrollWidth - strip.clientWidth;
+      const scrollable = maxScroll > 1;
+      shell.classList.toggle('is-scrollable', scrollable);
+      previous.disabled = !scrollable || strip.scrollLeft <= 1;
+      next.disabled = !scrollable || strip.scrollLeft >= maxScroll - 1;
+    };
+
+    const scroll = (direction: -1 | 1) => {
+      strip.scrollBy({
+        left: direction * Math.max(220, strip.clientWidth * 0.68),
+        behavior: 'smooth',
+      });
+    };
+
+    previous.addEventListener('click', () => scroll(-1));
+    next.addEventListener('click', () => scroll(1));
+    strip.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(update).observe(strip);
+    }
+
+    window.requestAnimationFrame(() => {
+      strip
+        .querySelector<HTMLAnchorElement>('a.is-active')
+        ?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+      update();
+    });
+  })();
+</script>

@@ -1,0 +1,18 @@
+---
+import ProjectsPage from '@/components/ProjectsPage.astro';
+import { paginateItems, POSTS_PER_PAGE } from '@/lib/posts';
+import { buildProjectCategories } from '@/lib/project-category';
+import { getPublishedProjectsWithDates } from '@/lib/projects';
+
+const projects = await getPublishedProjectsWithDates();
+const { pages, totalPages } = paginateItems(projects, POSTS_PER_PAGE);
+const categories = buildProjectCategories(projects);
+---
+
+<ProjectsPage
+  projects={pages[0]?.items ?? []}
+  totalProjects={projects.length}
+  currentPage={1}
+  totalPages={totalPages}
+  categories={categories}
+/>

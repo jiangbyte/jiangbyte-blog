@@ -1,0 +1,119 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getPostDescription } from '@/lib/description';
+import { topicArticlePath, type Topic, type TopicArticle } from '@/lib/topics';
+import { render } from 'astro:content';
+import ContentCard from './ContentCard.astro';
+import Pagination from './Pagination.astro';
+
+interface Props {
+  topic: Topic;
+  articles: TopicArticle[];
+  currentPage: number;
+  totalPages: number;
+}
+
+const { topic, articles, currentPage, totalPages } = Astro.props;
+const { Content: ReadmeContent } = await render(topic.readme);
+const description = topic.description;
+---
+
+<BaseLayout
+  title={currentPage === 1 ? topic.name : `${topic.name} · 第 ${currentPage} 页`}
+  titleKey={currentPage === 1 ? undefined : 'archivePage.pagedTitle'}
+  titleValues={{ title: topic.name, page: currentPage }}
+  description={description}
+>
+  <div class="page-container archive-page topic-page">
+    <header class="archive-intro">
+      <div>
+        <p data-i18n="topics.kicker">TOPIC</p>
+        <h1>{topic.name}</h1>
+        <span>{description}</span>
+      </div>
+      <strong>
+        {String(topic.count).padStart(2, '0')}
+        <small data-i18n="topics.unit" data-i18n-values={JSON.stringify({ count: topic.count })}>
+          篇
+        </small>
+      </strong>
+    </header>
+
+    <div class="topic-layout">
+      <div class="topic-feed">
+        <section class="feed-section archive-feed" aria-labelledby="topic-articles-heading">
+          <div class="feed-heading">
+            <div>
+              <p class="section-kicker">{currentPage === 1 ? 'TOPIC' : `PAGE ${currentPage}`}</p>
+              <h2 id="topic-articles-heading">
+                {topic.name}
+                {
+                  currentPage > 1 && (
+                    <span
+                      data-i18n="archivePage.pageSuffix"
+                      data-i18n-values={JSON.stringify({ page: currentPage })}
+                    >
+                      {' · '}第 {currentPage} 页
+                    </span>
+                  )
+                }
+              </h2>
+            </div>
+            <span
+              class="post-count"
+              data-i18n="home.postCount"
+              data-i18n-values={JSON.stringify({ count: topic.count })}
+            >
+              {String(topic.count).padStart(2, '0')} 篇
+            </span>
+          </div>
+
+          {
+            articles.length > 0 ? (
+              articles.map((article) => (
+                <ContentCard
+                  href={topicArticlePath(article)}
+                  title={article.title}
+                  description={getPostDescription(article.entry)}
+                  body={article.entry.body}
+                  tags={article.entry.data.tags}
+                  cover={article.entry.data.cover}
+                  badge="专题"
+                  badgeKey="badge.topic"
+                  contextLabel={topic.name}
+                  contextHref={topic.path}
+                  autoCoverCategory={topic.name}
+                  pinned={article.entry.data.pinned}
+                  featured={article.entry.data.featured}
+                  tagLinks
+                />
+              ))
+            ) : (
+              <div class="empty-results">
+                <span aria-hidden="true">集</span>
+                <h3 data-i18n="topics.detailEmptyTitle">暂无文章</h3>
+                <p data-i18n="topics.detailEmptyText">当前专题下还没有已发布文章。</p>
+              </div>
+            )
+          }
+        </section>
+
+        <Pagination currentPage={currentPage} totalPages={totalPages} basePath={topic.path} />
+      </div>
+
+      <aside class="topic-aside">
+        <section class="feed-section topic-readme" aria-labelledby="topic-readme-heading">
+          <div class="feed-heading">
+            <div>
+              <p class="section-kicker">README</p>
+              <h2 id="topic-readme-heading" data-i18n="topics.about">专题说明</h2>
+            </div>
+          </div>
+          <div class="topic-readme__body markdown-body">
+            <ReadmeContent />
+          </div>
+        </section>
+      </aside>
+    </div>
+  </div>
+</BaseLayout>

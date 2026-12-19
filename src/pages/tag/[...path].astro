@@ -1,47 +1,43 @@
 ---
 import ArchivePage from '@/components/ArchivePage.astro';
 import {
-  getPublishedPosts,
-  getPublishedPostsWithDates,
-  paginatePosts,
-  type Post,
-} from '@/lib/posts';
-import { tagPath } from '@/lib/taxonomy';
+  articleEntryTags,
+  getPublishedArticleEntries,
+  type ArticleFeedEntry,
+} from '@/lib/article-feed';
+import { paginateItems } from '@/lib/posts';
+import { getTags, tagPath } from '@/lib/taxonomy';
 
 export async function getStaticPaths() {
-  const allPosts = await getPublishedPosts();
-  const datedPosts = await getPublishedPostsWithDates();
-  const tags = [...new Set(allPosts.flatMap((post) => post.data.tags))];
+  const allEntries = await getPublishedArticleEntries({ pinnedFirst: true });
+  const tags = await getTags();
 
   return tags.flatMap((tag) => {
-    const taggedPosts = allPosts.filter((post) => post.data.tags.includes(tag));
-    const recentPosts = datedPosts
-      .filter(({ post }) => post.data.tags.includes(tag))
-      .slice(0, 10)
-      .map(({ post }) => post);
-    const { pages, totalPages } = paginatePosts(taggedPosts);
+    const taggedEntries = allEntries.filter((entry) => articleEntryTags(entry).includes(tag.name));
+    const recentPosts = taggedEntries.slice(0, 10);
+    const { pages, totalPages } = paginateItems(taggedEntries);
 
-    return pages.map(({ currentPage, posts }) => ({
+    return pages.map(({ currentPage, items }) => ({
       params: {
-        path: currentPage === 1 ? tag : `${tag}/page/${currentPage}`,
+        path: currentPage === 1 ? tag.slug : `${tag.slug}/page/${currentPage}`,
       },
       props: {
-        posts,
+        posts: items,
         recentPosts,
-        totalPosts: taggedPosts.length,
+        totalPosts: taggedEntries.length,
         currentPage,
         totalPages,
-        heading: `#${tag}`,
-        description: `所有标记为“${tag}”的文章，共 ${taggedPosts.length} 篇。`,
-        basePath: tagPath(tag),
+        heading: `#${tag.name}`,
+        description: `所有标记为“${tag.name}”的文章，共 ${taggedEntries.length} 篇。`,
+        basePath: tagPath(tag.name),
       },
     }));
   });
 }
 
 interface Props {
-  posts: Post[];
-  recentPosts: Post[];
+  posts: ArticleFeedEntry[];
+  recentPosts: ArticleFeedEntry[];
   totalPosts: number;
   currentPage: number;
   totalPages: number;

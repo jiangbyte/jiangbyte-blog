@@ -1,0 +1,75 @@
+---
+import ArticleView from '@/components/ArticleView.astro';
+import IconPark from '@/components/IconPark.astro';
+import TopicArticleDropdown from '@/components/TopicArticleDropdown.astro';
+import TopicArticlePager from '@/components/TopicArticlePager.astro';
+import { getPostDescription } from '@/lib/description';
+import { getTopics, topicPath, type Topic, type TopicArticle } from '@/lib/topics';
+import { render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const topics = await getTopics();
+
+  return topics.flatMap((topic) =>
+    topic.articles.map((article) => ({
+      params: { topic: topic.slug, article: article.articleSlug },
+      props: { article, topic },
+    })),
+  );
+}
+
+interface Props {
+  article: TopicArticle;
+  topic: Topic;
+}
+
+const { article, topic } = Astro.props;
+const { Content, headings } = await render(article.entry);
+const title = article.title;
+const description = getPostDescription(article.entry);
+const topicHref = topicPath(article.topicSlug);
+const badges = [
+  ...(article.entry.data.pinned
+    ? [{ label: '置顶', messageKey: 'badge.pinned' as const, className: 'is-pinned' }]
+    : []),
+  ...(article.entry.data.featured
+    ? [{ label: '本期推荐', messageKey: 'badge.featured' as const, className: 'is-featured' }]
+    : []),
+];
+---
+
+<ArticleView
+  title={title}
+  description={description}
+  body={article.entry.body}
+  Content={Content}
+  headings={headings}
+  cover={article.entry.data.cover}
+  tags={article.entry.data.tags}
+  tagLinks
+  badges={badges}
+  breadcrumbs={[
+    { label: '首页', href: '/', messageKey: 'article.breadcrumbHome' },
+    { label: '专题', href: '/topics/', messageKey: 'nav.topics' },
+    { label: article.topicName, href: topicHref },
+    { label: title },
+  ]}
+  primary={{ label: article.topicName, href: topicHref }}
+  metaKey="article.topicPrefix"
+  metaValue={article.topicName}
+>
+  <button
+    slot="title-action"
+    class="topic-article-title-toggle"
+    type="button"
+    aria-controls="topic-articles-dropdown"
+    aria-expanded="false"
+    aria-label="展开专题文章列表"
+    data-i18n-aria-label="topics.openArticleList"
+    data-topic-articles-toggle
+  >
+    <IconPark name="list" />
+  </button>
+  <TopicArticleDropdown slot="overlays" topic={topic} currentArticleSlug={article.articleSlug} />
+  <TopicArticlePager slot="article-footer" topic={topic} currentArticleSlug={article.articleSlug} />
+</ArticleView>

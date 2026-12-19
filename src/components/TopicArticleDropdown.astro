@@ -1,0 +1,94 @@
+---
+import { topicArticlePath, type Topic } from '@/lib/topics';
+
+interface Props {
+  topic: Topic;
+  currentArticleSlug: string;
+}
+
+const { topic, currentArticleSlug } = Astro.props;
+---
+
+<div id="topic-articles-dropdown" class="topic-article-dropdown" hidden>
+  <nav
+    class="topic-article-dropdown__nav"
+    aria-label="专题内文章列表"
+    data-i18n-aria-label="topics.articleListAria"
+  >
+    <ol class="topic-article-dropdown__list">
+      {
+        topic.articles.map((article, index) => {
+          const active = article.articleSlug === currentArticleSlug;
+          return (
+            <li class:list={{ 'is-active': active }}>
+              <a href={topicArticlePath(article)} aria-current={active ? 'page' : undefined}>
+                <span>{String(index + 1).padStart(2, '0')}</span>
+                <strong>{article.title}</strong>
+              </a>
+            </li>
+          );
+        })
+      }
+    </ol>
+  </nav>
+</div>
+
+<script>
+  const dropdown = document.querySelector<HTMLElement>('#topic-articles-dropdown');
+  const trigger = document.querySelector<HTMLButtonElement>('[data-topic-articles-toggle]');
+
+  if (dropdown && trigger) {
+    const close = (restoreFocus = false) => {
+      if (dropdown.hidden) return;
+      dropdown.hidden = true;
+      trigger.setAttribute('aria-expanded', 'false');
+      if (restoreFocus) trigger.focus();
+    };
+
+    const position = () => {
+      const rect = trigger.getBoundingClientRect();
+      const width = Math.min(340, window.innerWidth - 24);
+      const left = Math.min(Math.max(12, rect.right - width), window.innerWidth - width - 12);
+      const top = Math.min(rect.bottom + 8, window.innerHeight - 180);
+      dropdown.style.width = `${width}px`;
+      dropdown.style.left = `${left}px`;
+      dropdown.style.top = `${Math.max(12, top)}px`;
+    };
+
+    const open = () => {
+      dropdown.hidden = false;
+      trigger.setAttribute('aria-expanded', 'true');
+      position();
+    };
+
+    trigger.addEventListener('click', () => {
+      if (dropdown.hidden) open();
+      else close();
+    });
+
+    document.addEventListener('pointerdown', (event) => {
+      if (
+        dropdown.hidden ||
+        !(event.target instanceof Node) ||
+        dropdown.contains(event.target) ||
+        trigger.contains(event.target)
+      ) {
+        return;
+      }
+      close();
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !dropdown.hidden) {
+        event.preventDefault();
+        close(true);
+      }
+    });
+
+    dropdown.querySelectorAll<HTMLAnchorElement>('a').forEach((link) => {
+      link.addEventListener('click', () => close());
+    });
+    window.addEventListener('scroll', () => close(), { passive: true });
+    window.addEventListener('resize', () => close());
+  }
+</script>

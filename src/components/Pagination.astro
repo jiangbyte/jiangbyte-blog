@@ -1,13 +1,16 @@
 ---
+import type { MessageKey } from '@/i18n/messages';
+import { translate } from '@/i18n/translate';
 import IconPark from './IconPark.astro';
 
 interface Props {
   currentPage: number;
   totalPages: number;
   basePath?: string;
+  summaryKey?: MessageKey;
 }
 
-const { currentPage, totalPages, basePath = '/' } = Astro.props;
+const { currentPage, totalPages, basePath = '/', summaryKey = 'pagination.summary' } = Astro.props;
 const candidates = [1, totalPages, currentPage - 1, currentPage, currentPage + 1]
   .filter((page) => page >= 1 && page <= totalPages)
   .filter((page, index, pages) => pages.indexOf(page) === index)
@@ -148,13 +151,19 @@ const pageHref = (page: number) => (page === 1 ? basePath : `${basePath}page/${p
 
   <p
     class="post-pagination__summary"
-    data-i18n="pagination.summary"
+    data-i18n={summaryKey}
     data-i18n-values={JSON.stringify({
       current: currentPage,
       total: totalPages,
       perPage: 10,
     })}
   >
-    第 {currentPage} 页，共 {totalPages} 页 · 每页 10 篇文章
+    {
+      translate('zh-CN', summaryKey, {
+        current: currentPage,
+        total: totalPages,
+        perPage: 10,
+      })
+    }
   </p>
 </nav>

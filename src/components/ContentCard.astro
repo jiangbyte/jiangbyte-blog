@@ -1,0 +1,114 @@
+---
+import type { MessageKey } from '@/i18n/messages';
+import { readingTime } from '@/lib/posts';
+import { tagPath } from '@/lib/taxonomy';
+import AutoCover from './AutoCover.astro';
+
+interface Props {
+  href: string;
+  title: string;
+  description: string;
+  body?: string;
+  tags?: string[];
+  cover?: string;
+  badge: string;
+  badgeKey: MessageKey;
+  contextLabel?: string;
+  contextHref?: string;
+  autoCoverCategory: string;
+  pinned?: boolean;
+  featured?: boolean;
+  dataCategory?: string;
+  tagLinks?: boolean;
+}
+
+const {
+  href,
+  title,
+  description,
+  body,
+  tags = [],
+  cover,
+  badge,
+  badgeKey,
+  contextLabel,
+  contextHref,
+  autoCoverCategory,
+  pinned = false,
+  featured = false,
+  dataCategory = '',
+  tagLinks = false,
+} = Astro.props;
+const searchable = `${title} ${description} ${contextLabel ?? ''} ${tags.join(' ')}`;
+---
+
+<article
+  class="feed-card"
+  data-search-item
+  data-searchable={searchable}
+  data-category={dataCategory}
+>
+  <div class="feed-card__body">
+    <div class="feed-card__badges">
+      {
+        pinned && (
+          <span class="article-badge is-pinned" data-i18n="badge.pinned">
+            置顶
+          </span>
+        )
+      }
+      {
+        featured && (
+          <span class="article-badge is-featured" data-i18n="badge.featured">
+            本期推荐
+          </span>
+        )
+      }
+      {
+        !pinned && !featured && (
+          <span class="article-badge is-default" data-i18n={badgeKey}>
+            {badge}
+          </span>
+        )
+      }
+      {
+        contextLabel &&
+          (contextHref ? (
+            <a class="article-badge is-category" href={contextHref}>
+              {contextLabel}
+            </a>
+          ) : (
+            <span class="article-badge is-category">{contextLabel}</span>
+          ))
+      }
+    </div>
+    <h3>
+      <a href={href}>{title}</a>
+    </h3>
+    <p class="feed-card__description">{description}</p>
+    <div class="feed-card__meta">
+      <span
+        data-i18n="article.readingTime"
+        data-i18n-values={JSON.stringify({ minutes: readingTime(body) })}
+      >
+        {readingTime(body)} 分钟阅读
+      </span>
+      {
+        tags.length > 0 && (
+          <div class="tag-list" aria-label="文章标签" data-i18n-aria-label="article.tagsAria">
+            {tags.map((tag) => (tagLinks ? <a href={tagPath(tag)}>{tag}</a> : <span>{tag}</span>))}
+          </div>
+        )
+      }
+    </div>
+  </div>
+  <a class="feed-card__cover" href={href} tabindex="-1" aria-hidden="true">
+    {
+      cover ? (
+        <img src={cover} alt="" width="320" height="200" loading="lazy" />
+      ) : (
+        <AutoCover title={title} category={autoCoverCategory} />
+      )
+    }
+  </a>
+</article>

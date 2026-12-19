@@ -1,0 +1,54 @@
+---
+import ArticleView from '@/components/ArticleView.astro';
+import { getContentTitle } from '@/lib/content-filename';
+import { getPostDescription } from '@/lib/description';
+import { parseProjectCategory } from '@/lib/project-category';
+import { getPublishedProjects, type Project } from '@/lib/projects';
+import { getContentSlug } from '@/lib/slug';
+import { render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const projects = await getPublishedProjects();
+
+  return projects.map((project) => ({
+    params: { slug: getContentSlug(project) },
+    props: { project },
+  }));
+}
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const { Content, headings } = await render(project);
+const title = getContentTitle(project);
+const description = getPostDescription(project);
+const category = parseProjectCategory(project.data.category);
+const badges = [
+  ...(project.data.pinned
+    ? [{ label: '置顶', messageKey: 'badge.pinned' as const, className: 'is-pinned' }]
+    : []),
+  ...(project.data.featured
+    ? [{ label: '本期推荐', messageKey: 'badge.featured' as const, className: 'is-featured' }]
+    : []),
+];
+---
+
+<ArticleView
+  title={title}
+  description={description}
+  body={project.body}
+  Content={Content}
+  headings={headings}
+  cover={project.data.cover}
+  tags={project.data.tags}
+  badges={badges}
+  breadcrumbs={[
+    { label: '首页', href: '/', messageKey: 'article.breadcrumbHome' },
+    { label: '项目', href: '/projects/', messageKey: 'nav.projects' },
+    { label: category.name, href: category.href },
+    { label: title },
+  ]}
+  primary={{ label: category.name, href: category.href }}
+/>

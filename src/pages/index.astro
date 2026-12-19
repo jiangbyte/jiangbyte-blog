@@ -1,9 +1,16 @@
 ---
 import HomePage from '@/components/HomePage.astro';
-import { getPostPagination } from '@/lib/posts';
+import { getArticleFeedPagination } from '@/lib/article-feed';
+import { getPublishedPosts } from '@/lib/posts';
 
-const { allPosts, pages, totalPages } = await getPostPagination();
-const posts = pages[0]?.posts ?? [];
+const [allPosts, feed] = await Promise.all([getPublishedPosts(), getArticleFeedPagination()]);
+const entries = feed.pages[0]?.entries ?? [];
 ---
 
-<HomePage posts={posts} allPosts={allPosts} currentPage={1} totalPages={totalPages} />
+<HomePage
+  entries={entries}
+  allEntries={feed.allEntries}
+  allPosts={allPosts}
+  currentPage={1}
+  totalPages={feed.totalPages}
+/>

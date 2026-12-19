@@ -8,9 +8,13 @@ import LanguageSwitch from '@/components/LanguageSwitch.astro';
 import { site } from '@/config/site';
 import { enMessages, type MessageKey, type MessageParams } from '@/i18n/messages';
 import { translate, type UiLocale } from '@/i18n/translate';
+import { getContentTitle } from '@/lib/content-filename';
 import { getPublishedPosts, postPath } from '@/lib/posts';
+import { parseProjectCategory } from '@/lib/project-category';
+import { getPublishedProjectsWithDates, projectPath } from '@/lib/projects';
 import { getPostDescription } from '@/lib/description';
 import { categoryPath, tagPath } from '@/lib/taxonomy';
+import { getTopics, topicArticlePath } from '@/lib/topics';
 
 interface Props {
   title: string;
@@ -25,13 +29,42 @@ const pageTitle = displayTitle === site.name ? displayTitle : `${displayTitle} �
 const pathname = Astro.url.pathname;
 const showEntryChoice = pathname === '/';
 const posts = await getPublishedPosts();
+const topics = await getTopics();
+const projects = await getPublishedProjectsWithDates();
 const searchIndex = [
   ...posts.map((post) => ({
     type: 'article',
-    label: post.data.title,
+    label: getContentTitle(post),
     meta: post.data.category,
     href: postPath(post),
     keywords: [getPostDescription(post), post.data.category, ...post.data.tags].join(' '),
+  })),
+  ...topics.flatMap((topic) =>
+    topic.articles.map((article) => ({
+      type: 'topicArticle',
+      label: article.title,
+      meta: topic.name,
+      href: topicArticlePath(article),
+      keywords: [getPostDescription(article.entry), topic.name, ...article.entry.data.tags].join(
+        ' ',
+      ),
+    })),
+  ),
+  ...projects.map(({ project, title }) => ({
+    type: 'project',
+    label: title,
+    meta: [parseProjectCategory(project.data.category).name, project.data.tags[0]]
+      .filter(Boolean)
+      .join(' · '),
+    href: projectPath(project),
+    keywords: [getPostDescription(project), project.data.category, ...project.data.tags].join(' '),
+  })),
+  ...topics.map((topic) => ({
+    type: 'topic',
+    label: topic.name,
+    meta: '',
+    href: topic.path,
+    keywords: [topic.description, ...topic.articles.map((article) => article.title)].join(' '),
   })),
   ...[...new Set(posts.map((post) => post.data.category))].map((category) => ({
     type: 'category',
@@ -40,7 +73,12 @@ const searchIndex = [
     href: categoryPath(category),
     keywords: category,
   })),
-  ...[...new Set(posts.flatMap((post) => post.data.tags))].map((tag) => ({
+  ...[
+    ...new Set([
+      ...posts.flatMap((post) => post.data.tags),
+      ...topics.flatMap((topic) => topic.articles.flatMap((article) => article.entry.data.tags)),
+    ]),
+  ].map((tag) => ({
     type: 'tag',
     label: `#${tag}`,
     meta: '',
@@ -128,6 +166,17 @@ const englishMessagesJson = JSON.stringify(enMessages).replace(/</g, '\\u003c');
           <a href="/" aria-current={pathname === '/' ? 'page' : undefined}>
             <IconPark name="home" class="side-nav__icon" />
             <span data-i18n="nav.home">首页</span>
+          </a>
+          <a href="/topics/" aria-current={pathname.startsWith('/topics/') ? 'page' : undefined}>
+            <IconPark name="collection-files" class="side-nav__icon" />
+            <span data-i18n="nav.topics">专题</span>
+          </a>
+          <a
+            href="/projects/"
+            aria-current={pathname.startsWith('/projects/') ? 'page' : undefined}
+          >
+            <IconPark name="application-menu" class="side-nav__icon" />
+            <span data-i18n="nav.projects">项目</span>
           </a>
           <a href="/archive/" aria-current={pathname.startsWith('/archive/') ? 'page' : undefined}>
             <IconPark name="inbox" class="side-nav__icon" />
@@ -407,7 +456,7 @@ const englishMessagesJson = JSON.stringify(enMessages).replace(/</g, '\\u003c');
       import type { UiLocale } from '@/i18n/translate';
 
       interface SearchSuggestion {
-        type: 'article' | 'category' | 'tag';
+        type: 'article' | 'topicArticle' | 'project' | 'topic' | 'category' | 'tag';
         label: string;
         meta: string;
         href: string;
@@ -499,8 +548,11 @@ const englishMessagesJson = JSON.stringify(enMessages).replace(/</g, '\\u003c');
 
         const typeOrder = new Map([
           ['article', 0],
-          ['category', 1],
-          ['tag', 2],
+          ['topicArticle', 1],
+          ['project', 2],
+          ['topic', 3],
+          ['category', 4],
+          ['tag', 5],
         ]);
         matches = searchItems
           .map((item) => {
@@ -537,7 +589,7 @@ const englishMessagesJson = JSON.stringify(enMessages).replace(/</g, '\\u003c');
 
           const type = document.createElement('span');
           type.className = 'search-suggestions__type';
-          type.textContent = tCurrent(`search.${item.type}`);
+          type.textContent = tCurrent(`search.${item.type}` as Parameters<typeof tCurrent>[0]);
 
           const label = document.createElement('span');
           label.className = 'search-suggestions__label';
@@ -545,10 +597,17 @@ const englishMessagesJson = JSON.stringify(enMessages).replace(/</g, '\\u003c');
 
           const meta = document.createElement('span');
           meta.className = 'search-suggestions__meta';
-          meta.textContent =
-            item.type === 'article'
-              ? item.meta
-              : tCurrent(item.type === 'category' ? 'search.metaCategory' : 'search.metaTag');
+          const metaKey =
+            item.type === 'category'
+              ? 'search.metaCategory'
+              : item.type === 'tag'
+                ? 'search.metaTag'
+                : item.type === 'topic'
+                  ? 'search.metaTopic'
+                  : item.type === 'project' && !item.meta
+                    ? 'search.metaProject'
+                    : null;
+          meta.textContent = item.meta || (metaKey ? tCurrent(metaKey) : '');
 
           link.append(type, label, meta);
           listItem.append(link);
