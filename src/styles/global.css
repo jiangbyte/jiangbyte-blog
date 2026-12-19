@@ -2827,7 +2827,7 @@ html[data-locale-pending='en'] .article-copyright__en {
 .back-to-top {
   position: fixed;
   right: 28px;
-  bottom: 28px;
+  bottom: calc(48px + env(safe-area-inset-bottom));
   z-index: 60;
   display: grid;
   width: 44px;
@@ -4196,7 +4196,7 @@ body.toc-open .back-to-top {
 
   .back-to-top {
     right: 16px;
-    bottom: 18px;
+    bottom: calc(40px + env(safe-area-inset-bottom));
   }
 
   .markdown-body {

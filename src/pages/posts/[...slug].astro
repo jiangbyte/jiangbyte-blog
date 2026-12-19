@@ -241,15 +241,6 @@ toc.forEach((heading) => {
       </aside>
     </div>
   </div>
-  <button
-    class="back-to-top"
-    type="button"
-    aria-label="回到顶部"
-    data-i18n-aria-label="common.backToTop"
-    data-back-to-top
-  >
-    <IconPark name="up" />
-  </button>
   <ImageLightbox />
 </BaseLayout>
 
@@ -278,7 +269,6 @@ toc.forEach((heading) => {
       (target): target is { id: string; element: HTMLElement } =>
         target?.element instanceof HTMLElement,
     );
-  const backToTop = document.querySelector<HTMLButtonElement>('[data-back-to-top]');
   const tocBranchStorageKey = 'light-blog:toc-branch-collapsed';
 
   const setTocBranchCollapsed = (id: string, collapsed: boolean, persist = true) => {
@@ -864,8 +854,6 @@ toc.forEach((heading) => {
   let scrollFrame = 0;
   const updatePageControls = () => {
     scrollFrame = 0;
-    const scrollTop = window.scrollY;
-    backToTop?.classList.toggle('is-visible', scrollTop > 360);
 
     let activeId = '';
     for (const target of tocTargets) {
@@ -899,9 +887,6 @@ toc.forEach((heading) => {
     }
   };
 
-  backToTop?.addEventListener('click', () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  });
   window.addEventListener('scroll', schedulePageControls, { passive: true });
   window.addEventListener('resize', schedulePageControls);
   onUiLocaleChange(() => {

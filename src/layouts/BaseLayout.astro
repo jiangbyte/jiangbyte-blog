@@ -303,6 +303,18 @@ const englishMessagesJson = JSON.stringify(enMessages).replace(/</g, '\\u003c');
       </div>
     </div>
 
+    <button
+      class="back-to-top"
+      type="button"
+      aria-label="回到顶部"
+      title="回到顶部"
+      data-i18n-aria-label="common.backToTop"
+      data-i18n-title="common.backToTop"
+      data-back-to-top
+    >
+      <IconPark name="up" />
+    </button>
+
     <script is:inline define:vars={{ englishMessagesJson }}>
       (() => {
         if (document.documentElement.dataset.uiLocale !== 'en') {
@@ -418,6 +430,7 @@ const englishMessagesJson = JSON.stringify(enMessages).replace(/</g, '\\u003c');
       const localeButtons = [
         ...document.querySelectorAll<HTMLButtonElement>('button[data-ui-locale]'),
       ];
+      const backToTop = document.querySelector<HTMLButtonElement>('[data-back-to-top]');
       const searchItems =
         indexElement?.textContent && indexElement.textContent.trim()
           ? (JSON.parse(indexElement.textContent) as SearchSuggestion[])
@@ -636,6 +649,25 @@ const englishMessagesJson = JSON.stringify(enMessages).replace(/</g, '\\u003c');
         }
       });
 
+      let backToTopFrame = 0;
+      const updateBackToTop = () => {
+        backToTopFrame = 0;
+        backToTop?.classList.toggle('is-visible', window.scrollY > 360);
+      };
+      const scheduleBackToTop = () => {
+        if (!backToTopFrame) {
+          backToTopFrame = window.requestAnimationFrame(updateBackToTop);
+        }
+      };
+
+      backToTop?.addEventListener('click', () => {
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
+      });
+      window.addEventListener('scroll', scheduleBackToTop, { passive: true });
+      window.addEventListener('resize', scheduleBackToTop);
+      window.addEventListener('pageshow', scheduleBackToTop);
+
       localeButtons.forEach((button) => {
         button.addEventListener('click', () => {
           const locale = button.dataset.uiLocale;
@@ -660,6 +692,7 @@ const englishMessagesJson = JSON.stringify(enMessages).replace(/</g, '\\u003c');
       });
 
       applyUiTranslations();
+      updateBackToTop();
     </script>
   </body>
 </html>
