@@ -3423,15 +3423,44 @@ body.toc-open .back-to-top {
 }
 
 .markdown-body blockquote {
-  margin: 1.5rem 0;
-  padding: 0.2rem 0 0.2rem 1.2rem;
-  border-left: 2px solid var(--red);
-  background: transparent;
-  color: #4e5559;
-  font-size: 0.95rem;
+  position: relative;
+  margin: 2.1rem 0;
+  padding: 0.8rem 1.55rem 1.05rem 1.7rem;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--red-soft) 76%, var(--white));
+  color: #4b5257;
+  font-size: 1rem;
+  line-height: 1.9;
+}
+
+.markdown-body blockquote::before {
+  position: absolute;
+  top: -0.55rem;
+  left: -0.15rem;
+  color: color-mix(in srgb, var(--red) 48%, transparent);
+  content: '“';
+  font-family: var(--journal);
+  font-size: 3.2rem;
+  font-weight: 700;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.markdown-body blockquote::after {
+  position: absolute;
+  right: -0.1rem;
+  bottom: -1.65rem;
+  color: color-mix(in srgb, var(--red) 48%, transparent);
+  content: '”';
+  font-family: var(--journal);
+  font-size: 3.2rem;
+  font-weight: 700;
+  line-height: 1;
+  pointer-events: none;
 }
 
 .markdown-body blockquote p {
+  margin: 0.55em 0;
   text-indent: 0;
 }
 
@@ -3449,9 +3478,26 @@ body.toc-open .back-to-top {
 }
 
 .markdown-body blockquote blockquote {
-  margin-block: 0.9rem;
-  border-left-color: #a7adb1;
-  background: transparent;
+  margin: 0.85rem 0 0;
+  padding: 0.4rem 2.1rem 0.5rem 1.9rem;
+  border-radius: 6px;
+  background: rgb(255 255 255 / 62%);
+  color: #5b6368;
+  font-size: 0.93em;
+}
+
+.markdown-body blockquote blockquote::before {
+  top: -0.35rem;
+  left: -0.1rem;
+  color: rgb(17 20 23 / 28%);
+  font-size: 2.15rem;
+}
+
+.markdown-body blockquote blockquote::after {
+  right: -0.1rem;
+  bottom: -0.7rem;
+  color: rgb(17 20 23 / 28%);
+  font-size: 2.15rem;
 }
 
 .markdown-body hr {
@@ -3577,9 +3623,9 @@ body.toc-open .back-to-top {
   margin: 1.5rem 0;
   padding: 1.25rem 1.35rem;
   overflow-x: auto;
-  border: 1px solid #2c3034;
+  border: 1px solid #3c3c3c;
   border-radius: 10px;
-  background: #151719;
+  background: #1e1e1e;
   box-shadow: none;
   font-family: var(--mono);
   font-size: 0.84rem;
@@ -3590,9 +3636,9 @@ body.toc-open .back-to-top {
 .markdown-body .code-block {
   position: relative;
   margin: 1.5rem 0;
-  border: 1px solid #2c3034;
+  border: 1px solid #3c3c3c;
   border-radius: 12px;
-  background: #151719;
+  background: #1e1e1e;
   box-shadow: none;
   overflow: hidden;
 }
@@ -3625,28 +3671,28 @@ body.toc-open .back-to-top {
   padding: 6px 10px 6px 14px;
   align-items: center;
   gap: 8px;
-  border-bottom: 1px solid #30343a;
-  background: #24282c;
-  color: #b4bbc0;
+  border-bottom: 1px solid #3c3c3c;
+  background: #252526;
+  color: #cccccc;
   font-family: var(--mono);
   font-size: 0.72rem;
 }
 
 .markdown-body .code-toolbar::before {
-  width: 7px;
-  height: 7px;
-  margin-right: 28px;
-  flex: 0 0 7px;
+  width: 10px;
+  height: 10px;
+  margin-right: 36px;
+  flex: 0 0 10px;
   border-radius: 50%;
   background: #ff5f57;
   box-shadow:
-    14px 0 0 #febc2e,
-    28px 0 0 #28c840;
+    16px 0 0 #febc2e,
+    32px 0 0 #28c840;
   content: '';
 }
 
 .markdown-body .code-toolbar > span {
-  color: #aeb5bb;
+  color: #cccccc;
   font-size: 0.7rem;
   font-weight: 600;
   letter-spacing: 0.08em;
@@ -3664,8 +3710,8 @@ body.toc-open .back-to-top {
   gap: 5px;
   border: 0;
   border-radius: 999px;
-  background: #151719;
-  color: #d5d9dc;
+  background: #1e1e1e;
+  color: #cccccc;
   cursor: pointer;
   font: inherit;
   font-size: 0.7rem;
@@ -3701,7 +3747,7 @@ body.toc-open .back-to-top {
   border: 0;
   border-radius: 0;
   background: transparent;
-  color: #d5d9dc;
+  color: #cccccc;
   cursor: pointer;
   font: inherit;
   font-size: 0.7rem;
@@ -3731,7 +3777,7 @@ body.toc-open .back-to-top {
 }
 
 .markdown-body .astro-code {
-  background-color: #151719 !important;
+  background-color: #1e1e1e !important;
 }
 
 .markdown-body pre code {
@@ -3742,8 +3788,8 @@ body.toc-open .back-to-top {
   display: block;
   margin: -1.25rem -1.35rem 1rem;
   padding: 0.6rem 1.35rem;
-  border-bottom: 1px solid #30343a;
-  color: #aeb3b8;
+  border-bottom: 1px solid #3c3c3c;
+  color: #cccccc;
   font-family: var(--mono);
   font-size: 0.76rem;
   letter-spacing: 0.03em;
@@ -4557,6 +4603,24 @@ body.toc-open .back-to-top {
     font-size: 1.3rem;
   }
 
+  .markdown-body blockquote {
+    margin: 1.75rem 0;
+    padding: 0.7rem 1.3rem 0.85rem 1.45rem;
+    border-radius: 6px;
+  }
+
+  .markdown-body blockquote::before {
+    top: -0.4rem;
+    left: -0.1rem;
+    font-size: 2.6rem;
+  }
+
+  .markdown-body blockquote::after {
+    right: -0.05rem;
+    bottom: -1.35rem;
+    font-size: 2.6rem;
+  }
+
   .markdown-body pre {
     margin-inline: -0.35rem;
     padding: 1rem;
@@ -4763,7 +4827,7 @@ body.toc-open .back-to-top {
 .project-card__cover {
   display: block;
   overflow: hidden;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 16 / 7;
   background: var(--surface);
 }
 

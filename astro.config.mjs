@@ -185,7 +185,7 @@ export default defineConfig({
     remarkPlugins: [typoraImages, remarkMath],
     rehypePlugins: [[rehypeKatex, { strict: 'warn' }], externalLinks, responsiveTables],
     shikiConfig: {
-      theme: 'github-dark',
+      theme: 'dark-plus',
       wrap: false,
       transformers: [codeMetaTransformer()],
     },
