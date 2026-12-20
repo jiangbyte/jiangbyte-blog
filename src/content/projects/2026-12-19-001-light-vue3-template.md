@@ -5,7 +5,7 @@ tags:
   - "Vue 3"
   - "TypeScript"
   - "前端模板"
-cover: /img/projects/light-vue3-template.png
+cover: ./assets/light-vue3-template.png
 ---
 
 ## 简介

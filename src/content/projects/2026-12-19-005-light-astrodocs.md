@@ -5,7 +5,7 @@ tags:
   - "Astro"
   - "文档站"
   - "模板"
-cover: /img/projects/light-astrodocs.png
+cover: ./assets/light-astrodocs.png
 ---
 
 ## 简介

@@ -5,7 +5,7 @@ tags:
   - "ASP.NET"
   - "Clean Architecture"
   - "项目模板"
-cover: /img/projects/light-aspnet-template.png
+cover: ./assets/light-aspnet-template.png
 ---
 
 ## 简介

@@ -5,7 +5,7 @@ tags:
   - "相似度"
   - "GST"
   - "go-zero"
-cover: /img/projects/light-similarity.png
+cover: ./assets/light-similarity.png
 ---
 
 ## 简介

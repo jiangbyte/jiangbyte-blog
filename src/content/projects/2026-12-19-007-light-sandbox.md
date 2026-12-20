@@ -5,7 +5,7 @@ tags:
   - "沙箱"
   - "判题"
   - "gRPC"
-cover: /img/projects/light-sandbox.png
+cover: ./assets/light-sandbox.png
 ---
 
 ## 简介

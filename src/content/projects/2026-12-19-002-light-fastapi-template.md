@@ -5,7 +5,7 @@ tags:
   - "FastAPI"
   - "Python"
   - "项目模板"
-cover: /img/projects/light-fastapi-template.png
+cover: ./assets/light-fastapi-template.png
 ---
 
 ## 简介
