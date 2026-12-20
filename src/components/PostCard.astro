@@ -2,6 +2,7 @@
 import { postPath, readingTime, type Post } from '@/lib/posts';
 import { getContentTitle } from '@/lib/content-filename';
 import { getPostDescription } from '@/lib/description';
+import { getCoverSrc } from '@/lib/covers';
 import { categoryPath, tagPath } from '@/lib/taxonomy';
 import AutoCover from './AutoCover.astro';
 
@@ -13,6 +14,7 @@ const { post } = Astro.props;
 const title = getContentTitle(post);
 const category = post.data.category;
 const description = getPostDescription(post);
+const coverSrc = getCoverSrc(post.data.cover);
 const searchable = `${title} ${description} ${category} ${post.data.tags.join(' ')}`;
 ---
 
@@ -67,8 +69,8 @@ const searchable = `${title} ${description} ${category} ${post.data.tags.join(' 
   </div>
   <a class="feed-card__cover" href={postPath(post)} tabindex="-1" aria-hidden="true">
     {
-      post.data.cover ? (
-        <img src={post.data.cover} alt="" width="320" height="200" loading="lazy" />
+      coverSrc ? (
+        <img src={coverSrc} alt="" width="320" height="200" loading="lazy" />
       ) : (
         <AutoCover title={title} category={category} />
       )

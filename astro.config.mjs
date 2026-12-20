@@ -2,44 +2,22 @@ import react from '@astrojs/react';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
-import { existsSync } from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import rehypeKatex from 'rehype-katex';
 import remarkMath from 'remark-math';
 import { site } from './src/config/site';
 import { validateContentLayout } from './src/lib/content-layout';
+import { normalizeTyporaAssetUrl } from './src/lib/typora-paths';
 
 validateContentLayout();
 
 function typoraImages() {
   return (tree, file) => {
     if (!file.path) return;
-
-    const rawPath = String(file.path);
-    const sourcePath = rawPath.startsWith('file:') ? fileURLToPath(rawPath) : rawPath;
-    const sourceDir = path.dirname(sourcePath);
-    const filename = path.basename(sourcePath, path.extname(sourcePath));
-    const contentRoot = path.resolve(process.cwd(), 'src', 'content');
-
-    const rewrite = (url) => {
-      if (/^(?:https?:|data:|blob:|#)/.test(url)) return url;
-
-      let normalized = url.replaceAll('\\', '/');
-      normalized = normalized.replaceAll('${filename}', filename).replaceAll('$filename', filename);
-
-      if (!normalized.startsWith('/')) return normalized;
-
-      const relativePath = normalized.replace(/^\/+/, '');
-      const diskPath = path.resolve(sourceDir, decodeURIComponent(relativePath));
-      const insideContent = diskPath.startsWith(`${contentRoot}${path.sep}`);
-
-      return insideContent && existsSync(diskPath) ? `./${relativePath}` : normalized;
-    };
+    const sourcePath = String(file.path);
 
     const visit = (node) => {
       if ((node.type === 'image' || node.type === 'definition') && typeof node.url === 'string') {
-        node.url = rewrite(node.url);
+        node.url = normalizeTyporaAssetUrl(node.url, sourcePath);
       }
       node.children?.forEach(visit);
     };

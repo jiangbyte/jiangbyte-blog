@@ -9,6 +9,7 @@ import { site } from '@/config/site';
 import type { MessageKey } from '@/i18n/messages';
 import { translate } from '@/i18n/translate';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getCoverSrc, type CoverAsset } from '@/lib/covers';
 import { readingTime } from '@/lib/posts';
 import { tagPath } from '@/lib/taxonomy';
 
@@ -36,7 +37,7 @@ interface Props {
   body?: string;
   Content: AstroComponentFactory;
   headings: MarkdownHeading[];
-  cover?: string;
+  cover?: CoverAsset;
   tags?: string[];
   tagLinks?: boolean;
   breadcrumbs: Breadcrumb[];
@@ -62,6 +63,7 @@ const {
   metaValue = '',
 } = Astro.props;
 const minutes = readingTime(body);
+const coverSrc = getCoverSrc(cover);
 const primaryText = primary?.messageKey ? translate('zh-CN', primary.messageKey) : primary?.label;
 const toc = headings.filter(
   ({ depth, slug }) => (depth === 2 || depth === 3) && slug !== 'footnote-label',
@@ -199,14 +201,14 @@ toc.forEach((heading) => {
         </header>
 
         {
-          cover && (
+          coverSrc && (
             <figure class="article-cover">
-              <img src={cover} alt={title} />
+              <img src={coverSrc} alt={title} />
             </figure>
           )
         }
 
-        <div class:list={['article-layout', { 'has-cover': Boolean(cover) }]}>
+        <div class:list={['article-layout', { 'has-cover': Boolean(coverSrc) }]}>
           <div class="markdown-body">
             <Content />
           </div>

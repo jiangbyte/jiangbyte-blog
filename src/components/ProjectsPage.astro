@@ -3,8 +3,8 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import { getPostDescription } from '@/lib/description';
 import type { ProjectCategory, ProjectCategoryTerm } from '@/lib/project-category';
 import { projectPath, type DatedProject } from '@/lib/projects';
+import ContentCard from './ContentCard.astro';
 import Pagination from './Pagination.astro';
-import ProjectCard from './ProjectCard.astro';
 import ProjectCategoryStrip from './ProjectCategoryStrip.astro';
 
 interface Props {
@@ -100,23 +100,22 @@ const description = activeCategory
 
       {
         projects.length > 0 ? (
-          <div
-            class="project-grid"
-            aria-label="项目卡片列表"
-            data-i18n-aria-label="projects.gridAria"
-          >
+          <div class="project-list" aria-label="项目列表" data-i18n-aria-label="projects.gridAria">
             {projects.map(({ project, title, category }) => (
-              <ProjectCard
+              <ContentCard
                 href={projectPath(project)}
                 title={title}
                 description={getPostDescription(project)}
                 body={project.body}
                 tags={project.data.tags}
                 cover={project.data.cover}
-                categoryName={category.name}
-                categoryHref={category.href}
+                badge="项目"
+                badgeKey="badge.project"
+                contextLabel={category.name}
+                contextHref={category.href}
                 pinned={project.data.pinned}
                 featured={project.data.featured}
+                autoCoverCategory="项目"
               />
             ))}
           </div>

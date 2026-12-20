@@ -1,5 +1,6 @@
 ---
 import type { CarouselEntry } from '@/lib/article-feed';
+import { getCoverSrc } from '@/lib/covers';
 import { readingTime } from '@/lib/posts';
 import { site } from '@/config/site';
 import AutoCover from './AutoCover.astro';
@@ -81,8 +82,8 @@ const { entries } = Astro.props;
             </div>
 
             <div class="feature-slide__visual" aria-hidden="true">
-              {entry.cover ? (
-                <img src={entry.cover} alt="" />
+              {getCoverSrc(entry.cover) ? (
+                <img src={getCoverSrc(entry.cover)} alt="" />
               ) : (
                 <AutoCover title={entry.title} category={entry.label} compact />
               )}

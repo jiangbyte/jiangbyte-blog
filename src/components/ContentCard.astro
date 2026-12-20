@@ -1,5 +1,6 @@
 ---
 import type { MessageKey } from '@/i18n/messages';
+import { getCoverSrc, type CoverAsset } from '@/lib/covers';
 import { readingTime } from '@/lib/posts';
 import { tagPath } from '@/lib/taxonomy';
 import AutoCover from './AutoCover.astro';
@@ -10,7 +11,7 @@ interface Props {
   description: string;
   body?: string;
   tags?: string[];
-  cover?: string;
+  cover?: CoverAsset;
   badge: string;
   badgeKey: MessageKey;
   contextLabel?: string;
@@ -39,6 +40,7 @@ const {
   dataCategory = '',
   tagLinks = false,
 } = Astro.props;
+const coverSrc = getCoverSrc(cover);
 const searchable = `${title} ${description} ${contextLabel ?? ''} ${tags.join(' ')}`;
 ---
 
@@ -104,8 +106,8 @@ const searchable = `${title} ${description} ${contextLabel ?? ''} ${tags.join(' 
   </div>
   <a class="feed-card__cover" href={href} tabindex="-1" aria-hidden="true">
     {
-      cover ? (
-        <img src={cover} alt="" width="320" height="200" loading="lazy" />
+      coverSrc ? (
+        <img src={coverSrc} alt="" width="320" height="200" loading="lazy" />
       ) : (
         <AutoCover title={title} category={autoCoverCategory} />
       )

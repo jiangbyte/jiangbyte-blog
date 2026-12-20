@@ -239,7 +239,7 @@ src/content/projects/
 
 ## Typora 图片目录
 
-以下保存方式均可直接用于文章：
+以下保存方式均可直接用于文章正文图片与 frontmatter `cover`：
 
 - 当前文件夹：`./image.png`
 - 共享资源目录：`./assets/image.png`
@@ -248,6 +248,8 @@ src/content/projects/
 
 构建时会自动替换 `${filename}` 和 `$filename`，并转换 Windows 反斜杠路径。
 根路径会优先查找文章旁的内容资源；找不到时按 `public/` 下的普通绝对路径处理。
+本地 `cover` 会自动进入 Astro 图片资源管线并生成带哈希的地址，`public/` 与远程 URL
+则保持原地址。
 图片应保存在对应集合的 `assets/` 目录或 `public/` 中，不要写入本机绝对路径。
 
 ## 内容自动生成

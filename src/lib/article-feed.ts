@@ -1,3 +1,4 @@
+import type { CoverAsset } from './covers';
 import { getPostDescription } from './description';
 import { getPublishedPostsWithDates, paginateItems, postPath, type DatedPost } from './posts';
 import { getPublishedProjectsWithDates, projectPath } from './projects';
@@ -79,7 +80,7 @@ export interface CarouselEntry {
   href: string;
   label: string;
   body?: string;
-  cover?: string;
+  cover?: CoverAsset;
   pinned: boolean;
   featured: boolean;
   createdAt: Date;
