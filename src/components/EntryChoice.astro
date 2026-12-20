@@ -24,7 +24,15 @@ import IconPark from './IconPark.astro';
     </button>
 
     <header class="entry-gate__header">
-      <img class="entry-gate__mark" src={site.logo.image} alt="" width="44" height="44" />
+      <span class="entry-gate__mark" aria-hidden="true">
+        {
+          site.logo.image ? (
+            <img src={site.logo.image} alt="" width="44" height="44" />
+          ) : (
+            site.logo.text
+          )
+        }
+      </span>
       <div>
         <p class="entry-gate__eyebrow" data-i18n="entryGate.eyebrow">欢迎来到狐栈记</p>
         <h2 id="entry-gate-title" data-i18n="entryGate.title">选择你的入口</h2>
@@ -100,11 +108,30 @@ import IconPark from './IconPark.astro';
   }
 
   .entry-gate__mark {
-    display: block;
+    display: grid;
     width: 44px;
     height: 44px;
     flex: 0 0 44px;
+    place-items: center;
+    overflow: hidden;
     border-radius: 10px;
+    background: var(--ink);
+    color: var(--white);
+    font-family: var(--songti);
+    font-size: 1.55rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .entry-gate__mark img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .entry-gate__mark:has(> img) {
+    background: transparent;
   }
 
   .entry-gate__close {

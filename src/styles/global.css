@@ -26,6 +26,7 @@
   --journal: 'Source Serif 4 Variable', 'Noto Serif SC Variable', 'Songti SC', 'STSong', serif;
   --sans: var(--journal);
   --serif: var(--journal);
+  --songti: 'Noto Serif SC Variable', 'Songti SC', 'STSong', 'SimSun', serif;
   --mono: 'JetBrains Mono Variable', 'Noto Serif SC Variable', monospace;
   color-scheme: light;
   font-synthesis: none;
@@ -191,7 +192,9 @@ a {
   width: 34px;
   height: 34px;
   border-radius: 8px;
-  font-size: 1rem;
+  font-family: var(--songti);
+  font-size: 1.22rem;
+  line-height: 1;
 }
 
 .wordmark__copy {
@@ -315,7 +318,9 @@ a {
   width: 30px;
   height: 30px;
   border-radius: 6px;
-  font-size: 0.85rem;
+  font-family: var(--songti);
+  font-size: 1.05rem;
+  line-height: 1;
 }
 
 .mobile-drawer-close,

@@ -1,19 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" role="img" aria-labelledby="title desc">
-  <title id="title">狐栈记抽象狐字标志</title>
-  <desc id="desc">黑色圆角印章内的抽象狐字，白色几何笔画配中国红收笔。</desc>
+  <title id="title">狐栈记宋体狐字标志</title>
+  <desc id="desc">黑色圆角印章内的宋体狐字，左侧笔画为白色，右侧笔画以中国红渐变收笔。</desc>
+
+  <defs>
+    <linearGradient id="fox-ink" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset=".36" stop-color="#FFFFFF"/>
+      <stop offset=".58" stop-color="#E59A9F"/>
+      <stop offset=".74" stop-color="#C9232D"/>
+      <stop offset="1" stop-color="#C9232D"/>
+    </linearGradient>
+  </defs>
 
   <rect width="80" height="80" rx="18" fill="#111417"/>
-
-  <g fill="none" stroke="#FFFFFF" stroke-linecap="square" stroke-linejoin="miter">
-    <path d="M25 21 13.5 34" stroke-width="6.5"/>
-    <path d="M27.5 23c.5 13-1.5 28.5-10.5 40" stroke-width="7.5"/>
-    <path d="M25 41 14.5 52" stroke-width="6"/>
-
-    <path d="M36 25c10 1.5 21-1 31-5.5l3 4" stroke-width="6.5"/>
-    <path d="M38.5 27c2 12-1 25-8 37" stroke-width="7"/>
-    <path d="M50 27v31l-6 4" stroke-width="6.5"/>
-    <path d="m50 46 7 13" stroke-width="5.5"/>
+  <g transform="translate(12.62 60.79) scale(.05485 -.05485)">
+    <path
+      fill="#FFFFFF"
+      d="M63 811 52 801C98 752 130 700 153 646C116 585 72 527 25 480L34 469C87 498 135 533 179 571C185 546 191 521 194 494C156 389 89 282 7 203L14 193C88 229 155 277 206 327V308C206 196 198 85 173 47C166 36 159 33 144 33C114 33 55 39 55 39V25C84 17 103 4 114 -8C125 -21 130 -48 130 -89C190 -89 233 -75 256 -41C306 32 317 172 313 307C310 428 294 536 242 631C284 674 319 718 347 758C371 754 380 760 386 770L252 844C237 803 216 755 189 706C156 744 115 779 63 811Z"
+    />
+    <path
+      fill="url(#fox-ink)"
+      d="M726 233 711 229C723 192 736 146 744 99L687 87V730L779 740C783 409 801 74 908 -86C916 -34 937 8 986 27L990 37C871 176 818 444 801 742L864 751C893 739 915 738 927 748L823 853C752 820 622 773 509 743L389 781V477C389 290 380 86 275 -79L288 -89C482 64 494 295 494 475V718L590 723V99C590 76 583 67 539 45L597 -54C607 -49 618 -38 625 -21C671 9 715 40 749 65C753 34 754 4 752 -24C816 -95 890 63 726 233Z"
+    />
   </g>
-
-  <path d="M59.5 23c0 11 2 23 7 33l3.5 5" fill="none" stroke="#C9232D" stroke-width="8" stroke-linecap="square" stroke-linejoin="miter"/>
 </svg>
