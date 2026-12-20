@@ -3,6 +3,34 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import { getTags, tagPath } from '@/lib/taxonomy';
 
 const items = await getTags();
+const maxCount = Math.max(1, ...items.map((tag) => tag.count));
+const tagSize = (count: number) => {
+  const ratio = maxCount === 1 ? 0 : Math.log1p(count - 1) / Math.log1p(maxCount - 1);
+  return (0.84 + ratio * 0.72).toFixed(2);
+};
+const tagTier = (count: number) => {
+  if (count >= 6) return 3;
+  if (count >= 3) return 2;
+  if (count >= 2) return 1;
+  return 0;
+};
+const tagMotion = (index: number) => {
+  const floatX = ((index * 7) % 11) - 5;
+  const floatY = ((index * 5) % 13) - 6;
+  const duration = 4 + (index % 6) * 0.6;
+  const delay = (-((index * 1.37) % 8)).toFixed(2);
+  const angle = (((index * 3) % 5) - 2) * 0.65;
+  const tilt = index % 2 === 0 ? 1.25 : -1.25;
+
+  return [
+    `--tag-float-x: ${floatX}px`,
+    `--tag-float-y: ${floatY}px`,
+    `--tag-duration: ${duration.toFixed(1)}s`,
+    `--tag-delay: ${delay}s`,
+    `--tag-angle: ${angle}deg`,
+    `--tag-tilt: ${tilt}deg`,
+  ].join('; ');
+};
 ---
 
 <BaseLayout title="标签" titleKey="tags.pageTitle" description="按标签查找轻页中的全部文章。">
@@ -17,16 +45,24 @@ const items = await getTags();
 
     <div class="tag-index">
       {
-        items.map((tag) => (
-          <a href={tagPath(tag.name)}>
-            <span>#{tag.name}</span>
+        items.map((tag, index) => (
+          <a
+            href={tagPath(tag.name)}
+            style={`--tag-size: ${tagSize(tag.count)}rem; ${tagMotion(index)}`}
+            data-tag-tier={tagTier(tag.count)}
+          >
+            <span class="tag-index__name">
+              <span class="tag-index__hash" aria-hidden="true">
+                #
+              </span>
+              <span class="tag-index__text">{tag.name}</span>
+            </span>
             <small
               data-i18n="tags.articles"
               data-i18n-values={JSON.stringify({ count: tag.count })}
             >
               {tag.count} 篇文章
             </small>
-            <i aria-hidden="true">→</i>
           </a>
         ))
       }
