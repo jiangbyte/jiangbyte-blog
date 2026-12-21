@@ -644,112 +644,179 @@ toc.forEach((heading) => {
     }
   };
 
+  const wait = (milliseconds: number) =>
+    new Promise<void>((resolve) => window.setTimeout(resolve, milliseconds));
+
+  const loadMermaid = async () => {
+    let lastError: unknown;
+
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      try {
+        const { default: mermaid } = await import('mermaid');
+        mermaid.initialize({
+          startOnLoad: false,
+          securityLevel: 'strict',
+          suppressErrorRendering: true,
+          theme: 'base',
+          fontFamily:
+            '"Source Serif 4 Variable", "Noto Serif SC Variable", "Songti SC", "STSong", serif',
+          themeVariables: {
+            background: '#ffffff',
+            primaryColor: '#fff4f4',
+            primaryTextColor: '#111417',
+            primaryBorderColor: '#c9232d',
+            lineColor: '#6f777e',
+            secondaryColor: '#f3f5f6',
+            secondaryBorderColor: '#cbd0d4',
+            tertiaryColor: '#ffffff',
+            tertiaryBorderColor: '#dfe2e4',
+            noteBkgColor: '#fff1f1',
+            noteBorderColor: '#d9a4a7',
+            noteTextColor: '#111417',
+            signalColor: '#6f777e',
+            signalTextColor: '#111417',
+            actorBkg: '#fff4f4',
+            actorBorder: '#c9232d',
+            actorTextColor: '#111417',
+            actorLineColor: '#c9232d',
+            labelBoxBkgColor: '#ffffff',
+            labelBoxBorderColor: '#cbd0d4',
+            loopTextColor: '#111417',
+            activationBkgColor: '#f3f5f6',
+            activationBorderColor: '#c9232d',
+            sequenceNumberColor: '#ffffff',
+            commitLabelColor: '#2f363c',
+            commitLabelBackground: '#ffffff',
+            commitLabelFontSize: '14px',
+            tagLabelFontSize: '13px',
+            git0: '#c9232d',
+            git1: '#111417',
+            git2: '#8a9299',
+            gitInv0: '#ffffff',
+            gitInv1: '#ffffff',
+            gitInv2: '#111417',
+            gitBranchLabel0: '#ffffff',
+            gitBranchLabel1: '#ffffff',
+            gitBranchLabel2: '#111417',
+            fontSize: '15px',
+          },
+          flowchart: {
+            useMaxWidth: true,
+            diagramPadding: 10,
+            nodeSpacing: 34,
+            rankSpacing: 28,
+            padding: 10,
+            wrappingWidth: 240,
+          },
+          sequence: {
+            useMaxWidth: true,
+          },
+          gitGraph: {
+            useMaxWidth: true,
+            rotateCommitLabel: false,
+            showCommitLabel: true,
+            showBranches: true,
+            diagramPadding: 18,
+          },
+        });
+        return mermaid;
+      } catch (error) {
+        lastError = error;
+        if (attempt < 2) await wait(300 * (attempt + 1));
+      }
+    }
+
+    throw lastError;
+  };
+
+  const renderMermaidSource = async (
+    mermaid: Awaited<ReturnType<typeof loadMermaid>>,
+    baseId: string,
+    source: string,
+    availableWidth: number,
+  ) => {
+    let lastError: unknown;
+
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      const renderId = `${baseId}-${attempt}`;
+      try {
+        const result = await mermaid.render(renderId, source, { availableWidth });
+        if (!result.svg?.trim()) throw new Error('Mermaid returned an empty SVG.');
+        return result;
+      } catch (error) {
+        lastError = error;
+        document.getElementById(renderId)?.remove();
+        if (attempt < 2) await wait(250 * (attempt + 1));
+      }
+    }
+
+    throw lastError;
+  };
+
+  let mermaidRendering = false;
   const renderMermaidDiagrams = async () => {
+    if (mermaidRendering) return;
     const codeBlocks = [
       ...document.querySelectorAll<HTMLElement>('.markdown-body pre[data-language="mermaid"]'),
     ];
     if (codeBlocks.length === 0) return;
 
-    await document.fonts.ready;
-    const { default: mermaid } = await import('mermaid');
-    mermaid.initialize({
-      startOnLoad: false,
-      securityLevel: 'strict',
-      suppressErrorRendering: true,
-      theme: 'base',
-      fontFamily:
-        '"Source Serif 4 Variable", "Noto Serif SC Variable", "Songti SC", "STSong", serif',
-      themeVariables: {
-        background: '#ffffff',
-        primaryColor: '#fff4f4',
-        primaryTextColor: '#111417',
-        primaryBorderColor: '#c9232d',
-        lineColor: '#6f777e',
-        secondaryColor: '#f3f5f6',
-        secondaryBorderColor: '#cbd0d4',
-        tertiaryColor: '#ffffff',
-        tertiaryBorderColor: '#dfe2e4',
-        noteBkgColor: '#fff1f1',
-        noteBorderColor: '#d9a4a7',
-        noteTextColor: '#111417',
-        signalColor: '#6f777e',
-        signalTextColor: '#111417',
-        actorBkg: '#fff4f4',
-        actorBorder: '#c9232d',
-        actorTextColor: '#111417',
-        actorLineColor: '#c9232d',
-        labelBoxBkgColor: '#ffffff',
-        labelBoxBorderColor: '#cbd0d4',
-        loopTextColor: '#111417',
-        activationBkgColor: '#f3f5f6',
-        activationBorderColor: '#c9232d',
-        sequenceNumberColor: '#ffffff',
-        commitLabelColor: '#2f363c',
-        commitLabelBackground: '#ffffff',
-        commitLabelFontSize: '14px',
-        tagLabelFontSize: '13px',
-        git0: '#c9232d',
-        git1: '#111417',
-        git2: '#8a9299',
-        gitInv0: '#ffffff',
-        gitInv1: '#ffffff',
-        gitInv2: '#111417',
-        gitBranchLabel0: '#ffffff',
-        gitBranchLabel1: '#ffffff',
-        gitBranchLabel2: '#111417',
-        fontSize: '15px',
-      },
-      flowchart: {
-        useMaxWidth: true,
-        diagramPadding: 10,
-        nodeSpacing: 34,
-        rankSpacing: 28,
-        padding: 10,
-        wrappingWidth: 240,
-      },
-      sequence: {
-        useMaxWidth: true,
-      },
-      gitGraph: {
-        useMaxWidth: true,
-        rotateCommitLabel: false,
-        showCommitLabel: true,
-        showBranches: true,
-        diagramPadding: 18,
-      },
-    });
+    mermaidRendering = true;
+    try {
+      const mermaidPromise = loadMermaid();
+      const fontsReady = document.fonts.ready.catch(() => undefined);
+      await Promise.race([Promise.all([fontsReady, mermaidPromise]), wait(800)]);
+      const mermaid = await mermaidPromise;
 
-    for (const [index, codeBlock] of codeBlocks.entries()) {
-      const source = codeBlock.textContent?.trim();
-      if (!source) continue;
+      for (const [index, codeBlock] of codeBlocks.entries()) {
+        const source = codeBlock.textContent?.trim();
+        if (!source) continue;
 
-      const diagram = document.createElement('figure');
-      const renderId = `mermaid-diagram-${Date.now()}-${index}`;
-      diagram.className = 'mermaid-diagram';
-      diagram.setAttribute('aria-label', 'Mermaid 图表');
-      diagram.tabIndex = 0;
+        const diagram = document.createElement('figure');
+        const baseId = `mermaid-diagram-${Date.now()}-${index}`;
+        diagram.className = 'mermaid-diagram';
+        diagram.setAttribute('aria-label', 'Mermaid 图表');
+        diagram.tabIndex = 0;
 
-      try {
-        const availableWidth = Math.max(320, Math.floor(codeBlock.clientWidth || 720));
-        const result = await mermaid.render(renderId, source, { availableWidth });
-        diagram.innerHTML = result.svg;
-        result.bindFunctions?.(diagram);
-        codeBlock.replaceWith(diagram);
+        try {
+          const availableWidth = Math.max(320, Math.floor(codeBlock.clientWidth || 720));
+          const result = await renderMermaidSource(mermaid, baseId, source, availableWidth);
+          diagram.innerHTML = result.svg;
+          codeBlock.replaceWith(diagram);
 
-        const svg = updateMermaidMetadata(diagram);
-        if (svg && diagram.dataset.diagram === 'gitgraph') {
-          spreadGitGraphLabels(svg);
-          updateMermaidMetadata(diagram);
+          try {
+            result.bindFunctions?.(diagram);
+          } catch (error) {
+            console.warn('Mermaid interaction binding failed.', error);
+          }
+
+          try {
+            const svg = updateMermaidMetadata(diagram);
+            if (svg && diagram.dataset.diagram === 'gitgraph') {
+              spreadGitGraphLabels(svg);
+              updateMermaidMetadata(diagram);
+            }
+          } catch (error) {
+            console.warn('Mermaid post-render layout failed.', error);
+          }
+        } catch (error) {
+          codeBlock.classList.add('is-mermaid-error');
+          console.error('Mermaid diagram failed to render.', error);
         }
-      } catch (error) {
-        codeBlock.classList.add('is-mermaid-error');
-        document.getElementById(renderId)?.remove();
-        console.error('Mermaid diagram failed to render.', error);
       }
+    } catch (error) {
+      console.error('Mermaid initialization failed.', error);
+    } finally {
+      mermaidRendering = false;
     }
   };
 
   void renderMermaidDiagrams();
+  window.addEventListener('pageshow', () => {
+    if (document.querySelector('.markdown-body pre[data-language="mermaid"]')) {
+      void renderMermaidDiagrams();
+    }
+  });
 
   let copyToastTimer = 0;
   const showCopyToast = (message: string, error = false) => {

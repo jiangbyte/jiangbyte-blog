@@ -213,10 +213,6 @@ const englishMessagesJson = JSON.stringify(enMessages).replace(/</g, '\\u003c');
         <div class="sidebar-social">
           <HeaderMenu class="header-menu--drawer" items={externalMenu} />
         </div>
-
-        <div class="drawer-language-switch">
-          <LanguageSwitch />
-        </div>
       </aside>
       <button
         class="mobile-nav-backdrop"
@@ -307,7 +303,6 @@ const englishMessagesJson = JSON.stringify(enMessages).replace(/</g, '\\u003c');
             </button>
 
             <HeaderMenu />
-            <LanguageSwitch />
           </div>
         </header>
 
@@ -358,17 +353,20 @@ const englishMessagesJson = JSON.stringify(enMessages).replace(/</g, '\\u003c');
       </div>
     </div>
 
-    <button
-      class="back-to-top"
-      type="button"
-      aria-label="回到顶部"
-      title="回到顶部"
-      data-i18n-aria-label="common.backToTop"
-      data-i18n-title="common.backToTop"
-      data-back-to-top
-    >
-      <IconPark name="up" />
-    </button>
+    <div class="floating-actions">
+      <LanguageSwitch />
+      <button
+        class="back-to-top"
+        type="button"
+        aria-label="回到顶部"
+        title="回到顶部"
+        data-i18n-aria-label="common.backToTop"
+        data-i18n-title="common.backToTop"
+        data-back-to-top
+      >
+        <IconPark name="up" />
+      </button>
+    </div>
 
     {showEntryChoice && <EntryChoice />}
 

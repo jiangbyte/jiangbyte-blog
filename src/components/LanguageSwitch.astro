@@ -2,30 +2,93 @@
 import IconPark from './IconPark.astro';
 ---
 
-<div
-  class="language-switch"
-  role="group"
-  data-i18n-aria-label="locale.switch"
-  aria-label="界面语言"
->
+<div class="language-switch" data-language-switch>
   <button
+    class="language-switch__trigger"
     type="button"
-    data-ui-locale="zh-CN"
-    aria-pressed="true"
-    aria-label="切换为中文界面"
-    title="切换为中文界面"
-    data-i18n-title="locale.zh"
+    aria-haspopup="true"
+    aria-expanded="false"
+    aria-controls="language-switch-menu"
+    aria-label="界面语言"
+    title="界面语言"
+    data-i18n-aria-label="locale.switch"
+    data-i18n-title="locale.switch"
+    data-language-switch-trigger
   >
     <IconPark name="translate" />
   </button>
-  <button
-    type="button"
-    data-ui-locale="en"
-    aria-pressed="false"
-    aria-label="Switch to English UI"
-    title="Switch to English UI"
-    data-i18n-title="locale.en"
+  <div
+    class="language-switch__menu"
+    id="language-switch-menu"
+    aria-label="界面语言"
+    data-i18n-aria-label="locale.switch"
+    data-language-switch-menu
+    hidden
   >
-    <IconPark name="english" />
-  </button>
+    <button
+      type="button"
+      data-ui-locale="zh-CN"
+      aria-pressed="true"
+      aria-label="切换为中文界面"
+      title="切换为中文界面"
+      data-i18n-title="locale.zh"
+    >
+      <span>中文</span>
+    </button>
+    <button
+      type="button"
+      data-ui-locale="en"
+      aria-pressed="false"
+      aria-label="Switch to English UI"
+      title="Switch to English UI"
+      data-i18n-title="locale.en"
+    >
+      <span>English</span>
+    </button>
+  </div>
 </div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-language-switch]').forEach((root) => {
+    const trigger = root.querySelector<HTMLButtonElement>('[data-language-switch-trigger]');
+    const menu = root.querySelector<HTMLElement>('[data-language-switch-menu]');
+    if (!trigger || !menu) return;
+
+    const options = [...menu.querySelectorAll<HTMLButtonElement>('button[data-ui-locale]')];
+    const setOpen = (open: boolean, moveFocus = false) => {
+      menu.hidden = !open;
+      trigger.setAttribute('aria-expanded', String(open));
+      root.classList.toggle('is-open', open);
+
+      if (open && moveFocus) {
+        window.requestAnimationFrame(() => {
+          const active = menu.querySelector<HTMLButtonElement>('button[aria-pressed="true"]');
+          (active ?? options[0])?.focus();
+        });
+      }
+    };
+
+    trigger.addEventListener('click', (event) => {
+      event.stopPropagation();
+      setOpen(menu.hidden, true);
+    });
+
+    options.forEach((option) => {
+      option.addEventListener('click', () => {
+        setOpen(false);
+        trigger.focus();
+      });
+    });
+
+    document.addEventListener('click', (event) => {
+      if (event.target instanceof Node && !root.contains(event.target)) setOpen(false);
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !menu.hidden) {
+        setOpen(false);
+        trigger.focus();
+      }
+    });
+  });
+</script>
