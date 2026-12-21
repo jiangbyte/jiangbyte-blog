@@ -2017,6 +2017,9 @@ a.post-pagination__direction:hover {
 }
 
 .heatmap-scroll {
+  width: 100%;
+  max-width: 844px;
+  margin-inline: auto;
   padding: 8px 0 4px;
   overflow-x: auto;
 }
@@ -2086,7 +2089,9 @@ a.post-pagination__direction:hover {
 
 .heatmap-legend {
   display: flex;
-  margin-top: 12px;
+  width: 100%;
+  max-width: 844px;
+  margin: 12px auto 0;
   align-items: center;
   justify-content: flex-end;
   gap: 5px;
