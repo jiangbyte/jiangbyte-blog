@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { parsePostDateFromFilename } from './post-date.ts';
+import { formatContentDate, parsePostDateFromFilename } from './post-date.ts';
 
 test('parses a YYYY-MM-DD prefix from a post filename', () => {
   const date = parsePostDateFromFilename('Ops/Nginx/2026-10-28-001-https-guide.md');
@@ -18,4 +18,11 @@ test('rejects an invalid calendar date in a filename prefix', () => {
 
 test('rejects a zero sequence', () => {
   assert.equal(parsePostDateFromFilename('2026-10-28-000-invalid.md'), null);
+});
+
+test('formats the publication date for Chinese and English interfaces', () => {
+  const date = new Date('2026-12-21T00:00:00.000Z');
+
+  assert.equal(formatContentDate(date, 'zh-CN'), '2026年12月21日');
+  assert.equal(formatContentDate(date, 'en'), 'December 21, 2026');
 });

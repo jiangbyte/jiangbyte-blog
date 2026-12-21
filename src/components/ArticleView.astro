@@ -10,6 +10,7 @@ import type { MessageKey } from '@/i18n/messages';
 import { translate } from '@/i18n/translate';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { getCoverSrc, type CoverAsset } from '@/lib/covers';
+import { formatContentDate } from '@/lib/post-date';
 import { readingTime } from '@/lib/posts';
 import { tagPath } from '@/lib/taxonomy';
 
@@ -45,6 +46,7 @@ interface Props {
   primary?: PrimaryLabel;
   metaKey?: MessageKey;
   metaValue?: string;
+  publishedAt?: Date;
 }
 
 const {
@@ -61,9 +63,13 @@ const {
   primary,
   metaKey,
   metaValue = '',
+  publishedAt,
 } = Astro.props;
 const minutes = readingTime(body);
 const coverSrc = getCoverSrc(cover);
+const publishedDateKey = publishedAt?.toISOString().slice(0, 10);
+const publishedDateZh = publishedAt ? formatContentDate(publishedAt, 'zh-CN') : '';
+const publishedDateEn = publishedAt ? formatContentDate(publishedAt, 'en') : '';
 const primaryText = primary?.messageKey ? translate('zh-CN', primary.messageKey) : primary?.label;
 const toc = headings.filter(
   ({ depth, slug }) => (depth === 2 || depth === 3) && slug !== 'footnote-label',
@@ -176,6 +182,21 @@ toc.forEach((heading) => {
             <div>
               <strong>{site.author.name}</strong>
               <p>
+                {
+                  publishedAt && publishedDateKey && (
+                    <>
+                      <time
+                        datetime={publishedDateKey}
+                        data-i18n="article.publishedAt"
+                        data-i18n-values={JSON.stringify({ date: publishedDateZh })}
+                        data-i18n-values-en={JSON.stringify({ date: publishedDateEn })}
+                      >
+                        发布于 {publishedDateZh}
+                      </time>
+                      <span aria-hidden="true">·</span>
+                    </>
+                  )
+                }
                 <span
                   data-i18n="article.readingTime"
                   data-i18n-values={JSON.stringify({ minutes })}

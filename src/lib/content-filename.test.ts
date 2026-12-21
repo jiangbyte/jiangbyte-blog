@@ -3,6 +3,7 @@ import test from 'node:test';
 import {
   assertUniqueContentSequences,
   compareContentOrder,
+  getContentDate,
   parseContentFilename,
 } from './content-filename.ts';
 
@@ -23,6 +24,15 @@ test('rejects non-canonical content filenames', () => {
   assert.throws(() => parseContentFilename('2026-10-28-000-文章.md'), /001–999/);
   assert.throws(() => parseContentFilename('2026-02-30-001-文章.md'), /无效日期/);
   assert.throws(() => parseContentFilename('2026-10-28-001-.md'), /不符合/);
+});
+
+test('reads the publication date from a content entry', () => {
+  const date = getContentDate({
+    id: 'Ops/Nginx/2026-10-28-003-静态站发布，别把整个仓库一起推',
+    filePath: 'src/content/blog/Ops/Nginx/2026-10-28-003-静态站发布，别把整个仓库一起推.md',
+  });
+
+  assert.equal(date.toISOString(), '2026-10-28T00:00:00.000Z');
 });
 
 test('sorts newer dates first and higher same-day sequence first', () => {

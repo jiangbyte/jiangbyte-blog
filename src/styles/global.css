@@ -2802,6 +2802,12 @@ a.post-pagination__direction:hover {
   font-size: 0.78rem;
 }
 
+.article-author time {
+  color: inherit;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 .article-cover {
   margin: 0;
   background: var(--surface);

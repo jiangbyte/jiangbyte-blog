@@ -86,6 +86,10 @@ export function getContentTitle(entry: ContentEntrySource): string {
   return parseContentFilename(entry.filePath ?? entry.id).title;
 }
 
+export function getContentDate(entry: ContentEntrySource): Date {
+  return parseContentFilename(entry.filePath ?? entry.id).date;
+}
+
 export function compareContentOrder(
   left: Pick<ParsedContentFilename, 'date' | 'sequence'>,
   right: Pick<ParsedContentFilename, 'date' | 'sequence'>,

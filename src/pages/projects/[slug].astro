@@ -1,6 +1,6 @@
 ---
 import ArticleView from '@/components/ArticleView.astro';
-import { getContentTitle } from '@/lib/content-filename';
+import { getContentDate, getContentTitle } from '@/lib/content-filename';
 import { getPostDescription } from '@/lib/description';
 import { parseProjectCategory } from '@/lib/project-category';
 import { getPublishedProjects, type Project } from '@/lib/projects';
@@ -23,6 +23,7 @@ interface Props {
 const { project } = Astro.props;
 const { Content, headings } = await render(project);
 const title = getContentTitle(project);
+const publishedAt = getContentDate(project);
 const description = getPostDescription(project);
 const category = parseProjectCategory(project.data.category);
 const badges = [
@@ -51,4 +52,5 @@ const badges = [
     { label: title },
   ]}
   primary={{ label: category.name, href: category.href }}
+  publishedAt={publishedAt}
 />

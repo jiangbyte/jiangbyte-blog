@@ -1,6 +1,6 @@
 ---
 import ArticleView from '@/components/ArticleView.astro';
-import { getContentTitle } from '@/lib/content-filename';
+import { getContentDate, getContentTitle } from '@/lib/content-filename';
 import { getPostDescription } from '@/lib/description';
 import { getPublishedPosts, type Post } from '@/lib/posts';
 import { getPostSlug } from '@/lib/slug';
@@ -23,6 +23,7 @@ interface Props {
 const { post } = Astro.props;
 const { Content, headings } = await render(post);
 const title = getContentTitle(post);
+const publishedAt = getContentDate(post);
 const category = post.data.category;
 const description = getPostDescription(post);
 const badges = [
@@ -53,4 +54,5 @@ const badges = [
   primary={{ label: category, href: categoryPath(category) }}
   metaKey="article.categoryPrefix"
   metaValue={category}
+  publishedAt={publishedAt}
 />
