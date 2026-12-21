@@ -4581,7 +4581,8 @@ body.toc-open .back-to-top {
   .feature-slide__visual {
     display: block;
     width: 100%;
-    max-width: 320px;
+    max-width: none;
+    order: -1;
   }
 
   .feature-carousel__controls {
