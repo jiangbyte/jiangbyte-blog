@@ -37,10 +37,14 @@ const createBaseContentFields = <TImageSchema extends z.ZodTypeAny>(image: () =>
   carousel: z.boolean().default(false),
   pinned: z.boolean().default(false),
   featured: z.boolean().default(false),
-  slug: z
-    .string()
-    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
-    .optional(),
+  slug: z.preprocess(
+    (value) => (typeof value === 'string' && value.trim() === '' ? undefined : value),
+    z
+      .string()
+      .trim()
+      .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+      .optional(),
+  ),
   draft: z.boolean().default(false),
 });
 

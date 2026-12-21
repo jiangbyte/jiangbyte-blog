@@ -99,6 +99,19 @@ src/
 
 ## 编写文章
 
+进入内容目录执行 `make post`，只需输入文章名，然后通过方向键或 `j` / `k` 在可视化
+菜单中选择 `src/content/blog` 下的目标目录。命令会按
+`Asia/Shanghai` 当天日期和博客集合内的下一个三位序号自动创建文件，并写入完整、
+可直接填写的空白 frontmatter；菜单末尾也支持新建目录。直接执行 `make` 只会显示帮助。
+
+```bash
+cd src/content
+make post
+```
+
+新文章默认是草稿，发布前补全必填的 `category` 并把 `draft` 改为 `false` 即可；`slug`
+留空时会继续按文件名自动生成。
+
 除每个专题目录必需的 `README.md` 外，`src/content` 下所有 Markdown 文件统一使用以下
 文件名格式：
 
