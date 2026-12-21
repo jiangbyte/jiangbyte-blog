@@ -1290,6 +1290,14 @@ a {
   border-bottom: 0;
 }
 
+.project-list .feed-card {
+  grid-template-columns: 205px minmax(0, 1fr);
+}
+
+.project-list .feed-card__cover {
+  order: -1;
+}
+
 .feed-card__badges {
   display: flex;
   flex-wrap: wrap;
@@ -4555,6 +4563,10 @@ body.toc-open .back-to-top {
     padding: 20px 17px;
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
+  }
+
+  .project-list .feed-card {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .feed-card__cover {
