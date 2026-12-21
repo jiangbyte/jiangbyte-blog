@@ -2,12 +2,12 @@
 description: 迁移不是因为 VuePress 不能用，而是文档站外壳已经装不下个人博客。对比 Hexo、Hugo、VitePress 和 Astro 后，最终因同目录资源与主题气质选择 astro-koharu。
 category: Astro
 tags:
-- Koharu
-- VuePress
-- 站点迁移
-- 静态站
+  - Koharu
+  - VuePress
+  - 站点迁移
 ---
-## 先说问题：文档站外壳装不下个人博客
+
+## 文档站外壳装不下个人博客
 
 站点原先跑在 **VuePress 2 + Theme Hope** 上。能写、能搜、侧栏整齐，但用久了总觉得像说明文档：结构清楚，气质偏平，个性不够。
 

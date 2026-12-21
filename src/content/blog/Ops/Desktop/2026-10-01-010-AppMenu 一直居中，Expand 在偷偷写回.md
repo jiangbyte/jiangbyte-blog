@@ -2,12 +2,12 @@
 description: XFCE 的 AppMenu 标题居中，不是插件坏了，而是 Expand 被默认写回。只改 GUI 不够，要同时压住面板层和嵌套属性两处配置。
 category: 桌面环境
 tags:
-- XFCE
-- AppMenu
-- Xfconf
-- 桌面配置
+  - XFCE
+  - AppMenu
+  - Xfconf
 ---
-## 先说问题：关掉 Expand，重启又回来
+
+## 关掉 Expand，重启又回来
 
 顶栏装上 **AppMenu Plugin** 后，会遇到一套很固定的现象：
 
@@ -31,7 +31,6 @@ apt-cache show xfce4-appmenu-plugin | grep -E '^(Package|Source|Description)'
 
 相关包通常还有：`appmenu-gtk3-module`、`appmenu-registrar`。
 
-
 ## 居中不是文字对齐，是插件吃掉了空白
 
 面板插件有个开关：**Expand plugin on panel**，作用是让插件填满可用空间。
@@ -40,20 +39,19 @@ AppMenu 打开 Expand 后会占满中间空白。标题在插件内容区里即�
 
 正确布局应该把 Expand 交给分隔符：
 
-| 角色 | Expand |
-|---|---|
-| AppMenu | **关**（只占菜单实际宽度，靠左） |
+| 角色                      | Expand                           |
+| ------------------------- | -------------------------------- |
+| AppMenu                   | **关**（只占菜单实际宽度，靠左） |
 | AppMenu 后面的 **分隔符** | **开**（把托盘、时钟等顶到右边） |
 
 别指望靠 AppMenu 自己 Expand 把右边顶开，那正是居中感的来源。
-
 
 ## 插件启动时会把 Expand 写回 true
 
 只改 GUI 不够。`xfce4-appmenu-plugin` 启动时会把 Expand 写成 `true`，再写回 xfconf：
 
-1. 你关掉 Expand → 面板正常  
-2. 下次登录 / 面板重载插件 → 插件再写 `true` → 又居中  
+1. 你关掉 Expand → 面板正常
+2. 下次登录 / 面板重载插件 → 插件再写 `true` → 又居中
 
 配置里通常有 **两处** expand。下面以插件 ID `2` 为例，你的 ID 可能不同：
 
@@ -79,7 +77,6 @@ xfconf-query -c xfce4-panel -p /plugins/plugin-2/expand -n -t bool -s false
 
 也可：右键 AppMenu → 属性 → 取消 **Expand plugin on panel**。  
 若只做这一步、不做下面的 autostart，**重启后多半还会回来**。
-
 
 ## 永久压住：登录后再抢一次配置
 
@@ -166,7 +163,6 @@ xfconf-query -c xfce4-panel -l -v | grep -E 'plugin-.*/expand|appmenu'
 
 注销再登录，菜单标题应仍靠左。
 
-
 ## 四个真会反复出现的问题
 
 ### autostart 文件存在，不代表脚本跑了
@@ -190,21 +186,20 @@ ls -l ~/.local/bin/appmenu-no-expand.sh
 
 ### 别把窗口按钮插件当成 AppMenu
 
-| 插件 | 作用 |
-|---|---|
-| **AppMenu** | 全局菜单（File / Edit……） |
+| 插件                          | 作用                             |
+| ----------------------------- | -------------------------------- |
+| **AppMenu**                   | 全局菜单（File / Edit……）        |
 | **Window Buttons / Windowck** | 窗口按钮或标题相关，不是全局菜单 |
 
 换「标题样式」插件解决不了 AppMenu 的 Expand 写回；那是另一类需求。
 
-
 ## 记住这一组结论
 
-| 点 | 结论 |
-|---|---|
-| 居中原因 | AppMenu 开了 **Expand**，占满中间空白 |
-| 靠右托盘 | Expand **分隔符**，不要 Expand AppMenu |
-| 重启又开 | 插件启动默认写回 `expand=true` |
+| 点       | 结论                                                          |
+| -------- | ------------------------------------------------------------- |
+| 居中原因 | AppMenu 开了 **Expand**，占满中间空白                         |
+| 靠右托盘 | Expand **分隔符**，不要 Expand AppMenu                        |
+| 重启又开 | 插件启动默认写回 `expand=true`                                |
 | 持久办法 | 登录后 autostart 脚本把两处 expand 写成 `false`（并再补一次） |
 
 全局菜单本身不难装，难的是 Expand 会自己写回来。把它压住，顶栏才会稳定成“菜单靠左、托盘靠右”。

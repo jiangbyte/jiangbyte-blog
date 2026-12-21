@@ -1,10 +1,10 @@
 ---
-description: "基于 go-zero 的 Linux 代码沙箱：HTTP + gRPC、强隔离、多测点、签名鉴权。"
+description: '基于 go-zero 的 Linux 代码沙箱：HTTP + gRPC、强隔离、多测点、签名鉴权。'
 category: Light 底座
 tags:
-  - "沙箱"
-  - "判题"
-  - "gRPC"
+  - '沙箱'
+  - '判题'
+  - 'gRPC'
 cover: ./assets/light-sandbox.png
 ---
 
@@ -14,16 +14,16 @@ cover: ./assets/light-sandbox.png
 
 ## 功能特性
 
-| 能力 | 说明 |
-| --- | --- |
-| 强隔离 | user / mount / pid / ipc / uts / net namespace + cgroup + rlimit + seccomp |
-| 双协议 | HTTP `/api/v1/*` + gRPC `sandbox.Sandbox`，同一引擎 |
-| 同步 / 异步 | `POST /run` 同步；`POST /tasks` 轮询（默认保留 7 天）；终态 HMAC 回调 |
-| 多语言 | 无语言硬编码；请求传 `files` + `steps`（镜像内置 gcc/g++/go） |
-| 多测点 | `test_case_dir` 指向运维同步目录；编译一次按点跑；`stop_on_fail` 可短路 |
-| 编译缓存 | 按语言 / 编译命令 / 源码哈希复用；默认 TTL 7 天 |
-| 签名鉴权 | 出入站类微信 HMAC；禁 Bearer |
-| 可观测 | Prometheus；统一 JSON 包络 |
+| 能力        | 说明                                                                       |
+| ----------- | -------------------------------------------------------------------------- |
+| 强隔离      | user / mount / pid / ipc / uts / net namespace + cgroup + rlimit + seccomp |
+| 双协议      | HTTP `/api/v1/*` + gRPC `sandbox.Sandbox`，同一引擎                        |
+| 同步 / 异步 | `POST /run` 同步；`POST /tasks` 轮询（默认保留 7 天）；终态 HMAC 回调      |
+| 多语言      | 无语言硬编码；请求传 `files` + `steps`（镜像内置 gcc/g++/go）              |
+| 多测点      | `test_case_dir` 指向运维同步目录；编译一次按点跑；`stop_on_fail` 可短路    |
+| 编译缓存    | 按语言 / 编译命令 / 源码哈希复用；默认 TTL 7 天                            |
+| 签名鉴权    | 出入站类微信 HMAC；禁 Bearer                                               |
+| 可观测      | Prometheus；统一 JSON 包络                                                 |
 
 ## 技术选型
 

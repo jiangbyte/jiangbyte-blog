@@ -1,10 +1,10 @@
 ---
-description: "基于 Astro 的文档站脚手架：多项目文档、产品矩阵、Pagefind 搜索，可作 Astro 模板。"
+description: '基于 Astro 的文档站脚手架：多项目文档、产品矩阵、Pagefind 搜索，可作 Astro 模板。'
 category: Light 底座
 tags:
-  - "Astro"
-  - "文档站"
-  - "模板"
+  - 'Astro'
+  - '文档站'
+  - '模板'
 cover: ./assets/light-astrodocs.png
 ---
 

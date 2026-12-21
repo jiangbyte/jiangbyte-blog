@@ -2,12 +2,12 @@
 description: Debian 装 Docker，别混用发行版的 docker.io。先接官方 CE 源，再处理用户组、镜像加速、数据目录和 UFW 管不住映射端口的边界。
 category: Docker
 tags:
-- Debian
-- Docker CE
-- APT
-- UFW
+  - Debian
+  - Docker CE
+  - APT
 ---
-## 先说前提：源、代号、权限
+
+## 源、代号和权限
 
 先配好 [Debian 软件源](../Linux/2026-10-01-017-Debian%20换源，最容易埋下的是混源.md)，再确认发行版代号：
 
@@ -126,16 +126,16 @@ UFW 默认拒入站，但 **Docker 映射到 `0.0.0.0` 的端口仍可能被局�
 
 开发本只想本机用时：
 
-- 映射写成 `-p 127.0.0.1:3306:3306`，或  
+- 映射写成 `-p 127.0.0.1:3306:3306`，或
 - 在 `DOCKER-USER` 链限制外网访问（见 XFCE 开发机整理一文中的防火墙小节）
 
 ## 最后把安装边界收紧
 
-| 步骤 | 要点 |
-|---|---|
-| 源 | `mirrors.aliyun.com/docker-ce` + 当前 Debian 代号 |
-| 包 | `docker-ce` 及 cli / containerd / buildx / compose 插件 |
-| 权限 | 用户进 `docker` 组后重登 |
-| 加速 | `/etc/docker/daemon.json` 的 `registry-mirrors` |
+| 步骤 | 要点                                                    |
+| ---- | ------------------------------------------------------- |
+| 源   | `mirrors.aliyun.com/docker-ce` + 当前 Debian 代号       |
+| 包   | `docker-ce` 及 cli / containerd / buildx / compose 插件 |
+| 权限 | 用户进 `docker` 组后重登                                |
+| 加速 | `/etc/docker/daemon.json` 的 `registry-mirrors`         |
 
 下一篇用 Docker 在本机落 **Redis + MySQL**（开机自启、数据在 `Workspace/datas`）：[Debian 安装 Redis 和 MySQL](../Linux/2026-10-01-016-Debian%20上的%20MySQL，可能是假%20MySQL.md)

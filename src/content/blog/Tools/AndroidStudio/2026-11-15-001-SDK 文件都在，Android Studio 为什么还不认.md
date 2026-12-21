@@ -2,23 +2,23 @@
 description: Android Studio 装完不等于 SDK 装好。国内直连 Google 超时后，真正要处理的是半成品目录、镜像文件、检查修订号和缺失的 package.xml。
 category: Android
 tags:
-- Android Studio
-- Android SDK
-- 腾讯镜像
-- package.xml
+  - Android Studio
+  - Android SDK
+  - 腾讯镜像
 ---
-## 先说目标：IDE、SDK 和元数据要一起落地
+
+## IDE、SDK 和元数据要一起落地
 
 在 Debian 桌面安装 **Android Studio**，把 SDK 组件装到固定目录，并让 Studio 真正识别它们。
 
 国内直连 `dl.google.com` 很容易超时，所以这里要同时解决下载、解压和元数据三件事：
 
-| 路径 | 用途 |
-|---|---|
-| `~/workspace/apps/android-studio` | IDE 安装目录（与 idea / clion / goland 同级） |
-| `~/Android/Sdk` | Android SDK 根目录 |
-| `~/Downloads/android-sdk-pkgs` | 镜像下载的 zip 缓存 |
-| `~/.local/share/applications/android-studio.desktop` | 应用菜单入口 |
+| 路径                                                 | 用途                                          |
+| ---------------------------------------------------- | --------------------------------------------- |
+| `~/workspace/apps/android-studio`                    | IDE 安装目录（与 idea / clion / goland 同级） |
+| `~/Android/Sdk`                                      | Android SDK 根目录                            |
+| `~/Downloads/android-sdk-pkgs`                       | 镜像下载的 zip 缓存                           |
+| `~/.local/share/applications/android-studio.desktop` | 应用菜单入口                                  |
 
 下文以 **Android Studio AI**（`android-studio-rabbit2-patch1-linux`，build `AI-262.10968.63.2622.16840690`）为例。
 
@@ -134,13 +134,13 @@ Warning: An error occurred while preparing SDK package ...
 
 实测若干镜像后（以本机网络为准）：
 
-| 镜像 | 结论 |
-|---|---|
-| 清华 `mirrors.tuna.tsinghua.edu.cn/android/repository/` | 对具体 zip 多为 404 |
-| 阿里云 `mirrors.aliyun.com/android/repository/` | 对具体 zip 多为 404 |
-| 中科大 / 交大等 | 403 或 404 |
-| **腾讯云** `https://mirrors.cloud.tencent.com/AndroidSDK/` | **可用，HTTP 200** |
-| 官方 `dl.google.com` | 本机直连失败 |
+| 镜像                                                       | 结论                |
+| ---------------------------------------------------------- | ------------------- |
+| 清华 `mirrors.tuna.tsinghua.edu.cn/android/repository/`    | 对具体 zip 多为 404 |
+| 阿里云 `mirrors.aliyun.com/android/repository/`            | 对具体 zip 多为 404 |
+| 中科大 / 交大等                                            | 403 或 404          |
+| **腾讯云** `https://mirrors.cloud.tencent.com/AndroidSDK/` | **可用，HTTP 200**  |
+| 官方 `dl.google.com`                                       | 本机直连失败        |
 
 优先用腾讯云。系统镜像在独立子路径：
 
@@ -164,14 +164,14 @@ curl -fsSL -o /tmp/sys-img2-5.xml \
 
 超时后，`Sdk/.temp/PackageOperation*/` 会留下官方文件名。先读这里，不要盲猜版本：
 
-| 半成品名 | 完整包 |
-|---|---|
-| `emulator-linux_x64-16740729.zip.asdownload` | Emulator |
-| `platform-37.0_r02.zip.asdownload` | Platform 37.0 |
-| `source-37.0_r02.zip.asdownload` | Sources 37.0 |
-| `build-tools_r36_linux.zip.asdownload` | Build-Tools 36 |
-| `platform-tools_r37.0.1-linux.zip.asdownload` | Platform-Tools |
-| `x86_64-37.0_r08.zip.asdownload` | Play x86_64 系统镜像 |
+| 半成品名                                      | 完整包               |
+| --------------------------------------------- | -------------------- |
+| `emulator-linux_x64-16740729.zip.asdownload`  | Emulator             |
+| `platform-37.0_r02.zip.asdownload`            | Platform 37.0        |
+| `source-37.0_r02.zip.asdownload`              | Sources 37.0         |
+| `build-tools_r36_linux.zip.asdownload`        | Build-Tools 36       |
+| `platform-tools_r37.0.1-linux.zip.asdownload` | Platform-Tools       |
+| `x86_64-37.0_r08.zip.asdownload`              | Play x86_64 系统镜像 |
 
 版本号以你本机 `.asdownload` / 向导清单为准，下文命令可按实际文件名替换。
 
@@ -305,11 +305,11 @@ sed -i 's/^Pkg.Revision=.*/Pkg.Revision=8/' "$IMG/source.properties"
 
 路径与类型必须与官方 `remotePackage path=...` 一致：
 
-| 组件 | path |
-|---|---|
-| Emulator | `emulator` |
-| Platform 37.0 | `platforms;android-37.0` |
-| Sources 37.0 | `sources;android-37.0` |
+| 组件             | path                                                      |
+| ---------------- | --------------------------------------------------------- |
+| Emulator         | `emulator`                                                |
+| Platform 37.0    | `platforms;android-37.0`                                  |
+| Sources 37.0     | `sources;android-37.0`                                    |
 | Play x86_64 镜像 | `system-images;android-37.0;google_apis_playstore;x86_64` |
 
 系统镜像示例（xmlns 可与本机已有 `platform-tools/package.xml` 对齐；`revision` 必须是 **8**）：

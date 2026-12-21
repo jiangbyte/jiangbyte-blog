@@ -25,7 +25,7 @@ function typoraCoverLoader(globOptions: GlobOptions) {
 
 const createBaseContentFields = <TImageSchema extends z.ZodTypeAny>(image: () => TImageSchema) => ({
   description: z.string().trim().optional(),
-  tags: z.array(z.string()).default([]),
+  tags: z.array(z.string()).max(3, { message: 'tags 最多只能设置 3 个。' }).default([]),
   cover: z
     .union([
       z.string().refine(isPublicOrRemoteAssetUrl, {

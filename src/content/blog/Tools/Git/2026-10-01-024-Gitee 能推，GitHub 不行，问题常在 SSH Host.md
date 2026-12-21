@@ -2,11 +2,12 @@
 description: Gitee、GitHub、Codeup 同时用时，最容易出现“公钥加了却认证失败”。根因通常是 SSH 没按 Host 选对密钥。这篇用三把独立密钥和 Host 分流把边界划清。
 category: Git
 tags:
-- SSH
-- Gitee
-- GitHub
+  - SSH
+  - Gitee
+  - GitHub
 ---
-## 先说结论：一个平台一把钥匙
+
+## 一个平台一把钥匙
 
 开发机同时推 Gitee、GitHub，有时还接阿里云 Codeup。SSH 默认只找 `~/.ssh/id_rsa`，多平台共用一把钥匙很容易乱。
 
@@ -43,9 +44,9 @@ ssh-keygen -t rsa -C 'your@email.com' -f ~/.ssh/id_rsa.codeup
 
 提示 passphrase 时可直接回车（无密码），或设一个口令更安全。生成后每个平台会有一对文件，例如：
 
-| 文件 | 用途 |
-|------|------|
-| `id_rsa.gitee` / `id_rsa.gitee.pub` | Gitee 私钥 / 公钥 |
+| 文件                                  | 用途               |
+| ------------------------------------- | ------------------ |
+| `id_rsa.gitee` / `id_rsa.gitee.pub`   | Gitee 私钥 / 公钥  |
 | `id_rsa.github` / `id_rsa.github.pub` | GitHub 私钥 / 公钥 |
 | `id_rsa.codeup` / `id_rsa.codeup.pub` | Codeup 私钥 / 公钥 |
 

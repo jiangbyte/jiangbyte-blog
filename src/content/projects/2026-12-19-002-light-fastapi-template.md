@@ -1,10 +1,10 @@
 ---
-description: "高性能 FastAPI 项目模板：全 async、统一响应包络、domain 分包、local / S3 文件直传，以及数据库、Redis、MQ、AI 扩展插槽。"
+description: '高性能 FastAPI 项目模板：全 async、统一响应包络、domain 分包、local / S3 文件直传，以及数据库、Redis、MQ、AI 扩展插槽。'
 category: Light 模板
 tags:
-  - "FastAPI"
-  - "Python"
-  - "项目模板"
+  - 'FastAPI'
+  - 'Python'
+  - '项目模板'
 cover: ./assets/light-fastapi-template.png
 ---
 
@@ -16,14 +16,14 @@ cover: ./assets/light-fastapi-template.png
 
 ## 核心能力
 
-| 能力 | 说明 |
-| --- | --- |
-| 开箱运行 | 安装依赖后直接 `make dev`；Swagger、健康检查和 Demo 可用 |
-| 高性能基线 | Python 3.12+、全 async、ORJSONResponse、uvloop、httptools |
-| 统一包络 | 成功、业务错误、参数校验、404 / 405 与未处理异常使用同一响应结构 |
-| 文件引擎 | `local` / `s3` 可切换；S3 预签名直传，字节不经过应用 |
-| domain 分包 | `modules/{module}/{sub_module}/`，模块 router 聚合子模块能力 |
-| 扩展插槽 | DB / Alembic、Redis、MQ、AI、前端与 lifespan 生命周期接线 |
+| 能力        | 说明                                                             |
+| ----------- | ---------------------------------------------------------------- |
+| 开箱运行    | 安装依赖后直接 `make dev`；Swagger、健康检查和 Demo 可用         |
+| 高性能基线  | Python 3.12+、全 async、ORJSONResponse、uvloop、httptools        |
+| 统一包络    | 成功、业务错误、参数校验、404 / 405 与未处理异常使用同一响应结构 |
+| 文件引擎    | `local` / `s3` 可切换；S3 预签名直传，字节不经过应用             |
+| domain 分包 | `modules/{module}/{sub_module}/`，模块 router 聚合子模块能力     |
+| 扩展插槽    | DB / Alembic、Redis、MQ、AI、前端与 lifespan 生命周期接线        |
 
 ## 工程结构
 
@@ -79,11 +79,11 @@ make install
 make dev
 ```
 
-| 地址 | 说明 |
-| --- | --- |
-| http://127.0.0.1:8000/docs | Swagger |
-| http://127.0.0.1:8000/api/v1/health | 健康检查 |
-| http://127.0.0.1:8000/openapi.json | OpenAPI 文档 |
+| 地址                                | 说明         |
+| ----------------------------------- | ------------ |
+| http://127.0.0.1:8000/docs          | Swagger      |
+| http://127.0.0.1:8000/api/v1/health | 健康检查     |
+| http://127.0.0.1:8000/openapi.json  | OpenAPI 文档 |
 
 运行测试：
 
@@ -105,4 +105,3 @@ docker compose -f compose.prod.yml up -d --build
 ## 链接
 
 - 仓库：<https://github.com/jiangfolio/light-fastapi-template>
-

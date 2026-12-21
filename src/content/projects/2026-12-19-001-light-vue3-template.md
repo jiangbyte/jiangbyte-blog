@@ -1,10 +1,10 @@
 ---
-description: "Vue 3 前端项目模板：Vite、TypeScript、Pinia、Vue Router、Axios、Tailwind v4 与离线 IconPark，支持 GitHub Template 快速开新项目。"
+description: 'Vue 3 前端项目模板：Vite、TypeScript、Pinia、Vue Router、Axios、Tailwind v4 与离线 IconPark，支持 GitHub Template 快速开新项目。'
 category: Light 模板
 tags:
-  - "Vue 3"
-  - "TypeScript"
-  - "前端模板"
+  - 'Vue 3'
+  - 'TypeScript'
+  - '前端模板'
 cover: ./assets/light-vue3-template.png
 ---
 
@@ -16,14 +16,14 @@ cover: ./assets/light-vue3-template.png
 
 ## 核心能力
 
-| 能力 | 说明 |
-| --- | --- |
-| Vue 工程基线 | Vue 3 · TypeScript · Vite · 单文件 `tsconfig.json` |
-| 状态与路由 | Pinia · Vue Router · `meta.public` 路由守卫 |
-| 请求封装 | Axios 实例、统一包络、Token 直传、401 清理与跳转 |
-| 样式与图标 | Tailwind CSS v4 · IconPark npm 离线图标 · 按需自动导入 |
-| 工程规范 | ESLint Flat · Prettier · Vue / Router / Pinia 自动导入 |
-| 模板化 | GitHub Template，可直接 Use this template 或通过 `gh` 创建项目 |
+| 能力         | 说明                                                           |
+| ------------ | -------------------------------------------------------------- |
+| Vue 工程基线 | Vue 3 · TypeScript · Vite · 单文件 `tsconfig.json`             |
+| 状态与路由   | Pinia · Vue Router · `meta.public` 路由守卫                    |
+| 请求封装     | Axios 实例、统一包络、Token 直传、401 清理与跳转               |
+| 样式与图标   | Tailwind CSS v4 · IconPark npm 离线图标 · 按需自动导入         |
+| 工程规范     | ESLint Flat · Prettier · Vue / Router / Pinia 自动导入         |
+| 模板化       | GitHub Template，可直接 Use this template 或通过 `gh` 创建项目 |
 
 ## 工程结构
 
@@ -81,11 +81,11 @@ pnpm format:check
 
 ## 环境变量
 
-| 变量 | 说明 |
-| --- | --- |
-| `VITE_APP_TITLE` | 页面标题 |
-| `VITE_DEV_HOST` | 开发监听地址 |
-| `VITE_DEV_PORT` | 开发端口 |
+| 变量             | 说明            |
+| ---------------- | --------------- |
+| `VITE_APP_TITLE` | 页面标题        |
+| `VITE_DEV_HOST`  | 开发监听地址    |
+| `VITE_DEV_PORT`  | 开发端口        |
 | `VITE_PROXY_API` | `/api` 代理目标 |
 
 ## 创建新项目
@@ -99,4 +99,3 @@ gh repo create my-app --template jiangbyte/light-vue3-template --public --clone
 ## 链接
 
 - 仓库：<https://github.com/jiangbyte/light-vue3-template>
-

@@ -2,12 +2,11 @@
 description: CentOS 7 装 MySQL，麻烦不在安装命令，在 Yum、仓库和版本。这篇把在线安装、Docker 和离线 RPM 三条路拆开， 每一步都给出验证方式，也标出最容易翻车的地方。
 category: MySQL
 tags:
-- CentOS 7
-- MySQL 8.0
-- Yum
-- RPM
-- Docker
+  - CentOS 7
+  - MySQL 8.0
+  - Yum
 ---
+
 ### 最容易出错的是装之前的判断
 
 CentOS 7 装 MySQL，真正容易出事的不是 `yum install` 这一句，而是仓库、版本和系统里残留的 MariaDB。
@@ -47,11 +46,11 @@ sudo yum install -y https://dev.mysql.com/get/mysql80-community-release-el7-11.n
 
 ### 换版本，本质是切仓库
 
-| 仓库名 | 版本 | 说明 |
-|--------|------|------|
-| mysql80-community | 8.0.x | 当前 LTS，推荐 |
-| mysql57-community | 5.7.x | 老 LTS，快停止维护了 |
-| mysql-innovation-community | 8.x / 9.x | 尝鲜版 |
+| 仓库名                     | 版本      | 说明                 |
+| -------------------------- | --------- | -------------------- |
+| mysql80-community          | 8.0.x     | 当前 LTS，推荐       |
+| mysql57-community          | 5.7.x     | 老 LTS，快停止维护了 |
+| mysql-innovation-community | 8.x / 9.x | 尝鲜版               |
 
 先关旧版本，再开目标版本：
 
@@ -97,6 +96,7 @@ sudo mysql_secure_installation
 ```
 
 脚本会依次处理下面几件事：
+
 - 改 root 密码
 - 删匿名用户
 - 禁止 root 远程登录
@@ -135,12 +135,12 @@ sudo docker run -d \
   mysql:8.0
 ```
 
-| 参数 | 什么意思 |
-|------|---------|
-| `-d` | 后台跑 |
-| `--name` | 给容器起个名 |
-| `-e MYSQL_ROOT_PASSWORD` | 设 root 密码（第一次启动必填） |
-| `-p 3306:3306` | 宿主机 3306 映射到容器 3306 |
+| 参数                            | 什么意思                         |
+| ------------------------------- | -------------------------------- |
+| `-d`                            | 后台跑                           |
+| `--name`                        | 给容器起个名                     |
+| `-e MYSQL_ROOT_PASSWORD`        | 设 root 密码（第一次启动必填）   |
+| `-p 3306:3306`                  | 宿主机 3306 映射到容器 3306      |
 | `-v /mysql-data:/var/lib/mysql` | 数据挂到宿主机，删容器不会丢数据 |
 
 想换版本改镜像标签即可，`mysql:5.7`、`mysql:9.0` 都能用。真正要守住的是数据卷，删容器不能把数据一起删了。

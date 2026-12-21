@@ -2,13 +2,12 @@
 description: Debian 装 MySQL 最大的坑是 default-mysql-server 实际落到 MariaDB。这篇把 APT 与 Docker 两套 Redis / MySQL 路径拆开，密码、端口和远程访问边界一并收紧。
 category: Linux
 tags:
-- Debian
-- MySQL
-- MariaDB
-- Redis
-- APT
+  - Debian
+  - MySQL
+  - MariaDB
 ---
-## 先说问题：别把 MariaDB 当 MySQL
+
+## 别把 MariaDB 当 MySQL
 
 目标很明确：装 **Oracle MySQL** 和 **Redis**，不是 MariaDB。
 
@@ -16,10 +15,10 @@ Debian 仓库里的 `default-mysql-server` 实际会落到 **MariaDB**，所以�
 
 本机走 apt 安装 MySQL 时，必须接 **MySQL 官方 APT 源**。
 
-| 方式 | Redis | MySQL |
-|---|---|---|
+| 方式          | Redis                    | MySQL                                     |
+| ------------- | ------------------------ | ----------------------------------------- |
 | **A. 软件源** | Debian 源 `redis-server` | MySQL 官方 APT → `mysql-community-server` |
-| **B. Docker** | `redis:8.8.2` | `mysql:9.7.2` |
+| **B. Docker** | `redis:8.8.2`            | `mysql:9.7.2`                             |
 
 密码示例：`infra123!`，请改成自己的强密码。
 
@@ -321,11 +320,10 @@ sudo journalctl -u mysql -e
 
 数据目录默认：`/var/lib/mysql/`；配置：`/etc/mysql/`。
 
-
 ## 方式 B：Docker 固定版本，数据绑定到 datas
 
-| 服务 | 镜像 | 宿主机数据 | 端口 | 重启策略 |
-|---|---|---|---|---|
+| 服务  | 镜像          | 宿主机数据                | 端口 | 重启策略         |
+| ----- | ------------- | ------------------------- | ---- | ---------------- |
 | MySQL | `mysql:9.7.2` | `~/Workspace/datas/mysql` | 3306 | `unless-stopped` |
 | Redis | `redis:8.8.2` | `~/Workspace/datas/redis` | 6379 | `unless-stopped` |
 
@@ -419,13 +417,12 @@ docker volume rm mysql_data   # 确认无误后
 -p 127.0.0.1:6379:6379
 ```
 
-
 ## 两套方式怎么选
 
-| 需求 | 建议 |
-|---|---|
-| 系统服务、`systemctl` 管理、官方 MySQL | **方式 A**（MySQL APT + Debian Redis） |
-| 版本钉死、数据放 `Workspace/datas`、好搬家 | **方式 B（Docker）** |
+| 需求                                       | 建议                                   |
+| ------------------------------------------ | -------------------------------------- |
+| 系统服务、`systemctl` 管理、官方 MySQL     | **方式 A**（MySQL APT + Debian Redis） |
+| 版本钉死、数据放 `Workspace/datas`、好搬家 | **方式 B（Docker）**                   |
 
 再次强调：**不要用 `apt install default-mysql-server`，那会变成 MariaDB。**
 

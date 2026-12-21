@@ -1,10 +1,10 @@
 ---
-description: "可扩展的 ASP.NET Core 项目模板：Clean Architecture、模块化分包、统一响应包络、EF Core MySQL 与 local / S3 文件直传。"
+description: '可扩展的 ASP.NET Core 项目模板：Clean Architecture、模块化分包、统一响应包络、EF Core MySQL 与 local / S3 文件直传。'
 category: Light 模板
 tags:
-  - "ASP.NET"
-  - "Clean Architecture"
-  - "项目模板"
+  - 'ASP.NET'
+  - 'Clean Architecture'
+  - '项目模板'
 cover: ./assets/light-aspnet-template.png
 ---
 
@@ -16,14 +16,14 @@ cover: ./assets/light-aspnet-template.png
 
 ## 核心能力
 
-| 能力 | 说明 |
-| --- | --- |
-| 开箱运行 | `make restore && make dev`；Swagger、健康检查、Demo 与文件上传可直接体验 |
-| 统一包络 | HTTP JSON 统一 `{ code, message, data }`，覆盖成功、校验失败、业务错误、404 / 405 |
-| 文件引擎 | `local` / `s3` 可切换；S3 使用预签名直传，文件字节不经过应用服务器 |
-| 持久化 | EF Core + Pomelo MySQL，内置 `AppDbContext` 与初始迁移 |
-| 分层与模块 | Api / Application / Domain / Infrastructure 四层，业务按模块与子模块纵向对齐 |
-| 扩展插槽 | Redis 缓存、消息队列、前端客户端与 Options / DI 接线位置已预留 |
+| 能力       | 说明                                                                              |
+| ---------- | --------------------------------------------------------------------------------- |
+| 开箱运行   | `make restore && make dev`；Swagger、健康检查、Demo 与文件上传可直接体验          |
+| 统一包络   | HTTP JSON 统一 `{ code, message, data }`，覆盖成功、校验失败、业务错误、404 / 405 |
+| 文件引擎   | `local` / `s3` 可切换；S3 使用预签名直传，文件字节不经过应用服务器                |
+| 持久化     | EF Core + Pomelo MySQL，内置 `AppDbContext` 与初始迁移                            |
+| 分层与模块 | Api / Application / Domain / Infrastructure 四层，业务按模块与子模块纵向对齐      |
+| 扩展插槽   | Redis 缓存、消息队列、前端客户端与 Options / DI 接线位置已预留                    |
 
 ## Clean Architecture
 
@@ -72,11 +72,11 @@ make restore
 make dev
 ```
 
-| 地址 | 说明 |
-| --- | --- |
-| http://127.0.0.1:5080/swagger | Swagger UI |
-| http://127.0.0.1:5080/api/v1/health | 健康检查 |
-| http://127.0.0.1:5080/api/v1/demo/echo | 约定示例 |
+| 地址                                   | 说明       |
+| -------------------------------------- | ---------- |
+| http://127.0.0.1:5080/swagger          | Swagger UI |
+| http://127.0.0.1:5080/api/v1/health    | 健康检查   |
+| http://127.0.0.1:5080/api/v1/demo/echo | 约定示例   |
 
 应用数据库迁移：
 
@@ -97,4 +97,3 @@ docker compose -f compose.prod.yml up -d --build
 ## 链接
 
 - 仓库：<https://github.com/jiangfolio/light-aspnet-template>
-

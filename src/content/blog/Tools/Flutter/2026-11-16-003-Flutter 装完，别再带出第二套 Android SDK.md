@@ -2,24 +2,24 @@
 description: Debian 装 Flutter，最容易多装出第二套 Android SDK。这篇按 workspace 目录约定安装 stable，复用 Studio 和 ~/Android/Sdk，再补齐 cmdline-tools、许可证与 Linux 桌面依赖。
 category: Flutter
 tags:
-- Android SDK
-- Debian
-- 国内镜像
-- SDK 复用
+  - Android SDK
+  - Debian
+  - 国内镜像
 ---
-## 先说目标：一套 SDK，两条工具链
+
+## 一套 SDK，两条工具链
 
 在 Debian 桌面安装 **Flutter**，用于 Android 和 iOS 客户端开发。本机只做 Android，iOS 仍然需要 macOS。
 
 Android 侧**不另装第二套 SDK**，直接复用已有 Android Studio 与 `~/Android/Sdk`。环境变量沿用 workspace 约定：SDK 本体放 `sdks/`，`environment/*.env` 由 `load.sh` 加载。
 
-| 路径 | 用途 |
-|---|---|
-| `~/workspace/sdks/flutter` | Flutter SDK（stable，目录无版本号，覆盖升级） |
-| `~/workspace/environment/flutter.env` | Flutter PATH 与国内镜像变量 |
-| `~/workspace/environment/android.env` | 指向现有 Android SDK / Studio |
-| `~/workspace/apps/android-studio` | 已安装的 Android Studio |
-| `~/Android/Sdk` | 已安装的 Android SDK（Studio 使用同一份） |
+| 路径                                  | 用途                                          |
+| ------------------------------------- | --------------------------------------------- |
+| `~/workspace/sdks/flutter`            | Flutter SDK（stable，目录无版本号，覆盖升级） |
+| `~/workspace/environment/flutter.env` | Flutter PATH 与国内镜像变量                   |
+| `~/workspace/environment/android.env` | 指向现有 Android SDK / Studio                 |
+| `~/workspace/apps/android-studio`     | 已安装的 Android Studio                       |
+| `~/Android/Sdk`                       | 已安装的 Android SDK（Studio 使用同一份）     |
 
 动手前确认三件事：
 
@@ -81,12 +81,12 @@ export FLUTTER_STORAGE_BASE_URL="https://storage.flutter-io.cn"
 
 说明：
 
-| 变量 | 作用 |
-|---|---|
-| `FLUTTER_HOME` + `PATH` | 命令行可用 `flutter` / `dart` |
-| `FLUTTER_GIT_URL` | 告诉 Flutter 上游是清华镜像，避免 `flutter doctor` 报 “not a standard remote” |
-| `PUB_HOSTED_URL` | `pub get` 走 flutter-io.cn |
-| `FLUTTER_STORAGE_BASE_URL` | Dart SDK、引擎、artifacts 走 flutter-io.cn |
+| 变量                       | 作用                                                                          |
+| -------------------------- | ----------------------------------------------------------------------------- |
+| `FLUTTER_HOME` + `PATH`    | 命令行可用 `flutter` / `dart`                                                 |
+| `FLUTTER_GIT_URL`          | 告诉 Flutter 上游是清华镜像，避免 `flutter doctor` 报 “not a standard remote” |
+| `PUB_HOSTED_URL`           | `pub get` 走 flutter-io.cn                                                    |
+| `FLUTTER_STORAGE_BASE_URL` | Dart SDK、引擎、artifacts 走 flutter-io.cn                                    |
 
 重新加载 workspace 环境后再验证：
 
@@ -119,10 +119,10 @@ flutter config --no-analytics
 
 不要再建 `~/workspace/sdks/android-sdk`。Studio 和 SDK 都以本机已有路径为准：
 
-| 项 | 本机路径 |
-|---|---|
-| Android Studio | `~/workspace/apps/android-studio`（`bin/studio.sh`） |
-| Android SDK | `~/Android/Sdk` |
+| 项                  | 本机路径                                                                                          |
+| ------------------- | ------------------------------------------------------------------------------------------------- |
+| Android Studio      | `~/workspace/apps/android-studio`（`bin/studio.sh`）                                              |
+| Android SDK         | `~/Android/Sdk`                                                                                   |
 | Studio 配置里的 SDK | `~/.config/Google/AndroidStudio*/options` 中 `androidSdkAbsolutePath` → `$USER_HOME$/Android/Sdk` |
 
 新建 `~/workspace/environment/android.env`：

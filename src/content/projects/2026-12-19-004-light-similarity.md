@@ -1,10 +1,10 @@
 ---
-description: "基于 go-zero 的代码相似度检测：结构 token · GST+KR · 大批量剪枝 · HTTP/gRPC/CLI。"
+description: '基于 go-zero 的代码相似度检测：结构 token · GST+KR · 大批量剪枝 · HTTP/gRPC/CLI。'
 category: Light 底座
 tags:
-  - "相似度"
-  - "GST"
-  - "go-zero"
+  - '相似度'
+  - 'GST'
+  - 'go-zero'
 cover: ./assets/light-similarity.png
 ---
 
