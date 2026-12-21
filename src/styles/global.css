@@ -2866,12 +2866,13 @@ html[data-locale-pending='en'] .article-copyright__en {
 .topic-article-pager__link {
   display: flex;
   min-height: 76px;
-  padding: 10px 0;
+  padding: 12px 14px;
   flex-direction: column;
   justify-content: center;
   gap: 5px;
-  border-bottom: 1px solid var(--line-soft);
-  background: transparent;
+  border: 1px solid var(--line-soft);
+  border-radius: 6px;
+  background: var(--white);
   color: var(--ink);
   text-decoration: none;
   transition:
@@ -2883,8 +2884,8 @@ html[data-locale-pending='en'] .article-copyright__en {
 a.topic-article-pager__link:hover,
 a.topic-article-pager__link:active,
 a.topic-article-pager__link:focus-visible {
-  border-bottom-color: var(--red);
-  background: transparent;
+  border-color: var(--red);
+  background: var(--white);
   color: var(--ink);
 }
 
@@ -2919,7 +2920,7 @@ a.topic-article-pager__link:focus-visible {
 }
 
 .topic-article-pager__link.is-disabled {
-  border-bottom-color: transparent;
+  border-color: var(--line-soft);
   background: transparent;
   color: var(--muted);
   transform: none;
