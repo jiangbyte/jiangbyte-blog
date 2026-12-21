@@ -2,10 +2,12 @@
 import { site } from '@/config/site';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import type { ArticleFeedEntry } from '@/lib/article-feed';
+import { getCoverSrc } from '@/lib/covers';
 import { postPath, readingTime } from '@/lib/posts';
 import { getPostDescription } from '@/lib/description';
 import { categoryPath, tagPath } from '@/lib/taxonomy';
 import { topicArticlePath, topicPath } from '@/lib/topics';
+import AutoCover from './AutoCover.astro';
 import Pagination from './Pagination.astro';
 
 interface Props {
@@ -33,6 +35,8 @@ const entryView = (entry: ArticleFeedEntry) => {
       href: postPath(entry.post),
       label: entry.post.data.category,
       labelHref: categoryPath(entry.post.data.category),
+      cover: getCoverSrc(entry.post.data.cover),
+      autoCoverCategory: entry.post.data.category,
       body: entry.post.body,
       tags: entry.post.data.tags,
       tagLinks: true,
@@ -45,6 +49,8 @@ const entryView = (entry: ArticleFeedEntry) => {
     href: topicArticlePath(entry.article),
     label: entry.article.topicName,
     labelHref: topicPath(entry.article.topicSlug),
+    cover: getCoverSrc(entry.article.entry.data.cover),
+    autoCoverCategory: entry.article.topicName,
     body: entry.article.entry.body,
     tags: entry.article.entry.data.tags,
     tagLinks: true,
@@ -328,7 +334,7 @@ const activeDays = [...counts.values()].filter((count) => count > 0).length;
                       const view = entryView(entry);
                       return (
                         <article class="timeline-entry">
-                          <div>
+                          <div class="timeline-entry__body">
                             <a class="timeline-entry__category" href={view.labelHref}>
                               {view.label}
                             </a>
@@ -336,26 +342,44 @@ const activeDays = [...counts.values()].filter((count) => count > 0).length;
                               <a href={view.href}>{view.title}</a>
                             </h3>
                             <p>{view.description}</p>
-                          </div>
-                          <div class="timeline-entry__meta">
-                            <span
-                              data-i18n="article.readingTime"
-                              data-i18n-values={JSON.stringify({
-                                minutes: readingTime(view.body),
-                              })}
-                            >
-                              {readingTime(view.body)} 分钟阅读
-                            </span>
-                            <div class="tag-list">
-                              {view.tags.map((tag) =>
-                                view.tagLinks ? (
-                                  <a href={tagPath(tag)}>{tag}</a>
-                                ) : (
-                                  <span>{tag}</span>
-                                ),
-                              )}
+                            <div class="timeline-entry__meta">
+                              <span
+                                data-i18n="article.readingTime"
+                                data-i18n-values={JSON.stringify({
+                                  minutes: readingTime(view.body),
+                                })}
+                              >
+                                {readingTime(view.body)} 分钟阅读
+                              </span>
+                              <div class="tag-list">
+                                {view.tags.map((tag) =>
+                                  view.tagLinks ? (
+                                    <a href={tagPath(tag)}>{tag}</a>
+                                  ) : (
+                                    <span>{tag}</span>
+                                  ),
+                                )}
+                              </div>
                             </div>
                           </div>
+                          <a
+                            class="timeline-entry__cover"
+                            href={view.href}
+                            tabindex="-1"
+                            aria-hidden="true"
+                          >
+                            {view.cover ? (
+                              <img
+                                src={view.cover}
+                                alt=""
+                                width="280"
+                                height="175"
+                                loading="lazy"
+                              />
+                            ) : (
+                              <AutoCover title={view.title} category={view.autoCoverCategory} />
+                            )}
+                          </a>
                         </article>
                       );
                     })}
