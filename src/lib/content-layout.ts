@@ -3,6 +3,7 @@ import path from 'node:path';
 import { CONTENT_FILENAME_PATTERN, parseContentFilename } from './content-filename.ts';
 
 const COLLECTIONS = new Set(['blog', 'topics', 'projects', 'pages']);
+const DEFAULT_CONTENT_ROOT = path.resolve(process.cwd(), 'content');
 
 function walkMarkdownFiles(directory: string): string[] {
   return readdirSync(directory, { withFileTypes: true })
@@ -14,9 +15,7 @@ function walkMarkdownFiles(directory: string): string[] {
     });
 }
 
-export function validateContentLayout(
-  contentRoot = path.resolve(process.cwd(), 'src', 'content'),
-): void {
+export function validateContentLayout(contentRoot = DEFAULT_CONTENT_ROOT): void {
   if (!existsSync(contentRoot)) return;
 
   const seenSequences = new Map<string, Map<string, string>>();
@@ -96,24 +95,20 @@ export function validateContentLayout(
 
 export function hasCollectionMarkdown(
   collection: 'blog' | 'topics' | 'projects' | 'pages',
-  contentRoot = path.resolve(process.cwd(), 'src', 'content'),
+  contentRoot = DEFAULT_CONTENT_ROOT,
 ): boolean {
   const directory = path.join(contentRoot, collection);
   if (!existsSync(directory)) return false;
   return walkMarkdownFiles(directory).length > 0;
 }
 
-export function hasTopicArticles(
-  contentRoot = path.resolve(process.cwd(), 'src', 'content'),
-): boolean {
+export function hasTopicArticles(contentRoot = DEFAULT_CONTENT_ROOT): boolean {
   const directory = path.join(contentRoot, 'topics');
   if (!existsSync(directory)) return false;
   return walkMarkdownFiles(directory).some((file) => path.basename(file) !== 'README.md');
 }
 
-export function hasTopicReadmes(
-  contentRoot = path.resolve(process.cwd(), 'src', 'content'),
-): boolean {
+export function hasTopicReadmes(contentRoot = DEFAULT_CONTENT_ROOT): boolean {
   const directory = path.join(contentRoot, 'topics');
   if (!existsSync(directory)) return false;
   return walkMarkdownFiles(directory).some((file) => path.basename(file) === 'README.md');

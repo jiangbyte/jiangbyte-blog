@@ -4,12 +4,13 @@ import {
   assertUniqueContentSequences,
   compareContentOrder,
   getContentDate,
+  getCollectionRelativePath,
   parseContentFilename,
 } from './content-filename.ts';
 
 test('parses date, sequence, and exact title from a content filename', () => {
   const parsed = parseContentFilename(
-    'src/content/blog/Ops/Nginx/2026-10-28-003-静态站发布，别把整个仓库一起推.md',
+    'content/blog/Ops/Nginx/2026-10-28-003-静态站发布，别把整个仓库一起推.md',
   );
 
   assert.equal(parsed.date.toISOString(), '2026-10-28T00:00:00.000Z');
@@ -29,10 +30,33 @@ test('rejects non-canonical content filenames', () => {
 test('reads the publication date from a content entry', () => {
   const date = getContentDate({
     id: 'Ops/Nginx/2026-10-28-003-静态站发布，别把整个仓库一起推',
-    filePath: 'src/content/blog/Ops/Nginx/2026-10-28-003-静态站发布，别把整个仓库一起推.md',
+    filePath: 'content/blog/Ops/Nginx/2026-10-28-003-静态站发布，别把整个仓库一起推.md',
   });
 
   assert.equal(date.toISOString(), '2026-10-28T00:00:00.000Z');
+});
+
+test('extracts collection-relative paths from the top-level content directory', () => {
+  assert.equal(
+    getCollectionRelativePath(
+      {
+        id: 'nested',
+        filePath: '/workspace/blog/content/blog/Ops/Nginx/2026-10-28-003-静态站发布.md',
+      },
+      'blog',
+    ),
+    'Ops/Nginx/2026-10-28-003-静态站发布.md',
+  );
+  assert.equal(
+    getCollectionRelativePath(
+      {
+        id: 'relative',
+        filePath: 'content/topics/STM32/2026-10-28-001-文章.md',
+      },
+      'topics',
+    ),
+    'STM32/2026-10-28-001-文章.md',
+  );
 });
 
 test('sorts newer dates first and higher same-day sequence first', () => {
@@ -51,11 +75,11 @@ test('rejects duplicate date and sequence pairs inside one collection', () => {
         [
           {
             id: 'one',
-            filePath: 'src/content/blog/A/2026-10-28-001-one.md',
+            filePath: 'content/blog/A/2026-10-28-001-one.md',
           },
           {
             id: 'two',
-            filePath: 'src/content/blog/B/2026-10-28-001-two.md',
+            filePath: 'content/blog/B/2026-10-28-001-two.md',
           },
         ],
         'blog',

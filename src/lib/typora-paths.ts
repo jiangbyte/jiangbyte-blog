@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const PASSTHROUGH_PATTERN = /^(?:https?:|data:|blob:|#)/i;
+const DEFAULT_CONTENT_ROOT = path.resolve(process.cwd(), 'content');
 
 function decodePath(value: string): string {
   try {
@@ -24,7 +25,7 @@ export function isPublicOrRemoteAssetUrl(value: string): boolean {
 export function normalizeTyporaAssetUrl(
   value: string,
   filePath: string,
-  contentRoot = path.resolve(process.cwd(), 'src', 'content'),
+  contentRoot = DEFAULT_CONTENT_ROOT,
 ): string {
   if (PASSTHROUGH_PATTERN.test(value)) return value;
 

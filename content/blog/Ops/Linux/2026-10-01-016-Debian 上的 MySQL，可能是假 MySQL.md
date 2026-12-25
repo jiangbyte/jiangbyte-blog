@@ -68,7 +68,7 @@ sudo vim /etc/redis/redis.conf
 
 建议：
 
-```conf
+```ini
 bind 127.0.0.1 -::1
 requirepass infra123!
 supervised systemd
@@ -233,7 +233,7 @@ sudo vim /etc/mysql/mysql.conf.d/mysqld.cnf
 
 临时改成：
 
-```conf
+```ini
 bind-address = 0.0.0.0
 ```
 
@@ -300,7 +300,7 @@ sudo systemctl restart mysql
 sudo vim /etc/mysql/mysql.conf.d/mysqld.cnf
 ```
 
-```conf
+```ini
 bind-address = 127.0.0.1
 ```
 

@@ -5,7 +5,7 @@ export const site: SiteConfig = {
   englishName: "Charlie's Blog",
   description: '记录工具与工程实践',
   url: 'https://jiangbyte.cn/',
-  defaultOgImage: '/img/avatar.webp',
+  defaultOgImage: '/img/avatar.png',
   keywords: ['狐栈记', 'Charlie', '工具', '工程实践', '嵌入式', '运维', '源码阅读'],
   locale: 'zh-CN',
   timeZone: 'Asia/Shanghai',
@@ -17,7 +17,7 @@ export const site: SiteConfig = {
   author: {
     name: 'Charlie',
     avatarText: 'C',
-    avatarImage: '/img/avatar.webp',
+    avatarImage: '/img/avatar.png',
     bio: '全栈 / 嵌入式 / ACG / INFJ',
   },
   contentLicense: {

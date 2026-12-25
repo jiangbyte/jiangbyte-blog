@@ -16,7 +16,7 @@ export async function getAboutPage(): Promise<PageEntry> {
   });
 
   if (!page) {
-    throw new Error('未找到 src/content/pages 下的 about 页面 Markdown。');
+    throw new Error('未找到 content/pages 下的 about 页面 Markdown。');
   }
 
   return page;
@@ -26,7 +26,7 @@ export async function getResumePage(): Promise<PageEntry> {
   const page = (await getValidatedPages()).find(({ data }) => data.resume);
 
   if (!page) {
-    throw new Error('未找到 src/content/pages 下设置了 resume: true 的页面 Markdown。');
+    throw new Error('未找到 content/pages 下设置了 resume: true 的页面 Markdown。');
   }
 
   return page;

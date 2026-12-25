@@ -49,7 +49,7 @@ const createBaseContentFields = <TImageSchema extends z.ZodTypeAny>(image: () =>
 });
 
 const blog = defineCollection({
-  loader: typoraCoverLoader({ pattern: '**/*.md', base: './src/content/blog' }),
+  loader: typoraCoverLoader({ pattern: '**/*.md', base: './content/blog' }),
   schema: ({ image }) =>
     z
       .object({
@@ -60,12 +60,12 @@ const blog = defineCollection({
 });
 
 const topics = defineCollection({
-  loader: typoraCoverLoader({ pattern: '*/*.md', base: './src/content/topics' }),
+  loader: typoraCoverLoader({ pattern: '*/*.md', base: './content/topics' }),
   schema: ({ image }) => z.object(createBaseContentFields(image)).strict(),
 });
 
 const projects = defineCollection({
-  loader: typoraCoverLoader({ pattern: '*.md', base: './src/content/projects' }),
+  loader: typoraCoverLoader({ pattern: '*.md', base: './content/projects' }),
   schema: ({ image }) =>
     z
       .object({
@@ -82,7 +82,7 @@ const projects = defineCollection({
 });
 
 const pages = defineCollection({
-  loader: glob({ pattern: '*.md', base: './src/content/pages' }),
+  loader: glob({ pattern: '*.md', base: './content/pages' }),
   schema: z
     .object({
       description: z.string().min(1),

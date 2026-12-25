@@ -82,14 +82,16 @@ pnpm dev
 ## 项目结构
 
 ```text
+content/               # Markdown 内容与文章资源
+├── blog/              # 博客文章
+├── topics/            # 专题目录，其下每个子目录是一个专题
+├── projects/          # 项目 Markdown，一个文件就是一个项目
+├── pages/             # 独立页面 Markdown
+└── Makefile           # 文章创建、提交与部署命令
 src/
 ├── components/        # 页面组件、轮播、分页、目录和自动封面
 ├── config/site.ts     # 站点、Logo、作者、菜单和页脚配置
-├── content/
-│   ├── blog/          # 博客文章
-│   ├── topics/        # 专题目录，其下每个子目录是一个专题
-│   ├── projects/      # 项目 Markdown，一个文件就是一个项目
-│   └── pages/         # 独立页面 Markdown
+├── content.config.ts  # 内容集合 loader 与 frontmatter schema
 ├── icons/             # 自定义 SVG 图标
 ├── layouts/           # 公共页面布局
 ├── lib/               # 文章、分类与标签工具
@@ -99,20 +101,21 @@ src/
 
 ## 编写文章
 
-进入内容目录执行 `make post`，只需输入文章名，然后通过方向键或 `j` / `k` 在可视化
-菜单中选择 `src/content/blog` 下的目标目录。命令会按
-`Asia/Shanghai` 当天日期和博客集合内的下一个三位序号自动创建文件，并写入完整、
-可直接填写的空白 frontmatter；菜单末尾也支持新建目录。直接执行 `make` 只会显示帮助。
+进入内容目录执行 `make post`，输入文章名后，通过方向键或 `j` / `k` 在可视化菜单中依次选择
+`content/blog` 下的目标目录和已有文章分类。分类会显示当前文章数量，菜单末尾也支持
+新建目录或新建分类；新分类会立即写入 frontmatter。命令会按 `Asia/Shanghai` 当天日期和
+博客集合内的下一个三位序号自动创建文件，并写入完整、可直接填写的 frontmatter。
+直接执行 `make` 只会显示帮助。
 
 ```bash
-cd src/content
+cd content
 make post
 ```
 
-新文章默认是草稿，发布前补全必填的 `category` 并把 `draft` 改为 `false` 即可；`slug`
-留空时会继续按文件名自动生成。
+新文章已自动填好必填的 `category`，默认仍是草稿；发布前补全摘要等内容并把 `draft`
+改为 `false` 即可。`slug` 留空时会继续按文件名自动生成。
 
-除每个专题目录必需的 `README.md` 外，`src/content` 下所有 Markdown 文件统一使用以下
+除每个专题目录必需的 `README.md` 外，`content` 下所有 Markdown 文件统一使用以下
 文件名格式：
 
 ```text
@@ -124,7 +127,7 @@ YYYY-MM-DD-NNN-标题.md
 - 标题直接截取序号后的完整文件名，不在 frontmatter 中维护 `title`。
 - 列表先按日期倒序排列，同一日期再按序号倒序排列。
 
-例如 `src/content/blog/2026-12-19-001-用 Astro 搭博客.md` 的标题是“用 Astro 搭博客”，
+例如 `content/blog/2026-12-19-001-用 Astro 搭博客.md` 的标题是“用 Astro 搭博客”，
 地址为 `/posts/yong-astro-da-bo-ke/`。文件名不符合规则时，开发与构建过程会直接报错。
 
 ```md
@@ -189,12 +192,12 @@ draft: false
 
 ### 专题
 
-专题放在 `src/content/topics/`。该目录下每个一级子目录就是一个专题，目录里直接
+专题放在 `content/topics/`。该目录下每个一级子目录就是一个专题，目录里直接
 存放的文章都属于该专题。每个专题目录必须包含一个 `README.md`，用于说明专题并展示在
 专题页顶部：
 
 ```text
-src/content/topics/
+content/topics/
 └── STM32 入门/
     ├── README.md
     ├── 2026-12-19-001-工具链搭建.md
@@ -211,10 +214,10 @@ src/content/topics/
 
 ### 项目
 
-项目放在 `src/content/projects/`，一个 Markdown 文件就是一个项目：
+项目放在 `content/projects/`，一个 Markdown 文件就是一个项目：
 
 ```text
-src/content/projects/
+content/projects/
 ├── 2026-12-19-001-狐栈记.md
 └── assets/
 ```
@@ -282,8 +285,8 @@ src/content/projects/
 独立页面内容位于：
 
 ```text
-src/content/pages/2026-11-14-001-about.md
-src/content/pages/2026-12-19-001-resume.md
+content/pages/2026-11-14-001-about.md
+content/pages/2026-12-19-001-resume.md
 ```
 
 页面路由只负责读取内容、设置元信息并套用站点布局。关于页与简历页同样移除

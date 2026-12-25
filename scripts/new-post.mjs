@@ -7,22 +7,11 @@ import { emitKeypressEvents } from 'node:readline';
 import { createInterface } from 'node:readline/promises';
 
 const PROJECT_ROOT = path.resolve(process.argv[2] || path.resolve(import.meta.dirname, '..'));
-const BLOG_ROOT = path.join(PROJECT_ROOT, 'src/content/blog');
+const BLOG_ROOT = path.join(PROJECT_ROOT, 'content/blog');
 const SITE_TIME_ZONE = 'Asia/Shanghai';
 const MAX_SEQUENCE = 999;
-const FRONTMATTER_TEMPLATE = `---
-description: ''
-category: ''
-tags: []
-cover: ''
-carousel: false
-pinned: false
-featured: false
-slug: ''
-draft: true
----
-
-`;
+const YAML_PLAIN_SCALAR = /^[\p{L}\p{N}][\p{L}\p{N} ._-]*$/u;
+const YAML_RESERVED_SCALAR = /^(?:true|false|null|~|yes|no|on|off|y|n)$/i;
 
 const isInteractive = Boolean(stdin.isTTY && stdout.isTTY);
 let pipedReadline;
@@ -53,8 +42,12 @@ async function main() {
 
   const title = await askRequired('文章名');
   const filenameTitle = createFilenameTitle(title);
-  const directories = await listBlogDirectories(BLOG_ROOT);
+  const [directories, categories] = await Promise.all([
+    listBlogDirectories(BLOG_ROOT),
+    listBlogCategories(BLOG_ROOT),
+  ]);
   const destination = await askDirectory(directories);
+  const category = await askCategory(categories);
   const dateKey = formatDateKey(new Date());
   const sequence = await getNextSequence(BLOG_ROOT, dateKey);
   const filename = `${dateKey}-${String(sequence).padStart(3, '0')}-${filenameTitle}.md`;
@@ -62,7 +55,7 @@ async function main() {
   const targetPath = path.join(targetDirectory, filename);
 
   await fs.mkdir(targetDirectory, { recursive: true });
-  await fs.writeFile(targetPath, FRONTMATTER_TEMPLATE, { encoding: 'utf8', flag: 'wx' });
+  await fs.writeFile(targetPath, createFrontmatter(category), { encoding: 'utf8', flag: 'wx' });
 
   console.log(`\n已创建: ${toPosix(path.relative(PROJECT_ROOT, targetPath))}`);
 }
@@ -126,6 +119,41 @@ async function listBlogDirectories(root) {
   return directories;
 }
 
+async function listBlogCategories(root) {
+  const counts = new Map();
+
+  async function visit(directory) {
+    const entries = await fs.readdir(directory, { withFileTypes: true });
+    for (const entry of entries) {
+      const entryPath = path.join(directory, entry.name);
+      if (entry.isDirectory()) {
+        if (
+          entry.name.toLowerCase() !== 'assets' &&
+          !entry.name.startsWith('.') &&
+          !entry.name.startsWith('_')
+        ) {
+          await visit(entryPath);
+        }
+        continue;
+      }
+      if (!entry.isFile() || !entry.name.endsWith('.md')) continue;
+
+      const category = parseFrontmatterCategory(await fs.readFile(entryPath, 'utf8'));
+      if (category) {
+        counts.set(category, (counts.get(category) ?? 0) + 1);
+      }
+    }
+  }
+
+  await visit(root);
+  return [...counts.entries()]
+    .sort(
+      ([leftName, leftCount], [rightName, rightCount]) =>
+        rightCount - leftCount || leftName.localeCompare(rightName, 'zh-CN'),
+    )
+    .map(([name, count]) => ({ name, count }));
+}
+
 async function askDirectory(directories) {
   const options = directories.map((directory) => {
     const displayPath = directory.relativePath ? `blog/${toPosix(directory.relativePath)}` : 'blog';
@@ -148,6 +176,32 @@ async function askDirectory(directories) {
     } catch (error) {
       console.log(error instanceof Error ? error.message : String(error));
     }
+  }
+}
+
+async function askCategory(categories) {
+  const options = categories.map(({ name, count }) => ({
+    label: `${name}（${count} 篇）`,
+    value: name,
+  }));
+  options.push({ label: '＋ 新建分类', value: null, accent: true });
+
+  const selected = await selectOption('选择文章分类', options);
+  if (selected.value !== null) {
+    return selected.value;
+  }
+
+  while (true) {
+    const answer = (await askLine('新分类名称: ')).trim();
+    if (!answer) {
+      console.log('分类名称不能为空。');
+      continue;
+    }
+    if (/[\r\n]/.test(answer)) {
+      console.log('分类名称只能占一行。');
+      continue;
+    }
+    return answer;
   }
 }
 
@@ -269,12 +323,12 @@ function parseNewBlogDirectory(value) {
     throw new Error('目录不能为空。');
   }
   if (normalizedInput.startsWith('/') || /^[A-Za-z]:\//.test(normalizedInput)) {
-    throw new Error('请输入相对 src/content/blog 的目录路径。');
+    throw new Error('请输入相对 content/blog 的目录路径。');
   }
 
   const normalizedPath = path.posix.normalize(normalizedInput).replace(/\/+$/, '');
   if (normalizedPath === '.' || normalizedPath === '..' || normalizedPath.startsWith('../')) {
-    throw new Error('目录不能跳出 src/content/blog。');
+    throw new Error('目录不能跳出 content/blog。');
   }
 
   const segments = normalizedPath.split('/').filter(Boolean);
@@ -288,6 +342,51 @@ function parseNewBlogDirectory(value) {
   }
 
   return path.join(...segments);
+}
+
+function parseFrontmatterCategory(markdown) {
+  const normalized = markdown.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+  const frontmatter = /^---\n([\s\S]*?)\n---(?:\n|$)/.exec(normalized)?.[1];
+  if (!frontmatter) return '';
+
+  const rawValue = /^category:\s*(.*?)\s*$/m.exec(frontmatter)?.[1];
+  if (!rawValue) return '';
+
+  if (rawValue.length >= 2 && rawValue.startsWith("'") && rawValue.endsWith("'")) {
+    return rawValue.slice(1, -1).replaceAll("''", "'").trim();
+  }
+  if (rawValue.length >= 2 && rawValue.startsWith('"') && rawValue.endsWith('"')) {
+    try {
+      const parsed = JSON.parse(rawValue);
+      if (typeof parsed === 'string') return parsed.trim();
+    } catch {
+      // 非标准 JSON 转义时回退到普通文本，避免因为旧文章格式阻塞创建流程。
+    }
+  }
+  return rawValue.trim();
+}
+
+function createFrontmatter(category) {
+  return `---
+description: ''
+category: ${formatYamlString(category)}
+tags: []
+cover: ''
+carousel: false
+pinned: false
+featured: false
+slug: ''
+draft: true
+---
+
+`;
+}
+
+function formatYamlString(value) {
+  if (YAML_PLAIN_SCALAR.test(value) && /\p{L}/u.test(value) && !YAML_RESERVED_SCALAR.test(value)) {
+    return value;
+  }
+  return JSON.stringify(value);
 }
 
 function createFilenameTitle(title) {

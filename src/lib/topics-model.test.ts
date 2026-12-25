@@ -6,17 +6,17 @@ test('groups articles by topic directory and orders newest first', () => {
   const groups = buildTopicGroups([
     {
       id: 'stm32-ru-men',
-      filePath: 'src/content/topics/STM32 入门/2026-10-01-001-旧文章.md',
+      filePath: 'content/topics/STM32 入门/2026-10-01-001-旧文章.md',
       data: {},
     },
     {
       id: 'stm32-ru-men',
-      filePath: 'src/content/topics/STM32 入门/2026-11-01-002-新文章.md',
+      filePath: 'content/topics/STM32 入门/2026-11-01-002-新文章.md',
       data: {},
     },
     {
       id: 'nginx',
-      filePath: 'src/content/topics/Nginx/2026-10-15-001-反向代理.md',
+      filePath: 'content/topics/Nginx/2026-10-15-001-反向代理.md',
       data: {},
     },
   ]);
@@ -38,12 +38,12 @@ test('rejects duplicate topic slugs', () => {
       buildTopicGroups([
         {
           id: 'topic-a',
-          filePath: 'src/content/topics/Topic A/2026-10-01-001-one.md',
+          filePath: 'content/topics/Topic A/2026-10-01-001-one.md',
           data: {},
         },
         {
           id: 'topic-b',
-          filePath: 'src/content/topics/Topic-A/2026-10-01-002-two.md',
+          filePath: 'content/topics/Topic-A/2026-10-01-002-two.md',
           data: {},
         },
       ]),
@@ -55,12 +55,12 @@ test('puts pinned topic articles first without changing the topic latest date', 
   const groups = buildTopicGroups([
     {
       id: 'old',
-      filePath: 'src/content/topics/示例/2026-11-01-001-旧文章.md',
+      filePath: 'content/topics/示例/2026-11-01-001-旧文章.md',
       data: { pinned: true },
     },
     {
       id: 'new',
-      filePath: 'src/content/topics/示例/2026-12-01-001-新文章.md',
+      filePath: 'content/topics/示例/2026-12-01-001-新文章.md',
       data: {},
     },
   ]);

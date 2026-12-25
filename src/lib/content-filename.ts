@@ -68,11 +68,16 @@ export function parseContentFilename(source: string): ParsedContentFilename {
 
 export function getCollectionRelativePath(entry: ContentEntrySource, collection: string): string {
   const source = normalizePath(entry.filePath ?? entry.id);
-  const marker = `src/content/${collection}/`;
-  const markerIndex = source.lastIndexOf(marker);
+  const contentMarker = `content/${collection}/`;
+  const nestedMarker = `/${contentMarker}`;
+  const markerIndex = source.lastIndexOf(nestedMarker);
 
   if (markerIndex >= 0) {
-    return source.slice(markerIndex + marker.length);
+    return source.slice(markerIndex + nestedMarker.length);
+  }
+
+  if (source.startsWith(contentMarker)) {
+    return source.slice(contentMarker.length);
   }
 
   if (source.startsWith(`${collection}/`)) {
