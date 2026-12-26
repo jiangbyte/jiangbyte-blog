@@ -4,7 +4,6 @@ import { getContentTitle } from '@/lib/content-filename';
 import { getPostDescription } from '@/lib/description';
 import { getCoverSrc } from '@/lib/covers';
 import { categoryPath, tagPath } from '@/lib/taxonomy';
-import AutoCover from './AutoCover.astro';
 
 interface Props {
   post: Post;
@@ -19,7 +18,7 @@ const searchable = `${title} ${description} ${category} ${post.data.tags.join(' 
 ---
 
 <article
-  class="feed-card"
+  class:list={['feed-card', { 'has-no-cover': !coverSrc }]}
   data-search-item
   data-searchable={searchable}
   data-category={post.data.category}
@@ -67,13 +66,11 @@ const searchable = `${title} ${description} ${category} ${post.data.tags.join(' 
       </div>
     </div>
   </div>
-  <a class="feed-card__cover" href={postPath(post)} tabindex="-1" aria-hidden="true">
-    {
-      coverSrc ? (
+  {
+    coverSrc && (
+      <a class="feed-card__cover" href={postPath(post)} tabindex="-1" aria-hidden="true">
         <img src={coverSrc} alt="" width="320" height="200" loading="lazy" />
-      ) : (
-        <AutoCover title={title} category={category} />
-      )
-    }
-  </a>
+      </a>
+    )
+  }
 </article>

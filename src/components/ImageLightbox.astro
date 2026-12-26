@@ -108,7 +108,7 @@ import IconPark from './IconPark.astro';
 
   :global(.markdown-body img[data-image-zoomable]:focus-visible),
   :global(.article-cover img[data-image-zoomable]:focus-visible) {
-    outline: 2px solid var(--red);
+    outline: 2px solid var(--accent);
     outline-offset: 4px;
   }
 
@@ -221,7 +221,7 @@ import IconPark from './IconPark.astro';
 
   .image-viewer__button:focus-visible,
   .image-viewer__nav:focus-visible {
-    outline: 2px solid #f16a72;
+    outline: 2px solid var(--accent-bright);
     outline-offset: 2px;
   }
 
@@ -235,7 +235,7 @@ import IconPark from './IconPark.astro';
   }
 
   .image-viewer__close:hover:not(:disabled) {
-    background: var(--red);
+    background: var(--accent);
     color: var(--white);
   }
 

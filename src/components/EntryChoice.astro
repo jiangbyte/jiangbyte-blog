@@ -78,7 +78,6 @@ import IconPark from './IconPark.astro';
     border-radius: 12px;
     background: var(--white);
     color: var(--ink);
-    box-shadow: 0 28px 90px rgb(0 0 0 / 34%);
   }
 
   .entry-gate::backdrop {
@@ -149,11 +148,11 @@ import IconPark from './IconPark.astro';
 
   .entry-gate__close:hover {
     background: var(--surface);
-    color: var(--red);
+    color: var(--accent);
   }
 
   .entry-gate__close:focus-visible {
-    outline: 2px solid var(--red);
+    outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
 
@@ -164,7 +163,7 @@ import IconPark from './IconPark.astro';
 
   .entry-gate__eyebrow {
     margin: 0 0 2px;
-    color: var(--red);
+    color: var(--accent);
     font-family: var(--journal);
     font-size: 0.72rem;
     font-weight: 700;
@@ -216,15 +215,15 @@ import IconPark from './IconPark.astro';
   }
 
   .entry-gate__option.is-blog:hover {
-    background: #242a2f;
+    background: #21324b;
   }
 
   .entry-gate__option.is-resume {
-    background: var(--red);
+    background: var(--accent);
   }
 
   .entry-gate__option.is-resume:hover {
-    background: var(--red-dark);
+    background: var(--accent-strong);
   }
 
   .entry-gate__option:hover {

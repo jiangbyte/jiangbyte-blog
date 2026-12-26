@@ -1,18 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" role="img" aria-labelledby="title desc">
   <title id="title">狐栈记宋体狐字标志</title>
-  <desc id="desc">黑色圆角印章内的宋体狐字，左侧笔画为白色，右侧笔画以中国红渐变收笔。</desc>
+  <desc id="desc">深蓝圆角印章内的宋体狐字，左侧笔画为白色，右侧笔画以科技蓝渐变收笔。</desc>
 
   <defs>
     <linearGradient id="fox-ink" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0" stop-color="#FFFFFF"/>
       <stop offset=".36" stop-color="#FFFFFF"/>
-      <stop offset=".58" stop-color="#E59A9F"/>
-      <stop offset=".74" stop-color="#C9232D"/>
-      <stop offset="1" stop-color="#C9232D"/>
+      <stop offset=".58" stop-color="#91CAFF"/>
+      <stop offset=".74" stop-color="#1677FF"/>
+      <stop offset="1" stop-color="#1677FF"/>
     </linearGradient>
   </defs>
 
-  <rect width="80" height="80" rx="18" fill="#111417"/>
+  <rect width="80" height="80" rx="18" fill="#162236"/>
   <g transform="translate(12.62 60.79) scale(.05485 -.05485)">
     <path
       fill="#FFFFFF"

@@ -7,7 +7,6 @@ import { postPath, readingTime } from '@/lib/posts';
 import { getPostDescription } from '@/lib/description';
 import { categoryPath, tagPath } from '@/lib/taxonomy';
 import { topicArticlePath, topicPath } from '@/lib/topics';
-import AutoCover from './AutoCover.astro';
 import Pagination from './Pagination.astro';
 
 interface Props {
@@ -36,7 +35,6 @@ const entryView = (entry: ArticleFeedEntry) => {
       label: entry.post.data.category,
       labelHref: categoryPath(entry.post.data.category),
       cover: getCoverSrc(entry.post.data.cover),
-      autoCoverCategory: entry.post.data.category,
       body: entry.post.body,
       tags: entry.post.data.tags,
       tagLinks: true,
@@ -50,7 +48,6 @@ const entryView = (entry: ArticleFeedEntry) => {
     label: entry.article.topicName,
     labelHref: topicPath(entry.article.topicSlug),
     cover: getCoverSrc(entry.article.entry.data.cover),
-    autoCoverCategory: entry.article.topicName,
     body: entry.article.entry.body,
     tags: entry.article.entry.data.tags,
     tagLinks: true,
@@ -200,23 +197,21 @@ const activeDays = [...counts.values()].filter((count) => count > 0).length;
   <div class="page-container archive-timeline-page">
     <div class="home-grid">
       <div class="home-feed">
-        <header class="archive-timeline-hero">
+        <header class="feed-heading page-heading">
           <div>
-            <p data-i18n="archive.eyebrow">ARCHIVE / 历史文章</p>
+            <p class="section-kicker" data-i18n="archive.eyebrow">ARCHIVE / 历史文章</p>
             <h1 data-i18n="archive.title">文章归档</h1>
-            <span data-i18n="archive.description">
+            <span class="page-heading__description" data-i18n="archive.description">
               按 Markdown 文件的实际创建日期，回看全部历史文章。
             </span>
           </div>
-          <strong>
-            {String(allEntries.length).padStart(2, '0')}
-            <small
-              data-i18n="archive.articleCount"
-              data-i18n-values={JSON.stringify({ count: allEntries.length })}
-            >
-              篇文章
-            </small>
-          </strong>
+          <span
+            class="post-count"
+            data-i18n="archive.articleCount"
+            data-i18n-values={JSON.stringify({ count: allEntries.length })}
+          >
+            {allEntries.length} 篇文章
+          </span>
         </header>
 
         <section class="archive-heatmap" aria-labelledby="heatmap-heading">
@@ -333,7 +328,7 @@ const activeDays = [...counts.values()].filter((count) => count > 0).length;
                     {group.entries.map((entry) => {
                       const view = entryView(entry);
                       return (
-                        <article class="timeline-entry">
+                        <article class:list={['timeline-entry', { 'has-no-cover': !view.cover }]}>
                           <div class="timeline-entry__body">
                             <a class="timeline-entry__category" href={view.labelHref}>
                               {view.label}
@@ -362,13 +357,13 @@ const activeDays = [...counts.values()].filter((count) => count > 0).length;
                               </div>
                             </div>
                           </div>
-                          <a
-                            class="timeline-entry__cover"
-                            href={view.href}
-                            tabindex="-1"
-                            aria-hidden="true"
-                          >
-                            {view.cover ? (
+                          {view.cover && (
+                            <a
+                              class="timeline-entry__cover"
+                              href={view.href}
+                              tabindex="-1"
+                              aria-hidden="true"
+                            >
                               <img
                                 src={view.cover}
                                 alt=""
@@ -376,10 +371,8 @@ const activeDays = [...counts.values()].filter((count) => count > 0).length;
                                 height="175"
                                 loading="lazy"
                               />
-                            ) : (
-                              <AutoCover title={view.title} category={view.autoCoverCategory} />
-                            )}
-                          </a>
+                            </a>
+                          )}
                         </article>
                       );
                     })}

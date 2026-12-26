@@ -11,6 +11,21 @@ interface Props {
 }
 
 const { entries } = Astro.props;
+const slideGradients = [
+  { from: '#F2F8FD', via: '#E1EFF8', to: '#C3DFF0', shape: '#D4E8F5' },
+  { from: '#EDF9F5', via: '#D9F0E8', to: '#BCE4D7', shape: '#D0EBE1' },
+  { from: '#F5F2FB', via: '#E8E0F5', to: '#D3C8EB', shape: '#E2D8F2' },
+  { from: '#FBF6EC', via: '#F2E9D9', to: '#E4D4BC', shape: '#EDE1CF' },
+  { from: '#F2F7FC', via: '#E1ECF6', to: '#CCDEEB', shape: '#DDE9F3' },
+  { from: '#EFF8F9', via: '#DCF0F0', to: '#C2E3D8', shape: '#D0E8E3' },
+  { from: '#ECF8FC', via: '#D7EEF4', to: '#BEE3EC', shape: '#D0EBF1' },
+  { from: '#F7F2FA', via: '#EBE2F3', to: '#D8CBE8', shape: '#E5DAF0' },
+] as const;
+const slides = entries.map((entry, index) => ({
+  entry,
+  index,
+  gradient: slideGradients[index % slideGradients.length]!,
+}));
 ---
 
 <h1
@@ -31,9 +46,10 @@ const { entries } = Astro.props;
   <div class="feature-carousel__viewport">
     <div class="feature-carousel__track" data-carousel-track>
       {
-        entries.map((entry, index) => (
+        slides.map(({ entry, index, gradient }) => (
           <article
             class="feature-slide"
+            style={`--slide-from: ${gradient.from}; --slide-via: ${gradient.via}; --slide-to: ${gradient.to}; --slide-shape: ${gradient.shape};`}
             aria-roledescription="slide"
             aria-label={`${index + 1} / ${entries.length}`}
             aria-hidden={index !== 0 ? 'true' : 'false'}
@@ -85,7 +101,7 @@ const { entries } = Astro.props;
               {getCoverSrc(entry.cover) ? (
                 <img src={getCoverSrc(entry.cover)} alt="" />
               ) : (
-                <AutoCover title={entry.title} category={entry.label} compact />
+                <AutoCover title={entry.title} category={entry.label} variant={index % 8} compact />
               )}
             </div>
           </article>

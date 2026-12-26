@@ -4,6 +4,7 @@ import '../styles/global.css';
 import HeaderMenu from '@/components/HeaderMenu.astro';
 import IconPark from '@/components/IconPark.astro';
 import EntryChoice from '@/components/EntryChoice.astro';
+import CodeFontSwitch from '@/components/CodeFontSwitch.astro';
 import LanguageSwitch from '@/components/LanguageSwitch.astro';
 import { site } from '@/config/site';
 import { enMessages, type MessageKey, type MessageParams } from '@/i18n/messages';
@@ -124,6 +125,14 @@ const englishMessagesJson = JSON.stringify(enMessages).replace(/</g, '\\u003c');
 
         document.documentElement.lang = locale;
         document.documentElement.dataset.uiLocale = locale;
+        let codeFont = 'jetbrains';
+        try {
+          const storedCodeFont = window.localStorage.getItem('light-blog:code-font');
+          if (storedCodeFont === 'serif') codeFont = 'serif';
+        } catch {
+          // Keep the default JetBrains Mono stack when storage is unavailable.
+        }
+        document.documentElement.dataset.codeFont = codeFont;
         if (locale === 'en') {
           document.documentElement.dataset.localePending = 'en';
         }
@@ -355,6 +364,7 @@ const englishMessagesJson = JSON.stringify(enMessages).replace(/</g, '\\u003c');
 
     <div class="floating-actions">
       <LanguageSwitch />
+      <CodeFontSwitch />
       <button
         class="back-to-top"
         type="button"

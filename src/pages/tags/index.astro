@@ -35,12 +35,14 @@ const tagMotion = (index: number) => {
 
 <BaseLayout title="标签" titleKey="tags.pageTitle" description="按标签查找轻页中的全部文章。">
   <div class="page-container taxonomy-page">
-    <header class="taxonomy-hero">
-      <p data-i18n="tags.eyebrow">TAGS / 标签</p>
-      <h1 data-i18n="tags.title">按关键词查找</h1>
-      <span data-i18n="tags.description">
-        标签直接从文章内容中收集，每个入口都指向对应文章列表。
-      </span>
+    <header class="feed-heading page-heading">
+      <div>
+        <p class="section-kicker" data-i18n="tags.eyebrow">TAGS / 标签</p>
+        <h1 data-i18n="tags.title">按关键词查找</h1>
+        <span class="page-heading__description" data-i18n="tags.description">
+          标签直接从文章内容中收集，每个入口都指向对应文章列表。
+        </span>
+      </div>
     </header>
 
     <div class="tag-index">

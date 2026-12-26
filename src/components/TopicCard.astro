@@ -1,6 +1,6 @@
 ---
 import type { Topic } from '@/lib/topics';
-import AutoCover from './AutoCover.astro';
+import { getCoverSrc } from '@/lib/covers';
 
 interface Props {
   topic: Topic;
@@ -8,13 +8,14 @@ interface Props {
 
 const { topic } = Astro.props;
 const latestArticle = topic.articles[0];
+const coverSrc = getCoverSrc(topic.readme.data.cover);
 const searchable = `${topic.name} ${topic.description} ${topic.articles
   .map((article) => article.title)
   .join(' ')}`;
 ---
 
 <article
-  class="feed-card topic-card"
+  class:list={['feed-card topic-card', { 'has-no-cover': !coverSrc }]}
   data-search-item
   data-searchable={searchable}
   data-category=""
@@ -48,7 +49,11 @@ const searchable = `${topic.name} ${topic.description} ${topic.articles
       }
     </div>
   </div>
-  <a class="feed-card__cover" href={topic.path} tabindex="-1" aria-hidden="true">
-    <AutoCover title={topic.name} category="专题" />
-  </a>
+  {
+    coverSrc && (
+      <a class="feed-card__cover" href={topic.path} tabindex="-1" aria-hidden="true">
+        <img src={coverSrc} alt="" width="320" height="200" loading="lazy" />
+      </a>
+    )
+  }
 </article>

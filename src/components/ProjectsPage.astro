@@ -41,31 +41,6 @@ const description = activeCategory
   <div class="page-container archive-page project-page">
     <ProjectCategoryStrip categories={categories} activeSlug={activeCategory?.slug} />
 
-    <header class="taxonomy-hero">
-      {
-        activeCategory ? (
-          <>
-            <p data-i18n="projects.categoryEyebrow">PROJECT CATEGORY / 项目分类</p>
-            <h1>{categoryHeading}</h1>
-            <span
-              data-i18n="projects.categoryDescription"
-              data-i18n-values={JSON.stringify({ count: totalProjects })}
-            >
-              {description}
-            </span>
-          </>
-        ) : (
-          <>
-            <p data-i18n="projects.eyebrow">PROJECTS / 项目</p>
-            <h1 data-i18n="projects.title">项目集</h1>
-            <span data-i18n="projects.description">
-              一个 Markdown 文件就是一个项目，记录项目定位、实现与使用方式。
-            </span>
-          </>
-        )
-      }
-    </header>
-
     <section class="feed-section archive-feed" aria-labelledby="projects-heading">
       <div class="feed-heading">
         <div>
@@ -115,7 +90,6 @@ const description = activeCategory
                 contextHref={category.href}
                 pinned={project.data.pinned}
                 featured={project.data.featured}
-                autoCoverCategory="项目"
               />
             ))}
           </div>

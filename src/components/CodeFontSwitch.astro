@@ -1,0 +1,127 @@
+---
+import IconPark from './IconPark.astro';
+---
+
+<div class="language-switch code-font-switch" data-code-font-switch>
+  <button
+    class="language-switch__trigger"
+    type="button"
+    aria-haspopup="true"
+    aria-expanded="false"
+    aria-controls="code-font-menu"
+    aria-label="代码字体"
+    title="代码字体"
+    data-i18n-aria-label="font.switch"
+    data-i18n-title="font.switch"
+    data-code-font-switch-trigger
+  >
+    <IconPark name="code" />
+  </button>
+  <div
+    class="language-switch__menu"
+    id="code-font-menu"
+    aria-label="代码字体"
+    data-i18n-aria-label="font.switch"
+    data-code-font-menu
+    hidden
+  >
+    <button
+      type="button"
+      data-code-font-option="jetbrains"
+      aria-pressed="true"
+      title="JetBrains Mono"
+    >
+      <span data-i18n="font.jetbrains">JetBrains Mono</span>
+    </button>
+    <button
+      type="button"
+      data-code-font-option="serif"
+      aria-pressed="false"
+      title="Source Serif 4 / Noto Serif SC"
+    >
+      <span data-i18n="font.serif">Source Serif 4 / Noto Serif SC</span>
+    </button>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = 'light-blog:code-font';
+  type CodeFont = 'jetbrains' | 'serif';
+
+  const isCodeFont = (value: string | null): value is CodeFont =>
+    value === 'jetbrains' || value === 'serif';
+
+  document.querySelectorAll<HTMLElement>('[data-code-font-switch]').forEach((root) => {
+    const trigger = root.querySelector<HTMLButtonElement>('[data-code-font-switch-trigger]');
+    const menu = root.querySelector<HTMLElement>('[data-code-font-menu]');
+    if (!trigger || !menu) return;
+
+    const options = [...menu.querySelectorAll<HTMLButtonElement>('button[data-code-font-option]')];
+
+    const readStoredFont = (): CodeFont | null => {
+      try {
+        const stored = window.localStorage.getItem(STORAGE_KEY);
+        return isCodeFont(stored) ? stored : null;
+      } catch {
+        return null;
+      }
+    };
+
+    const storeFont = (font: CodeFont) => {
+      try {
+        window.localStorage.setItem(STORAGE_KEY, font);
+      } catch {
+        // Keep the in-document preference when storage is unavailable.
+      }
+    };
+
+    const setFont = (font: CodeFont, persist = false) => {
+      document.documentElement.dataset.codeFont = font;
+      root.dataset.codeFont = font;
+      options.forEach((option) => {
+        option.setAttribute('aria-pressed', String(option.dataset.codeFontOption === font));
+      });
+      if (persist) storeFont(font);
+    };
+
+    const setOpen = (open: boolean, moveFocus = false) => {
+      menu.hidden = !open;
+      trigger.setAttribute('aria-expanded', String(open));
+      root.classList.toggle('is-open', open);
+
+      if (open && moveFocus) {
+        window.requestAnimationFrame(() => {
+          const active = menu.querySelector<HTMLButtonElement>('button[aria-pressed="true"]');
+          (active ?? options[0])?.focus();
+        });
+      }
+    };
+
+    setFont(readStoredFont() ?? 'jetbrains');
+
+    trigger.addEventListener('click', (event) => {
+      event.stopPropagation();
+      setOpen(menu.hidden, true);
+    });
+
+    options.forEach((option) => {
+      option.addEventListener('click', () => {
+        const font = option.dataset.codeFontOption;
+        if (font === 'jetbrains' || font === 'serif') setFont(font, true);
+        setOpen(false);
+        trigger.focus();
+      });
+    });
+
+    document.addEventListener('click', (event) => {
+      if (event.target instanceof Node && !root.contains(event.target)) setOpen(false);
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !menu.hidden) {
+        setOpen(false);
+        trigger.focus();
+      }
+    });
+  });
+</script>

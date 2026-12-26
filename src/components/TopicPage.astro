@@ -25,20 +25,6 @@ const description = topic.description;
   description={description}
 >
   <div class="page-container archive-page topic-page">
-    <header class="archive-intro">
-      <div>
-        <p data-i18n="topics.kicker">TOPIC</p>
-        <h1>{topic.name}</h1>
-        <span>{description}</span>
-      </div>
-      <strong>
-        {String(topic.count).padStart(2, '0')}
-        <small data-i18n="topics.unit" data-i18n-values={JSON.stringify({ count: topic.count })}>
-          篇
-        </small>
-      </strong>
-    </header>
-
     <div class="topic-layout">
       <div class="topic-feed">
         <section class="feed-section archive-feed" aria-labelledby="topic-articles-heading">
@@ -82,7 +68,6 @@ const description = topic.description;
                   badgeKey="badge.topic"
                   contextLabel={topic.name}
                   contextHref={topic.path}
-                  autoCoverCategory={topic.name}
                   pinned={article.entry.data.pinned}
                   featured={article.entry.data.featured}
                   tagLinks

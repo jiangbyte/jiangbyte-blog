@@ -3,7 +3,6 @@ import type { MessageKey } from '@/i18n/messages';
 import { getCoverSrc, type CoverAsset } from '@/lib/covers';
 import { readingTime } from '@/lib/posts';
 import { tagPath } from '@/lib/taxonomy';
-import AutoCover from './AutoCover.astro';
 
 interface Props {
   href: string;
@@ -16,7 +15,6 @@ interface Props {
   badgeKey: MessageKey;
   contextLabel?: string;
   contextHref?: string;
-  autoCoverCategory: string;
   pinned?: boolean;
   featured?: boolean;
   dataCategory?: string;
@@ -34,7 +32,6 @@ const {
   badgeKey,
   contextLabel,
   contextHref,
-  autoCoverCategory,
   pinned = false,
   featured = false,
   dataCategory = '',
@@ -45,7 +42,7 @@ const searchable = `${title} ${description} ${contextLabel ?? ''} ${tags.join(' 
 ---
 
 <article
-  class="feed-card"
+  class:list={['feed-card', { 'has-no-cover': !coverSrc }]}
   data-search-item
   data-searchable={searchable}
   data-category={dataCategory}
@@ -104,13 +101,11 @@ const searchable = `${title} ${description} ${contextLabel ?? ''} ${tags.join(' 
       }
     </div>
   </div>
-  <a class="feed-card__cover" href={href} tabindex="-1" aria-hidden="true">
-    {
-      coverSrc ? (
+  {
+    coverSrc && (
+      <a class="feed-card__cover" href={href} tabindex="-1" aria-hidden="true">
         <img src={coverSrc} alt="" width="320" height="200" loading="lazy" />
-      ) : (
-        <AutoCover title={title} category={autoCoverCategory} />
-      )
-    }
-  </a>
+      </a>
+    )
+  }
 </article>

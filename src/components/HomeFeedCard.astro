@@ -27,7 +27,6 @@ const { entry } = Astro.props;
       badgeKey="badge.topic"
       contextLabel={entry.article.topicName}
       contextHref={topicPath(entry.article.topicSlug)}
-      autoCoverCategory={entry.article.topicName}
       pinned={entry.article.entry.data.pinned}
       featured={entry.article.entry.data.featured}
       tagLinks

@@ -5,19 +5,28 @@ interface Props {
   compact?: boolean;
   wide?: boolean;
   class?: string;
+  variant?: number;
 }
 
-const { title, category, compact = false, wide = false, class: className } = Astro.props;
-const RED = '#c9232d';
-const INK = '#111417';
+const {
+  title,
+  category,
+  compact = false,
+  wide = false,
+  class: className,
+  variant: variantIndex,
+} = Astro.props;
+const INK = '#162236';
 const WHITE = '#ffffff';
-const PAPER = '#f7f6f2';
 
 const hash = [...`${title}${category}`].reduce(
   (value, character) => Math.imul(value ^ character.codePointAt(0)!, 16777619) >>> 0,
   2166136261,
 );
-const variant = hash % 8;
+const variant =
+  typeof variantIndex === 'number' && Number.isFinite(variantIndex)
+    ? ((Math.trunc(variantIndex) % 8) + 8) % 8
+    : hash % 8;
 
 const closers = new Set([...'，。！？；：、）》】」』,.!?;:)]}']);
 const openers = new Set([...'（《【「『([{']);
@@ -257,66 +266,83 @@ const motif = genericMotifs[Math.floor(hash / 8) % genericMotifs.length]!;
 
 const palettes = [
   {
-    background: INK,
-    foreground: WHITE,
-    motifForeground: INK,
-    motifAccent: RED,
-    motifCutout: WHITE,
-  },
-  {
-    background: PAPER,
+    gradient: ['#F2F8FD', '#E1EFF8', '#C3DFF0'],
     foreground: INK,
-    motifForeground: INK,
-    motifAccent: RED,
+    motifForeground: '#3C5488',
+    motifAccent: '#4DBBD5',
     motifCutout: WHITE,
+    accent: '#3C5488',
+    deep: '#243C69',
   },
   {
-    background: PAPER,
+    gradient: ['#EDF9F5', '#D9F0E8', '#BCE4D7'],
     foreground: INK,
-    motifForeground: WHITE,
-    motifAccent: INK,
-    motifCutout: RED,
-  },
-  {
-    background: PAPER,
-    foreground: INK,
-    motifForeground: WHITE,
-    motifAccent: INK,
-    motifCutout: RED,
-  },
-  {
-    background: INK,
-    foreground: WHITE,
-    motifForeground: INK,
-    motifAccent: RED,
+    motifForeground: '#007F73',
+    motifAccent: '#91D1C2',
     motifCutout: WHITE,
+    accent: '#00A087',
+    deep: '#005F5A',
   },
   {
-    background: RED,
-    foreground: WHITE,
-    motifForeground: INK,
-    motifAccent: RED,
-    motifCutout: WHITE,
-  },
-  {
-    background: INK,
-    foreground: WHITE,
-    motifForeground: WHITE,
-    motifAccent: RED,
-    motifCutout: INK,
-  },
-  {
-    background: PAPER,
+    gradient: ['#F5F2FB', '#E8E0F5', '#D3C8EB'],
     foreground: INK,
-    motifForeground: WHITE,
-    motifAccent: RED,
-    motifCutout: INK,
+    motifForeground: '#3A4A8C',
+    motifAccent: '#925E9F',
+    motifCutout: WHITE,
+    accent: '#3A4A8C',
+    deep: '#2F3C77',
+  },
+  {
+    gradient: ['#FBF6EC', '#F2E9D9', '#E4D4BC'],
+    foreground: INK,
+    motifForeground: '#374E55',
+    motifAccent: '#DF8F44',
+    motifCutout: WHITE,
+    accent: '#4E79A7',
+    deep: '#374E55',
+  },
+  {
+    gradient: ['#F2F7FC', '#E1ECF6', '#CCDEEB'],
+    foreground: INK,
+    motifForeground: '#3C5488',
+    motifAccent: '#8491B4',
+    motifCutout: WHITE,
+    accent: '#4DBBD5',
+    deep: '#2F466F',
+  },
+  {
+    gradient: ['#EFF8F9', '#DCF0F0', '#C2E3D8'],
+    foreground: INK,
+    motifForeground: '#3B4992',
+    motifAccent: '#008B45',
+    motifCutout: WHITE,
+    accent: '#3B4992',
+    deep: '#2B386F',
+  },
+  {
+    gradient: ['#ECF8FC', '#D7EEF4', '#BEE3EC'],
+    foreground: INK,
+    motifForeground: '#006D83',
+    motifAccent: '#42B6ED',
+    motifCutout: WHITE,
+    accent: '#0099B4',
+    deep: '#00506E',
+  },
+  {
+    gradient: ['#F7F2FA', '#EBE2F3', '#D8CBE8'],
+    foreground: INK,
+    motifForeground: '#4E4F8A',
+    motifAccent: '#6A6599',
+    motifCutout: WHITE,
+    accent: '#6A6599',
+    deep: '#3F447C',
   },
 ];
 const palette = palettes[variant]!;
-const { background, foreground, motifForeground, motifAccent, motifCutout } = palette;
-const metaAccent = background === RED ? INK : RED;
-const ruleColor = background === RED ? WHITE : RED;
+const { gradient, foreground, motifForeground, motifAccent, motifCutout, accent, deep } = palette;
+const metaAccent = accent;
+const ruleColor = accent;
+const gradientId = `auto-cover-gradient-${hash.toString(36)}-${compact ? 'compact' : 'full'}${wide ? '-wide' : ''}`;
 const coverHeight = wide ? 280 : 400;
 const motifX = 480;
 const motifY = wide ? 96 : 128;
@@ -333,24 +359,31 @@ const compactTitleSize = wide ? Math.min(compactCategorySize, 64) : compactCateg
   role="img"
   aria-label={`${title}的自动生成封面`}
 >
-  <rect width="640" height={coverHeight} fill={background}></rect>
+  <defs>
+    <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color={gradient[0]}></stop>
+      <stop offset=".52" stop-color={gradient[1]}></stop>
+      <stop offset="1" stop-color={gradient[2]}></stop>
+    </linearGradient>
+  </defs>
+  <rect width="640" height={coverHeight} fill={`url(#${gradientId})`}></rect>
 
   {
     variant === 0 && (
       <>
-        <rect width="190" height="8" fill={RED} />
-        <rect x="594" width="10" height={coverHeight} fill={RED} />
+        <rect width="190" height="8" fill={accent} />
+        <rect x="594" width="10" height={coverHeight} fill={accent} />
         <circle
           cx="480"
           cy="128"
           r="116"
           fill="none"
-          stroke={WHITE}
+          stroke={deep}
           stroke-opacity=".18"
           stroke-width="2"
         />
         <circle cx="480" cy="128" r="104" fill={WHITE} />
-        <path d="M40 82h76" fill="none" stroke={WHITE} stroke-opacity=".42" stroke-width="2" />
+        <path d="M40 82h76" fill="none" stroke={deep} stroke-opacity=".36" stroke-width="2" />
       </>
     )
   }
@@ -358,20 +391,20 @@ const compactTitleSize = wide ? Math.min(compactCategorySize, 64) : compactCateg
   {
     variant === 1 && (
       <>
-        <circle cx="606" cy="38" r="102" fill={RED} />
+        <circle cx="606" cy="38" r="102" fill={accent} />
         <rect
           x="346"
           y="54"
           width="244"
           height="176"
           fill="none"
-          stroke={INK}
+          stroke={deep}
           stroke-opacity=".2"
           stroke-width="2"
         />
-        <rect x="358" y="42" width="244" height="176" fill={WHITE} stroke={INK} stroke-width="3" />
-        <rect width="170" height="8" y={coverHeight - 8} fill={RED} />
-        <path d="M40 82h74" fill="none" stroke={INK} stroke-opacity=".45" stroke-width="2" />
+        <rect x="358" y="42" width="244" height="176" fill={WHITE} stroke={deep} stroke-width="3" />
+        <rect width="170" height="8" y={coverHeight - 8} fill={accent} />
+        <path d="M40 82h74" fill="none" stroke={deep} stroke-opacity=".45" stroke-width="2" />
       </>
     )
   }
@@ -379,20 +412,20 @@ const compactTitleSize = wide ? Math.min(compactCategorySize, 64) : compactCateg
   {
     variant === 2 && (
       <>
-        <rect width="640" height="10" fill={INK} />
+        <rect width="640" height="10" fill={deep} />
         <circle
           cx="480"
           cy="128"
           r="114"
           fill="none"
-          stroke={INK}
+          stroke={deep}
           stroke-width="2"
           stroke-opacity=".18"
         />
-        <circle cx="480" cy="128" r="100" fill={RED} />
-        <rect x="40" y="82" width="38" height="38" fill={INK} />
-        <circle cx="59" cy="101" r="9" fill={RED} />
-        <rect x="568" y="224" width="72" height="12" fill={RED} />
+        <circle cx="480" cy="128" r="100" fill={accent} />
+        <rect x="40" y="82" width="38" height="38" fill={deep} />
+        <circle cx="59" cy="101" r="9" fill={accent} />
+        <rect x="568" y="224" width="72" height="12" fill={accent} />
       </>
     )
   }
@@ -406,15 +439,15 @@ const compactTitleSize = wide ? Math.min(compactCategorySize, 64) : compactCateg
           width="244"
           height="176"
           fill="none"
-          stroke={INK}
+          stroke={deep}
           stroke-opacity=".22"
           stroke-width="2"
         />
-        <rect x="358" y="42" width="244" height="176" fill={RED} />
-        <path d="M40 82h76" fill="none" stroke={RED} stroke-width="7" />
-        <circle cx="50" cy="136" r="10" fill={INK} />
-        <circle cx="80" cy="136" r="10" fill="none" stroke={INK} stroke-width="2" />
-        <circle cx="110" cy="136" r="10" fill={RED} />
+        <rect x="358" y="42" width="244" height="176" fill={accent} />
+        <path d="M40 82h76" fill="none" stroke={accent} stroke-width="7" />
+        <circle cx="50" cy="136" r="10" fill={deep} />
+        <circle cx="80" cy="136" r="10" fill="none" stroke={deep} stroke-width="2" />
+        <circle cx="110" cy="136" r="10" fill={accent} />
       </>
     )
   }
@@ -423,12 +456,12 @@ const compactTitleSize = wide ? Math.min(compactCategorySize, 64) : compactCateg
     variant === 4 && (
       <>
         <rect x="358" y="42" width="244" height="176" rx="7" fill={WHITE} />
-        <path d="M358 70h244" fill="none" stroke={INK} stroke-opacity=".16" stroke-width="1.5" />
-        <circle cx="378" cy="56" r="4" fill={RED} />
-        <circle cx="392" cy="56" r="4" fill={INK} fill-opacity=".36" />
-        <circle cx="406" cy="56" r="4" fill={INK} fill-opacity=".18" />
-        <rect x="602" y="42" width="14" height="44" fill={RED} />
-        <path d="M40 82h76" fill="none" stroke={WHITE} stroke-opacity=".42" stroke-width="2" />
+        <path d="M358 70h244" fill="none" stroke={deep} stroke-opacity=".16" stroke-width="1.5" />
+        <circle cx="378" cy="56" r="4" fill={accent} />
+        <circle cx="392" cy="56" r="4" fill={deep} fill-opacity=".36" />
+        <circle cx="406" cy="56" r="4" fill={deep} fill-opacity=".18" />
+        <rect x="602" y="42" width="14" height="44" fill={accent} />
+        <path d="M40 82h76" fill="none" stroke={deep} stroke-opacity=".36" stroke-width="2" />
       </>
     )
   }
@@ -436,12 +469,12 @@ const compactTitleSize = wide ? Math.min(compactCategorySize, 64) : compactCateg
   {
     variant === 5 && (
       <>
-        <rect x="602" width="38" height="66" fill={INK} />
+        <rect x="602" width="38" height="66" fill={deep} />
         <circle cx="621" cy="33" r="7" fill={WHITE} />
-        <rect x="380" y="32" width="200" height="6" fill={INK} />
+        <rect x="380" y="32" width="200" height="6" fill={deep} />
         <rect x="358" y="42" width="244" height="176" fill={WHITE} />
-        <circle cx="60" cy="102" r="18" fill="none" stroke={WHITE} stroke-width="3" />
-        <circle cx="60" cy="102" r="6" fill={WHITE} />
+        <circle cx="60" cy="102" r="18" fill="none" stroke={deep} stroke-width="3" />
+        <circle cx="60" cy="102" r="6" fill={accent} />
       </>
     )
   }
@@ -454,16 +487,16 @@ const compactTitleSize = wide ? Math.min(compactCategorySize, 64) : compactCateg
           cy="128"
           r="112"
           fill="none"
-          stroke={WHITE}
+          stroke={deep}
           stroke-opacity=".14"
           stroke-width="2"
         />
-        <circle cx="480" cy="128" r="96" fill="none" stroke={RED} stroke-width="5" />
-        <rect x="590" y="26" width="26" height="26" fill={RED} />
+        <circle cx="480" cy="128" r="96" fill="none" stroke={accent} stroke-width="5" />
+        <rect x="590" y="26" width="26" height="26" fill={accent} />
         <path
           d="M40 82h72M40 94h46"
           fill="none"
-          stroke={WHITE}
+          stroke={deep}
           stroke-opacity=".28"
           stroke-width="2"
         />
@@ -474,20 +507,20 @@ const compactTitleSize = wide ? Math.min(compactCategorySize, 64) : compactCateg
   {
     variant === 7 && (
       <>
-        <circle cx="608" cy="34" r="94" fill={RED} />
+        <circle cx="608" cy="34" r="94" fill={accent} />
         <rect
           x="344"
           y="54"
           width="244"
           height="176"
           fill="none"
-          stroke={INK}
+          stroke={deep}
           stroke-opacity=".2"
           stroke-width="2"
         />
-        <rect x="358" y="42" width="244" height="176" fill={INK} />
-        <path d="M40 82h76" fill="none" stroke={INK} stroke-opacity=".42" stroke-width="2" />
-        <circle cx="60" cy="132" r="15" fill="none" stroke={INK} stroke-width="3" />
+        <rect x="358" y="42" width="244" height="176" fill={deep} />
+        <path d="M40 82h76" fill="none" stroke={deep} stroke-opacity=".42" stroke-width="2" />
+        <circle cx="60" cy="132" r="15" fill="none" stroke={deep} stroke-width="3" />
       </>
     )
   }

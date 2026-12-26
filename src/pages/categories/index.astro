@@ -7,12 +7,14 @@ const categories = await getCategories();
 
 <BaseLayout title="分类" titleKey="categories.pageTitle" description="按主题浏览轻页中的全部文章。">
   <div class="page-container taxonomy-page">
-    <header class="taxonomy-hero">
-      <p data-i18n="categories.eyebrow">CATEGORIES / 分类</p>
-      <h1 data-i18n="categories.title">按主题浏览</h1>
-      <span data-i18n="categories.description">
-        每个分类都对应一个真实归档页，并按照文章数量与创建时间组织内容。
-      </span>
+    <header class="feed-heading page-heading">
+      <div>
+        <p class="section-kicker" data-i18n="categories.eyebrow">CATEGORIES / 分类</p>
+        <h1 data-i18n="categories.title">按主题浏览</h1>
+        <span class="page-heading__description" data-i18n="categories.description">
+          每个分类都对应一个真实归档页，并按照文章数量与创建时间组织内容。
+        </span>
+      </div>
     </header>
 
     <div class="taxonomy-grid">

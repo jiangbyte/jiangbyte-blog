@@ -47,6 +47,7 @@ interface Props {
   metaKey?: MessageKey;
   metaValue?: string;
   publishedAt?: Date;
+  journal?: boolean;
 }
 
 const {
@@ -64,6 +65,7 @@ const {
   metaKey,
   metaValue = '',
   publishedAt,
+  journal = false,
 } = Astro.props;
 const minutes = readingTime(body);
 const coverSrc = getCoverSrc(cover);
@@ -108,8 +110,8 @@ toc.forEach((heading) => {
     data-toc-close></button>
   <div class="page-container article-page">
     <div class="article-page__grid">
-      <article class="article-paper" data-article>
-        <header class="article-header">
+      <article class:list={['article-paper', { 'is-journal': journal }]} data-article>
+        <header class:list={['article-header', { 'article-header--journal': journal }]}>
           <nav
             class="breadcrumb"
             aria-label="面包屑导航"
@@ -135,41 +137,47 @@ toc.forEach((heading) => {
             }
           </nav>
 
-          <div class="article-header__tags">
-            {
-              badges.map((badge) => (
-                <span class={`article-state ${badge.className}`} data-i18n={badge.messageKey}>
-                  {badge.messageKey ? translate('zh-CN', badge.messageKey) : badge.label}
-                </span>
-              ))
-            }
-            {
-              primary?.href ? (
-                <a class="article-category" href={primary.href}>
-                  {primaryText}
-                </a>
-              ) : (
-                primaryText && <span class="article-category">{primaryText}</span>
-              )
-            }
-            {
-              tags.map((tag) =>
-                tagLinks ? (
-                  <a href={tagPath(tag)}>{tag}</a>
+          {
+            journal && coverSrc && (
+              <figure class="article-cover article-cover--journal">
+                <img src={coverSrc} alt={title} />
+              </figure>
+            )
+          }
+
+          {
+            !journal && (
+              <div class="article-header__tags">
+                {badges.map((badge) => (
+                  <span class={`article-state ${badge.className}`} data-i18n={badge.messageKey}>
+                    {badge.messageKey ? translate('zh-CN', badge.messageKey) : badge.label}
+                  </span>
+                ))}
+                {primary?.href ? (
+                  <a class="article-category" href={primary.href}>
+                    {primaryText}
+                  </a>
                 ) : (
-                  <span class="article-tag">{tag}</span>
-                ),
-              )
-            }
-          </div>
+                  primaryText && <span class="article-category">{primaryText}</span>
+                )}
+                {tags.map((tag) =>
+                  tagLinks ? (
+                    <a href={tagPath(tag)}>{tag}</a>
+                  ) : (
+                    <span class="article-tag">{tag}</span>
+                  ),
+                )}
+              </div>
+            )
+          }
 
           <h1>
             {title}
             <slot name="title-action" />
           </h1>
-          <p class="article-header__description">{description}</p>
+          {!journal && <p class="article-header__description">{description}</p>}
 
-          <div class="article-author">
+          <div class:list={['article-author', { 'article-author--journal': journal }]}>
             <span class="article-author__avatar" aria-hidden="true">
               {
                 site.author.avatarImage ? (
@@ -222,17 +230,46 @@ toc.forEach((heading) => {
         </header>
 
         {
-          coverSrc && (
+          !journal && coverSrc && (
             <figure class="article-cover">
               <img src={coverSrc} alt={title} />
             </figure>
           )
         }
 
-        <div class:list={['article-layout', { 'has-cover': Boolean(coverSrc) }]}>
-          <div class="markdown-body">
-            <Content />
-          </div>
+        <div class:list={['article-layout', { 'is-journal': journal }]}>
+          {
+            journal ? (
+              <div class="article-journal-content">
+                <section class="article-abstract" aria-labelledby="article-abstract-title">
+                  <h2 class="article-abstract__title" id="article-abstract-title">
+                    <span data-i18n="article.abstract">摘要</span>
+                  </h2>
+                  <p class="article-abstract__text">{description}</p>
+                  {tags.length > 0 && (
+                    <div class="article-abstract__keywords">
+                      <strong data-i18n="article.keywords">关键词</strong>
+                      <div>
+                        {tags.map((tag, index) => (
+                          <>
+                            {index > 0 && <span aria-hidden="true">；</span>}
+                            {tagLinks ? <a href={tagPath(tag)}>{tag}</a> : <span>{tag}</span>}
+                          </>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </section>
+                <div class="markdown-body">
+                  <Content />
+                </div>
+              </div>
+            ) : (
+              <div class="markdown-body">
+                <Content />
+              </div>
+            )
+          }
           {
             site.contentLicense.enabled && (
               <footer class="article-copyright">
@@ -273,6 +310,14 @@ toc.forEach((heading) => {
 </BaseLayout>
 
 <script>
+  import {
+    contrastTextForColor,
+    DEFAULT_JOURNAL_CHART_PALETTE,
+    getJournalChartColor,
+    selectJournalChartPalette,
+    tintJournalColor,
+    type JournalChartPalette,
+  } from '@/lib/chart-palettes';
   import { onUiLocaleChange, tCurrent } from '@/i18n/client';
 
   const tocToggle = document.querySelector<HTMLButtonElement>('[data-toc-toggle]');
@@ -443,6 +488,85 @@ toc.forEach((heading) => {
     }
 
     return svg;
+  };
+
+  const setSvgPaint = (
+    element: SVGElement,
+    property: 'fill' | 'stroke',
+    color: string,
+    opacity?: string,
+  ) => {
+    element.style.setProperty(property, color, 'important');
+    if (opacity) element.style.setProperty(`${property}-opacity`, opacity, 'important');
+  };
+
+  const setSvgTextColor = (root: ParentNode, color: string) => {
+    root.querySelectorAll<SVGElement>('text, tspan').forEach((element) => {
+      element.style.setProperty('fill', color, 'important');
+      element.style.setProperty('color', color, 'important');
+    });
+    root
+      .querySelectorAll<HTMLElement>('span, p, div')
+      .forEach((element) => element.style.setProperty('color', color, 'important'));
+  };
+
+  const applyMermaidPalette = (diagram: HTMLElement, palette: JournalChartPalette) => {
+    const svg = diagram.querySelector<SVGSVGElement>('svg');
+    if (!svg) return;
+    const inkColor =
+      getComputedStyle(document.documentElement).getPropertyValue('--ink').trim() || '#162236';
+
+    const nodes = [...svg.querySelectorAll<SVGGElement>('g.node')];
+    nodes.forEach((node, index) => {
+      const accentColor = getJournalChartColor(palette, index);
+      const fill = tintJournalColor(accentColor, 0.4);
+      const shapes = [
+        ...node.querySelectorAll<SVGElement>('rect, polygon, circle, ellipse, path'),
+      ].filter((shape) => !shape.closest('.label'));
+      shapes.forEach((shape) => {
+        setSvgPaint(shape, 'fill', fill);
+        setSvgPaint(shape, 'stroke', accentColor);
+      });
+      setSvgTextColor(node, inkColor);
+    });
+
+    const clusters = [...svg.querySelectorAll<SVGGElement>('g.cluster')];
+    clusters.forEach((cluster, index) => {
+      const accentColor = getJournalChartColor(palette, nodes.length + index);
+      const shape = cluster.querySelector<SVGRectElement>('rect');
+      if (!shape) return;
+      setSvgPaint(shape, 'fill', tintJournalColor(accentColor, 0.22));
+      setSvgPaint(shape, 'stroke', accentColor, '0.55');
+    });
+
+    const participants = [...svg.querySelectorAll<SVGGElement>('.participants > .participant')];
+    participants.forEach((participant, index) => {
+      const accentColor = getJournalChartColor(palette, index);
+      const fill = tintJournalColor(accentColor, 0.4);
+      participant
+        .querySelectorAll<SVGElement>(
+          '.actor-top rect, .actor-top path, .actor-top circle, .actor-top ellipse, .actor-top polygon, .actor-top line, .actor-bottom rect, .actor-bottom path, .actor-bottom circle, .actor-bottom ellipse, .actor-bottom polygon, .actor-bottom line',
+        )
+        .forEach((shape) => {
+          setSvgPaint(shape, 'fill', fill);
+          setSvgPaint(shape, 'stroke', accentColor);
+        });
+      const actorLine = participant.querySelector<SVGLineElement>('.actor-line');
+      if (actorLine) setSvgPaint(actorLine, 'stroke', accentColor, '0.5');
+      setSvgTextColor(participant, inkColor);
+    });
+
+    const notes = [...svg.querySelectorAll<SVGGElement>('.notes > g')];
+    notes.forEach((note, index) => {
+      const accentColor = getJournalChartColor(palette, participants.length + index);
+      const fill = tintJournalColor(accentColor, 0.34);
+      const shape = note.querySelector<SVGRectElement>('rect.note') ?? note.querySelector('rect');
+      if (shape) {
+        setSvgPaint(shape, 'fill', fill);
+        setSvgPaint(shape, 'stroke', accentColor);
+      }
+      setSvgTextColor(note, inkColor);
+    });
   };
 
   const formatSvgNumber = (value: number) => Number(value.toFixed(2)).toString();
@@ -668,78 +792,184 @@ toc.forEach((heading) => {
   const wait = (milliseconds: number) =>
     new Promise<void>((resolve) => window.setTimeout(resolve, milliseconds));
 
-  const loadMermaid = async () => {
+  type MermaidApi = (typeof import('mermaid'))['default'];
+  let mermaidPromise: Promise<MermaidApi> | null = null;
+
+  const loadMermaid = () => {
+    if (mermaidPromise) return mermaidPromise;
+
+    mermaidPromise = (async () => {
+      let lastError: unknown;
+
+      for (let attempt = 0; attempt < 3; attempt += 1) {
+        try {
+          const { default: mermaid } = await import('mermaid');
+          return mermaid;
+        } catch (error) {
+          lastError = error;
+          if (attempt < 2) await wait(300 * (attempt + 1));
+        }
+      }
+
+      throw lastError;
+    })().catch((error) => {
+      mermaidPromise = null;
+      throw error;
+    });
+
+    return mermaidPromise;
+  };
+
+  const configureMermaid = (mermaid: MermaidApi, palette: JournalChartPalette) => {
+    const rootStyles = getComputedStyle(document.documentElement);
+    const token = (name: string, fallback: string) =>
+      rootStyles.getPropertyValue(name).trim() || fallback;
+    const accentPale = token('--accent-pale', '#bae0ff');
+    const ink = token('--ink', '#162236');
+    const chartColors = palette.colors;
+    const primaryAccent = getJournalChartColor(palette, 0);
+    const secondaryAccent = getJournalChartColor(palette, 1);
+    const tertiaryAccent = getJournalChartColor(palette, 2);
+    const primaryColor = tintJournalColor(primaryAccent, 0.4);
+    const secondaryColor = tintJournalColor(secondaryAccent, 0.4);
+    const tertiaryColor = tintJournalColor(tertiaryAccent, 0.4);
+    const primaryTextColor = ink;
+    const secondaryTextColor = ink;
+    const tertiaryTextColor = ink;
+    const scaleColors = Object.fromEntries(
+      Array.from({ length: 12 }, (_, index) => [
+        `cScale${index}`,
+        getJournalChartColor(palette, index),
+      ]),
+    );
+    const pieColors = Object.fromEntries(
+      Array.from({ length: 12 }, (_, index) => [
+        `pie${index + 1}`,
+        getJournalChartColor(palette, index),
+      ]),
+    );
+    const gitColors = Object.fromEntries(
+      Array.from({ length: 8 }, (_, index) => [
+        `git${index}`,
+        getJournalChartColor(palette, index),
+      ]),
+    );
+    const gitLabelColors = Array.from({ length: 8 }, (_, index) =>
+      contrastTextForColor(getJournalChartColor(palette, index)),
+    );
+    const gitInverseColors = Object.fromEntries(
+      gitLabelColors.map((color, index) => [`gitInv${index}`, color]),
+    );
+    const gitBranchLabels = Object.fromEntries(
+      gitLabelColors.map((color, index) => [`gitBranchLabel${index}`, color]),
+    );
+
+    mermaid.initialize({
+      startOnLoad: false,
+      securityLevel: 'strict',
+      suppressErrorRendering: true,
+      theme: 'base',
+      fontFamily:
+        '"Source Serif 4 Variable", "Noto Serif SC Variable", "Songti SC", "STSong", serif',
+      themeVariables: {
+        background: '#ffffff',
+        primaryColor,
+        primaryTextColor,
+        primaryBorderColor: primaryAccent,
+        mainBkg: primaryColor,
+        nodeBorder: primaryAccent,
+        nodeTextColor: primaryTextColor,
+        lineColor: '#60758f',
+        defaultLinkColor: '#60758f',
+        secondaryColor,
+        secondaryTextColor,
+        secondaryBorderColor: secondaryAccent,
+        tertiaryColor,
+        tertiaryTextColor,
+        tertiaryBorderColor: tertiaryAccent,
+        clusterBkg: '#f5f8fd',
+        clusterBorder: primaryAccent,
+        titleColor: ink,
+        textColor: ink,
+        edgeLabelBackground: '#ffffff',
+        noteBkgColor: tintJournalColor(primaryAccent, 0.3),
+        noteBorderColor: primaryAccent,
+        noteTextColor: ink,
+        signalColor: '#60758f',
+        signalTextColor: ink,
+        actorBkg: primaryColor,
+        actorBorder: primaryAccent,
+        actorTextColor: primaryTextColor,
+        actorLineColor: secondaryAccent,
+        labelBoxBkgColor: '#ffffff',
+        labelBoxBorderColor: '#bdd7ff',
+        labelTextColor: ink,
+        loopTextColor: ink,
+        activationBkgColor: accentPale,
+        activationBorderColor: primaryAccent,
+        sequenceNumberColor: '#ffffff',
+        commitLabelColor: '#31445d',
+        commitLabelBackground: '#ffffff',
+        commitLabelFontSize: '14px',
+        tagLabelFontSize: '13px',
+        ...scaleColors,
+        ...pieColors,
+        ...gitColors,
+        ...gitInverseColors,
+        ...gitBranchLabels,
+        xyChartBackgroundColor: '#ffffff',
+        xyChartTitleColor: ink,
+        xyChartDataLabelColor: ink,
+        xyChartDataLabelOutsideColor: ink,
+        xyChartLegendTextColor: ink,
+        xyChartXAxisTitleColor: ink,
+        xyChartXAxisLabelColor: '#42556f',
+        xyChartXAxisTickColor: '#42556f',
+        xyChartXAxisLineColor: '#42556f',
+        xyChartYAxisTitleColor: ink,
+        xyChartYAxisLabelColor: '#42556f',
+        xyChartYAxisTickColor: '#42556f',
+        xyChartYAxisLineColor: '#42556f',
+        xyChartPlotColorPalette: chartColors,
+        plotColorArray: chartColors,
+        xyChartBarStrokeWidth: 0,
+        xyChartLineWidth: 2.5,
+        gradientStart: primaryAccent,
+        gradientStop: secondaryAccent,
+        fontSize: '15px',
+      },
+      flowchart: {
+        useMaxWidth: true,
+        diagramPadding: 10,
+        nodeSpacing: 34,
+        rankSpacing: 28,
+        padding: 10,
+        wrappingWidth: 240,
+      },
+      sequence: {
+        useMaxWidth: true,
+      },
+      gitGraph: {
+        useMaxWidth: true,
+        rotateCommitLabel: false,
+        showCommitLabel: true,
+        showBranches: true,
+        diagramPadding: 18,
+      },
+      xyChart: {
+        useMaxWidth: true,
+        showDataLabel: true,
+      },
+    });
+  };
+
+  const initializeDefaultMermaid = async () => {
     let lastError: unknown;
 
     for (let attempt = 0; attempt < 3; attempt += 1) {
       try {
-        const { default: mermaid } = await import('mermaid');
-        mermaid.initialize({
-          startOnLoad: false,
-          securityLevel: 'strict',
-          suppressErrorRendering: true,
-          theme: 'base',
-          fontFamily:
-            '"Source Serif 4 Variable", "Noto Serif SC Variable", "Songti SC", "STSong", serif',
-          themeVariables: {
-            background: '#ffffff',
-            primaryColor: '#fff4f4',
-            primaryTextColor: '#111417',
-            primaryBorderColor: '#c9232d',
-            lineColor: '#6f777e',
-            secondaryColor: '#f3f5f6',
-            secondaryBorderColor: '#cbd0d4',
-            tertiaryColor: '#ffffff',
-            tertiaryBorderColor: '#dfe2e4',
-            noteBkgColor: '#fff1f1',
-            noteBorderColor: '#d9a4a7',
-            noteTextColor: '#111417',
-            signalColor: '#6f777e',
-            signalTextColor: '#111417',
-            actorBkg: '#fff4f4',
-            actorBorder: '#c9232d',
-            actorTextColor: '#111417',
-            actorLineColor: '#c9232d',
-            labelBoxBkgColor: '#ffffff',
-            labelBoxBorderColor: '#cbd0d4',
-            loopTextColor: '#111417',
-            activationBkgColor: '#f3f5f6',
-            activationBorderColor: '#c9232d',
-            sequenceNumberColor: '#ffffff',
-            commitLabelColor: '#2f363c',
-            commitLabelBackground: '#ffffff',
-            commitLabelFontSize: '14px',
-            tagLabelFontSize: '13px',
-            git0: '#c9232d',
-            git1: '#111417',
-            git2: '#8a9299',
-            gitInv0: '#ffffff',
-            gitInv1: '#ffffff',
-            gitInv2: '#111417',
-            gitBranchLabel0: '#ffffff',
-            gitBranchLabel1: '#ffffff',
-            gitBranchLabel2: '#111417',
-            fontSize: '15px',
-          },
-          flowchart: {
-            useMaxWidth: true,
-            diagramPadding: 10,
-            nodeSpacing: 34,
-            rankSpacing: 28,
-            padding: 10,
-            wrappingWidth: 240,
-          },
-          sequence: {
-            useMaxWidth: true,
-          },
-          gitGraph: {
-            useMaxWidth: true,
-            rotateCommitLabel: false,
-            showCommitLabel: true,
-            showBranches: true,
-            diagramPadding: 18,
-          },
-        });
+        const mermaid = await loadMermaid();
+        configureMermaid(mermaid, DEFAULT_JOURNAL_CHART_PALETTE);
         return mermaid;
       } catch (error) {
         lastError = error;
@@ -751,16 +981,18 @@ toc.forEach((heading) => {
   };
 
   const renderMermaidSource = async (
-    mermaid: Awaited<ReturnType<typeof loadMermaid>>,
+    mermaid: MermaidApi,
     baseId: string,
     source: string,
     availableWidth: number,
+    palette: JournalChartPalette,
   ) => {
     let lastError: unknown;
 
     for (let attempt = 0; attempt < 3; attempt += 1) {
       const renderId = `${baseId}-${attempt}`;
       try {
+        configureMermaid(mermaid, palette);
         const result = await mermaid.render(renderId, source, { availableWidth });
         if (!result.svg?.trim()) throw new Error('Mermaid returned an empty SVG.');
         return result;
@@ -784,7 +1016,7 @@ toc.forEach((heading) => {
 
     mermaidRendering = true;
     try {
-      const mermaidPromise = loadMermaid();
+      const mermaidPromise = initializeDefaultMermaid();
       const fontsReady = document.fonts.ready.catch(() => undefined);
       await Promise.race([Promise.all([fontsReady, mermaidPromise]), wait(800)]);
       const mermaid = await mermaidPromise;
@@ -801,8 +1033,17 @@ toc.forEach((heading) => {
 
         try {
           const availableWidth = Math.max(320, Math.floor(codeBlock.clientWidth || 720));
-          const result = await renderMermaidSource(mermaid, baseId, source, availableWidth);
+          const palette = selectJournalChartPalette(source, index);
+          diagram.dataset.chartPalette = palette.id;
+          const result = await renderMermaidSource(
+            mermaid,
+            baseId,
+            source,
+            availableWidth,
+            palette,
+          );
           diagram.innerHTML = result.svg;
+          applyMermaidPalette(diagram, palette);
           codeBlock.replaceWith(diagram);
 
           try {

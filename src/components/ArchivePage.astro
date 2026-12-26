@@ -43,30 +43,6 @@ const {
   <div class="page-container archive-page">
     <div class="home-grid archive-grid">
       <div class="home-feed">
-        <header class="archive-intro">
-          <div>
-            <p data-i18n={activeCategory ? 'archivePage.category' : 'archivePage.tag'}>
-              {activeCategory ? 'CATEGORY / 分类' : 'TAG / 标签'}
-            </p>
-            <h1>{heading}</h1>
-            <span
-              data-i18n={descriptionKey}
-              data-i18n-values={descriptionValues ? JSON.stringify(descriptionValues) : undefined}
-            >
-              {description}
-            </span>
-          </div>
-          <strong>
-            {String(totalPosts).padStart(2, '0')}
-            <small
-              data-i18n="archivePage.articles"
-              data-i18n-values={JSON.stringify({ count: totalPosts })}
-            >
-              篇文章
-            </small>
-          </strong>
-        </header>
-
         <section class="feed-section archive-feed" aria-labelledby="archive-heading">
           <div class="feed-heading">
             <div>
